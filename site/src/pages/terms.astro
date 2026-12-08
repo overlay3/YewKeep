@@ -1,0 +1,62 @@
+---
+import Policy from '../components/Policy.astro';
+import { linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+const toc = [['accounts', 'Accounts'], ['plans', 'Plans, trials and billing'], ['payments', 'Online payments'], ['data', 'Your data'], ['ground', 'Records and the ground'], ['use', 'Acceptable use'], ['services', 'Services'], ['public', 'Public bodies'], ['law', 'Warranty and liability'], ['end', 'Ending and changes']];
+const short = ['You own your records and can export them any time, including after you cancel.', 'Paid plans start with a 30-day free trial and no card. Cancel any time; your plan runs to the end of the period you paid for.', 'Yewkeep checks bookings against your records, but your crew still confirms the grave on the ground before digging.', 'Public bodies can end a yearly plan if funding is not appropriated.'];
+---
+<Policy path="/terms/" title="Terms of Service | Yewkeep" h1="Terms of service" description="The agreement for using Yewkeep cemetery management software: plans, trials, billing, data ownership and cancellation." updated="December 7, 2026" short={short} toc={toc}>
+  <p>These terms are the agreement between the company that runs Yewkeep ("we") and the organization that signs up ("you"). By creating an account or paying for a plan, the person signing up confirms they can agree on behalf of that organization. If you have a signed agreement or purchase order terms with us, those control where they differ from this page.</p>
+
+  <h2 id="accounts">Accounts</h2>
+  <p>The person who creates the account is its owner and can invite staff, crew, volunteers and funeral directors. Keep sign-in details private and tell us right away if you think someone got into your account. You're responsible for what happens under your account and for the people you invite.</p>
+
+  <h2 id="plans">Plans, trials and billing</h2>
+  <ul>
+    <li><b>Volunteer plan:</b> free for one cemetery up to 1,000 spaces, for as long as we offer it.</li>
+    <li><b>Free trial:</b> paid plans start with 30 days free, without a card. When a trial ends without a plan, cemeteries under 1,000 spaces move to the Volunteer plan; larger ones become read-only until a plan is chosen. Export always works.</li>
+    <li><b>Paid plans</b> are billed monthly or yearly in advance and renew automatically for the same period until you cancel. Invoices are due within 30 days.</li>
+    <li><b>Price changes</b> apply at your next renewal, with at least 30 days' email notice. A price lock written into your quote overrides this.</li>
+    <li><b>Cancelling:</b> cancel any time in the app or by email. Your plan runs to the end of the period you paid for, and we don't give partial refunds unless the law requires them.</li>
+    <li><b>Taxes:</b> prices don't include sales tax. Where tax applies we'll add it to the invoice, and we'll honor valid exemption certificates.</li>
+  </ul>
+
+  <h2 id="payments">Online payments</h2>
+  <p>If you turn on online payments, families and funeral homes pay your invoices through Stripe, into a Stripe account in your organization's name. You're the seller of record for those payments: you set your prices, and you handle refunds and disputes in your Stripe dashboard. Stripe's <a href="https://stripe.com/legal/connect-account" rel="noopener">Connected Account Agreement</a> applies to your account.</p>
+  <ul>
+    <li><b>Our fee:</b> Yewkeep keeps 1.5% of each payment made online through Yewkeep. It's deducted automatically when the payment is made.</li>
+    <li><b>Stripe's fee:</b> Stripe charges its own processing fee on each payment, which also comes out of the payment.</li>
+    <li><b>Refunds:</b> if you refund a payment, our 1.5% isn't returned. Stripe's own rules decide whether its fee is.</li>
+    <li><b>Offline payments:</b> checks and cash you record in Yewkeep carry no fee.</li>
+  </ul>
+  <p>We may change the online payment fee with at least 30 days' email notice. A change never applies to invoices already sent.</p>
+
+  <h2 id="data">Your data</h2>
+  <p>Everything you put into Yewkeep stays yours. You give us permission to store, copy and process it only to run Yewkeep for you, support you and meet legal requirements. You can export your register at any time. Our <a href={L('/privacy/')}>privacy policy</a> explains how we handle personal information, and our <a href={L('/security/')}>security page</a> explains how we protect it.</p>
+  <p>You're responsible for having the right to enter the records you keep in Yewkeep and for the accuracy of what you enter. When we import or type up records for you, we work from the files you send and show you the results before they're saved; please review them.</p>
+
+  <h2 id="ground">Records and the ground</h2>
+  <p>Yewkeep checks bookings against your records and flags conflicts such as an occupied space, a missing permit or a rights holder who hasn't signed. It can only be as accurate as the records and maps it holds. Old ledgers, plats and drone maps can be wrong. Before opening any grave, your crew must confirm the location on the ground using your usual procedures. Decisions about burials, rights and fees remain yours.</p>
+
+  <h2 id="use">Acceptable use</h2>
+  <p>Don't use Yewkeep to break the law, to store information you have no right to keep, to attack or overload the service, to get into other customers' data, or to resell the app without our written agreement. We may suspend accounts that do these things, and we'll tell you why unless the law or an active threat prevents it.</p>
+
+  <h2 id="services">Services</h2>
+  <p>Mapping, digitizing, photography and similar work are quoted separately. Each quote describes the work, the price and the delivery date. Drone flights depend on weather, airspace rules and permission to fly the site; if a flight can't happen on the planned date, we'll reschedule. You own the maps, photos and records we deliver to you.</p>
+
+  <h2 id="public">Public bodies</h2>
+  <p>If you're a township, city, county or other public body:</p>
+  <ul>
+    <li>If your governing body does not appropriate funds for a future fiscal year, you can end a yearly plan at the end of the last funded period by telling us in writing. You won't owe anything further.</li>
+    <li>Nothing in these terms asks you to waive immunities or take on obligations your laws don't allow, including any duty to indemnify us.</li>
+    <li>We'll help you answer public records requests about information you keep in Yewkeep.</li>
+  </ul>
+
+  <h2 id="law">Warranty and liability</h2>
+  <p>We work hard to keep Yewkeep available, accurate and secure, and we'll fix problems you report as quickly as we can. Beyond that, and as far as the law allows, Yewkeep is provided as it is, without other warranties, including fitness for a particular purpose.</p>
+  <p>As far as the law allows, neither of us is liable to the other for indirect or consequential losses, such as lost profits or lost data that could have been recovered from an export. Our total liability for any claim is limited to what you paid us in the 12 months before the claim. These limits don't apply to amounts you owe us, or to a party's fraud or willful misconduct.</p>
+
+  <h2 id="end">Ending and changes</h2>
+  <p>You can stop using Yewkeep at any time. We can end the agreement if you seriously break these terms and don't fix it within 30 days of our notice. After an account ends you keep read-only access and export for 90 days, then we delete your records as described in the privacy policy.</p>
+  <p>We may update these terms. If a change matters, we'll email account owners at least 30 days before it takes effect; continuing to use Yewkeep after that means you accept it. These terms are governed by the laws of the State of Michigan. Questions: <a href="mailto:hello@yewkeep.com">hello@yewkeep.com</a>.</p>
+</Policy>

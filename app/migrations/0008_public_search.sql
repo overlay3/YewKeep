@@ -1,0 +1,18 @@
+ALTER TABLE cemeteries ADD COLUMN slug TEXT;
+ALTER TABLE cemeteries ADD COLUMN city TEXT;
+ALTER TABLE cemeteries ADD COLUMN county TEXT;
+ALTER TABLE cemeteries ADD COLUMN state TEXT;
+ALTER TABLE cemeteries ADD COLUMN address TEXT;
+ALTER TABLE cemeteries ADD COLUMN about TEXT;
+ALTER TABLE cemeteries ADD COLUMN public INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE cemeteries ADD COLUMN public_since TEXT;
+ALTER TABLE cemeteries ADD COLUMN hide_recent_days INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE cemeteries ADD COLUMN show_map INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE cemeteries ADD COLUMN inquiries INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE cemeteries ADD COLUMN demo INTEGER NOT NULL DEFAULT 0;
+CREATE UNIQUE INDEX cemeteries_slug ON cemeteries(slug);
+ALTER TABLE interments ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX interments_space ON interments(space_id);
+CREATE INDEX interments_org_name ON interments(org_id, name);
+CREATE TABLE public_hits (cemetery_id TEXT NOT NULL, kind TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (cemetery_id, kind, day));
+CREATE TABLE inquiries (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, cemetery_id TEXT NOT NULL, name TEXT, email TEXT NOT NULL, phone TEXT, topic TEXT, message TEXT, page TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));

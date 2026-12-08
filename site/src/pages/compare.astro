@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import { linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+const rows = [
+  ['Yewkeep', '/pricing/', 'Free under 1,000 spaces; $39 a month per cemetery, billed yearly', 'Free', 'Unlimited, free'],
+  ['Chronicle', '/compare/chronicle-alternative/', 'Not published. Howell, MI paid $45,495 in 2025', '$41,690 of Howell\'s bill', 'Not published'],
+  ['PlotBox', '/compare/plotbox-alternative/', '£150 a month per office user, £50 per grounds user', 'From £4,500', 'Charged per user'],
+  ['Cemify', '/compare/cemify-alternative/', '$799 to $1,899 a year', 'Quoted; mapping $1,000 to $1,500 an acre', '3 to 8, then $100 a year each'],
+  ['CemeteryBase', '/compare/cemeterybase-alternative/', '$899 a year or $99 a month', '$499 import, up to $2,499 full setup', '5 at most'],
+  ['CEMETERRA', '/compare/cemeterra-alternative/', 'Free to 500 plots; $49 or $99 a month', 'None listed', '2 free, 5 on Standard'],
+];
+const faq = [
+  ['What is the cheapest cemetery software?', 'For cemeteries under 1,000 spaces, Yewkeep is free with every feature. Above that, Yewkeep is $39 a month per cemetery, billed yearly, with unlimited accounts and free import.'],
+  ['Why do so many cemetery software companies not publish prices?', 'Most sell setup work, like mapping and records conversion, as part of a quoted project, and that work often costs far more than the software. Yewkeep publishes its software price and its rates for that work.'],
+];
+const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
+---
+<Base title="Cemetery Software Compared: Real Prices, Real Limits | Yewkeep" description="Chronicle, PlotBox, Cemify, CemeteryBase, CEMETERRA and Yewkeep compared on price, setup fees and login limits, with a source for every number." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <h1 class="serif">Every other cemetery software charges you for something Yewkeep gives away</h1>
+    <p class="sub">Logins, setup, importing your records, your sixth staff member, your second cemetery. Here's who charges for what, with a source for every number.</p>
+  </div>
+</section>
+<section class="band" style="padding-bottom:40px">
+  <div class="wrap prose" style="max-width:860px">
+    <div class="answer"><b>The short answer:</b> Most cemetery software charges per login, caps your staff or sells setup as a project. Yewkeep is free under 1,000 spaces and $39 a month per cemetery above that, billed yearly, with unlimited logins and free import.</div>
+    <p class="meta">Checked December 7, 2026. Each comparison page lists its sources.</p>
+  </div>
+</section>
+<section class="band" style="padding-top:24px">
+  <div class="wrap">
+    <div class="tbl"><table>
+      <thead><tr><th style="width:16%"></th><th>Software price</th><th>Setup</th><th>Staff accounts</th></tr></thead>
+      <tbody>{rows.map(([n, u, p, s, a], i) => <tr><th scope="row"><a href={L(u)}>{n}</a></th><td class={i ? '' : 'us'}>{i ? p : <b>{p}</b>}</td><td class={i ? '' : 'us'}>{s}</td><td class={i ? '' : 'us'}>{a}</td></tr>)}</tbody>
+    </table></div>
+    <div class="guides" style="margin-top:40px">{rows.slice(1).map(([n, u]) => <a href={L(u)}><em>Comparison</em><b>Yewkeep and {n}</b><span>Prices, setup costs and switching, line by line.</span></a>)}</div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Questions</h2>
+    <div style="border-bottom:1px solid var(--line)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">See it with your own records</h2><p>Start free, drop in a spreadsheet, and run a real burial through Yewkeep.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a></div></div></section>
+</Base>

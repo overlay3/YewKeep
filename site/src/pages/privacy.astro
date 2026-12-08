@@ -1,0 +1,61 @@
+---
+import Policy from '../components/Policy.astro';
+const toc = [['collect', 'What we collect'], ['records', 'Your cemetery records'], ['use', 'How we use it'], ['share', 'Who we share it with'], ['cookies', 'Cookies and analytics'], ['keep', 'How long we keep it'], ['rights', 'Your choices and rights'], ['changes', 'Changes and contact']];
+const short = ['Your cemetery records belong to you. We store them to run Yewkeep for you, and that is all we do with them.', 'We never sell personal information or use your records for advertising.', 'You can export everything at any time and ask us to delete your account.', 'Card payments go through Stripe. We never see or store card numbers.'];
+---
+<Policy path="/privacy/" title="Privacy Policy | Yewkeep" h1="Privacy policy" description="What Yewkeep collects, why, who processes it and how to export or delete your cemetery records." updated="December 7, 2026" short={short} toc={toc}>
+  <p>This policy covers yewkeep.com, the Yewkeep app at app.yewkeep.com, the help chat on our website and the services we provide, such as importing records and mapping. "Yewkeep", "we" and "us" mean the company that runs Yewkeep. "You" means the cemetery, township, church or person who uses it.</p>
+
+  <h2 id="collect">What we collect</h2>
+  <ul>
+    <li><b>Account details:</b> your name, email address, organization and role. Passwords are stored only as a salted hash, never as the password itself.</li>
+    <li><b>Cemetery records you enter or import:</b> spaces, burials, rights holders, work orders, burial requests, documents and the activity log. See the next section.</li>
+    <li><b>Billing details:</b> the plan you chose, your billing email and, for invoices, your organization's legal name and address. Card details are entered on Stripe's pages and stay with Stripe.</li>
+    <li><b>Invoices you send:</b> if your cemetery takes payments online, the name and email of the person you bill, the charges and whether they paid. Payment details are entered on Stripe's pages and stay with Stripe.</li>
+    <li><b>Help chat and email:</b> the questions you type into the chat on our website, and your email address if you leave it so we can reply. To stop abuse we keep a one-way hash of your IP address for a short time, not the address itself.</li>
+    <li><b>Technical data:</b> basic request logs (time, page, browser type) that our hosting provider keeps to run and protect the service.</li>
+  </ul>
+
+  <h2 id="records">Your cemetery records</h2>
+  <p>Records about graves, burials and rights holders often include the names of people who have died, and names, addresses and phone numbers of their families. The cemetery that enters those records decides what goes in them and who can see them. We store and process them only to provide Yewkeep to that cemetery, to support it when it asks us to, and as the law requires.</p>
+  <p>If you are a family member and want to see, correct or remove a record, contact the cemetery that keeps it. If you can't reach them, write to us and we'll pass your request along.</p>
+
+  <h2 id="use">How we use information</h2>
+  <ul>
+    <li>To run the app: sign you in, save your records, check burial requests and send work orders to your crew.</li>
+    <li>To bill you and keep accounting records.</li>
+    <li>To answer support questions, load files you send us for import, and do mapping or digitizing work you ordered.</li>
+    <li>To keep the service secure, prevent abuse and fix problems.</li>
+    <li>To email you about your account, such as trial reminders, receipts and important changes. We don't send marketing email unless you ask for it, and every marketing email has an unsubscribe link.</li>
+  </ul>
+  <p>We don't sell personal information, share it for advertising, or use your cemetery records to train AI models.</p>
+
+  <h2 id="share">Who we share it with</h2>
+  <p>We use a small number of providers to run Yewkeep. Each gets only what it needs to do its job:</p>
+  <ul>
+    <li><b>Cloudflare</b> hosts the website and app, stores the database, routes our email and runs the AI model that answers questions in the help chat.</li>
+    <li><b>Stripe</b> processes card payments and invoices, both for your Yewkeep plan and for invoices your cemetery sends to families.</li>
+    <li><b>Google</b> provides website analytics on yewkeep.com (not inside the app).</li>
+  </ul>
+  <p>Inside Yewkeep, the people your organization invites can see records according to their role. We'll also disclose information if the law requires it, and we'll tell you first unless we're not allowed to. If Yewkeep is ever sold or merged, this policy continues to apply to your information.</p>
+
+  <h2 id="cookies">Cookies and analytics</h2>
+  <p>The app uses one cookie to keep you signed in. It's marked secure and can't be read by scripts on the page. Our website uses Google Analytics to count visits and see which pages help people. You can block those cookies in your browser and the site will still work. The help chat stores your conversation in your browser only until you close the tab.</p>
+
+  <h2 id="keep">How long we keep it</h2>
+  <ul>
+    <li>Cemetery records and account details: for as long as your account is open.</li>
+    <li>After you cancel: you keep read-only access and export for 90 days. After that, or sooner if you ask, we delete your organization's records.</li>
+    <li>Backups: our database keeps point-in-time recovery for 30 days, so deleted data is gone from backups within 30 days of deletion.</li>
+    <li>Billing records: as long as tax and accounting law requires.</li>
+    <li>Help chat messages and leads: up to two years, or until you ask us to delete them.</li>
+  </ul>
+
+  <h2 id="rights">Your choices and rights</h2>
+  <p>You can export your full register as a spreadsheet from the app at any time. You can also email <a href="mailto:hello@yewkeep.com">hello@yewkeep.com</a> to get a copy of the personal information we hold about you, correct it, or delete it. Depending on where you live, you may have more rights under laws such as the California Consumer Privacy Act; we honor those requests the same way. We'll answer within 30 days and won't treat you differently for asking.</p>
+  <p>Yewkeep is built for organizations and isn't meant for children under 13. We don't knowingly collect information from them.</p>
+  <p>If you're a public body, some records you keep in Yewkeep may be subject to public records laws such as Michigan's Freedom of Information Act. Those requests go to you, and we'll help you export what you need to answer them.</p>
+
+  <h2 id="changes">Changes and contact</h2>
+  <p>If we change this policy in a way that matters, we'll email account owners at least 30 days before it takes effect and update the date at the top of this page. Questions or requests: <a href="mailto:hello@yewkeep.com">hello@yewkeep.com</a>.</p>
+</Policy>

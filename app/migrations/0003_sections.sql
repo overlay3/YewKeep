@@ -1,0 +1,1 @@
+CREATE TABLE sections (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, cemetery_id TEXT NOT NULL, name TEXT NOT NULL, x INTEGER NOT NULL DEFAULT 0, y INTEGER NOT NULL DEFAULT 0, updated_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (cemetery_id, name));

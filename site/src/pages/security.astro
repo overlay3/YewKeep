@@ -1,0 +1,42 @@
+---
+import Policy from '../components/Policy.astro';
+import { linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+const toc = [['hosting', 'Where your records live'], ['backups', 'Backups and recovery'], ['access', 'Who can see what'], ['signin', 'Sign-in and passwords'], ['payments', 'Payments'], ['own', 'Leaving with your data'], ['report', 'Reporting a problem']];
+const short = ['Records are encrypted in storage and in transit, on Cloudflare infrastructure covered by SOC 2 and ISO 27001.', 'The database can be restored to any minute in the last 30 days.', 'Every change is written to an activity log with who made it and when.', 'Export your whole register as a spreadsheet any time, with no exit fee.'];
+const faq = [
+  ['Where is Yewkeep data stored?', 'On Cloudflare\'s D1 database service, which encrypts data at rest with AES-256 and in transit with TLS, and is covered by Cloudflare\'s SOC 2 and ISO 27001 certifications.'],
+  ['How are cemetery records backed up?', 'The database keeps a continuous change log and can be restored to any minute within the last 30 days. Customers can also export the full register as a spreadsheet at any time.'],
+  ['Can we get our data out if we leave?', 'Yes. Export works on every plan, including after a trial ends and for 90 days after cancelling. There is no exit fee.'],
+];
+const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
+---
+<Policy schema={schema} path="/security/" title="Security, Backups and Data Ownership | Yewkeep" h1="Security, backups and data ownership" description="How Yewkeep protects cemetery records: encryption, 30-day point-in-time recovery, role-based access, an activity log and export at any time." updated="December 7, 2026" short={short} toc={toc}>
+  <p>A cemetery's register is a permanent public trust. Losing it, or letting the wrong person change it, causes problems for families for generations. Here is how Yewkeep protects it, in plain terms you can paste into a board packet or a security questionnaire.</p>
+
+  <h2 id="hosting">Where your records live</h2>
+  <p>Yewkeep runs on Cloudflare's network, and your records are stored in Cloudflare D1. D1 encrypts every database, including its backups, with AES-256 at rest, and all traffic to the app uses TLS. Cloudflare manages the encryption keys and holds SOC 2 and ISO 27001 certifications for the service (<a href="https://developers.cloudflare.com/d1/reference/data-security/" rel="noopener">Cloudflare D1 data security</a>).</p>
+
+  <h2 id="backups">Backups and recovery</h2>
+  <p>D1 keeps a continuous log of every change and can restore the database to any minute in the last 30 days (<a href="https://developers.cloudflare.com/d1/reference/time-travel/" rel="noopener">Cloudflare Time Travel</a>). Backups are always on; nobody has to remember to run them. On top of that, you can download your entire register as a spreadsheet whenever you like and keep your own copy with the township's files.</p>
+
+  <h2 id="access">Who can see what</h2>
+  <ul>
+    <li><b>Roles:</b> office staff manage records and billing. Clerks keep the register day to day. Crew accounts see work orders and the map, without rights holders' contact details or the activity log.</li>
+    <li><b>Activity log:</b> every change records who made it, when and what changed, so you can answer "who moved this burial?" years later.</li>
+    <li><b>Separate organizations:</b> every request is checked against the signed-in person's organization, so one cemetery can never read another's records.</li>
+    <li><b>Our team:</b> we look at your records only when you ask for help, when you send us files to import, or to fix a problem with the service.</li>
+  </ul>
+
+  <h2 id="signin">Sign-in and passwords</h2>
+  <p>Passwords are stored only as salted PBKDF2-SHA256 hashes, never in readable form. Sign-in sessions use a secure, HttpOnly cookie that page scripts can't read, and signing out ends the session.</p>
+
+  <h2 id="payments">Payments</h2>
+  <p>Cards are entered on Stripe's checkout pages, and payment details stay with Stripe. Yewkeep never sees or stores card numbers. Townships can pay by invoice instead.</p>
+
+  <h2 id="own">Leaving with your data</h2>
+  <p>Your records are yours. Export works on every plan, during a trial, after a trial ends, and for 90 days after you cancel. There is no exit fee and no format we hold back. See the <a href={L('/terms/')}>terms</a> and <a href={L('/privacy/')}>privacy policy</a> for the details.</p>
+
+  <h2 id="report">Reporting a problem</h2>
+  <p>If you think you've found a security problem in Yewkeep, email <a href="mailto:hello@yewkeep.com">hello@yewkeep.com</a> with "Security" in the subject. A person reads it the same day. Please give us a chance to fix it before telling anyone else, and don't access other customers' data while testing. If your organization needs a security questionnaire filled out for an RFP, send it the same way.</p>
+</Policy>

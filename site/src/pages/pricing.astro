@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Calc from '../components/Calc.astro';
+import { linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+const included = [
+  ['Register, rights and deeds', 'Spaces, holders, transfers and evidence, with unknown occupancy kept apart.'],
+  ['Work orders and crew app', 'Openings, foundations and grounds jobs on a phone or printed route sheet.'],
+  ['Funeral home accounts', 'Free accounts for funeral homes to send burial requests and get confirmations with a calendar invite.'],
+  ['Scheduling with conflict checks', 'One crew, one grave, one time slot. Double bookings are stopped.'],
+  ['Plot sales and online payments', 'Send invoices for plots and burial fees that families pay by card. Money goes to your own Stripe account; Yewkeep keeps 1.5%.'],
+  ['Public grave search', 'A search page for families, a page for every burial and the grave on your map. Add it to your own website, too.'],
+  ['Columbaria and niches', 'Walls, rows and plaques on the same inventory as graves.'],
+  ['Maps, when you want them', 'Bring your GIS, link a plat, or have us fly it.'],
+  ['Full export, any time', 'Register, documents, map data and the activity log.'],
+];
+const faq = [
+  ['Is there a setup fee?', 'No. Importing a spreadsheet or another system\'s export is free on every plan. You only pay separately for transcription or mapping work you ask us to do.'],
+  ['Can we pay by invoice or purchase order?', 'Yes, on Township and City plans. We send a quote formatted for a board or council packet, a W-9 and an annual invoice.'],
+  ['What counts as a space?', 'Any grave, crypt or niche you track, whether it\'s occupied, sold or available. The Volunteer plan covers up to 1,000; paid plans have no limit.'],
+  ['What happens if we cancel?', 'You keep read-only access for 90 days and can export everything at any time, with no exit fee.'],
+  ['What does it cost to take payments online?', 'Yewkeep keeps 1.5% of each online payment, and Stripe charges its usual card processing fee. Both come out of the payment, so families pay your listed price. Payments by check that you record in Yewkeep are free.'],
+  ['Do funeral homes or crews need their own plan?', 'No. Funeral home accounts are free for any number of directors, and crew accounts are included on every plan.'],
+];
+const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
+---
+<Base title="Cemetery Software Pricing: $39 a Month, Free Under 1,000 Spaces | Yewkeep" description="One price per cemetery with every feature, unlimited staff and a free spreadsheet import. Compare published prices from CemeteryBase, CEMETERRA and Cemify." schema={schema}>
+<section class="ph over" style="text-align:center">
+  <div class="wrap" style="display:flex;flex-direction:column;align-items:center">
+    <h1 class="serif">Cemetery software pricing</h1>
+    <p class="sub">Every feature on every plan. Pick a plan by how many cemeteries you run; staff, crew and funeral director accounts are always free.</p>
+    <div class="bill" role="group" aria-label="Billing" style="margin-top:26px"><button aria-pressed="true" data-b="y">Yearly <em class="save">Save 20%</em></button><button aria-pressed="false" data-b="m">Monthly</button></div>
+  </div>
+</section>
+<section class="lift" style="padding-bottom:72px">
+  <div class="wrap">
+    <div class="plans" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))">
+      <div class="plan"><b style="font-size:19px">Volunteer</b><div class="p">$0 <small>forever</small></div><span style="color:var(--mute)">One cemetery up to 1,000 spaces, for churches and associations.</span><ul><li>Every feature below</li><li>Unlimited volunteer accounts</li><li>Email support</li></ul><a class="btn line" href={L('/signup/')}>Start for $0</a></div>
+      <div class="plan hl"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:19px">Cemetery</b><span class="kicker">Most cemeteries</span></div><div class="p"><s class="was" data-y="$49" data-m="" aria-label="was $49">$49</s><span class="pp" data-y="$39" data-m="$49">$39</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $468. You save $120, more than 2 months free." data-m="Billed monthly. Pay yearly and save $120.">Billed yearly: $468. You save $120, more than 2 months free.</span><span style="color:var(--mute)">One cemetery of any size.</span><ul><li>Every feature below</li><li>Free spreadsheet import</li><li>Online payments for graves and burials</li></ul><a class="btn pri" href={L('/signup/?plan=cemetery')}>Start free for 30 days</a></div>
+      <div class="plan"><b style="font-size:19px">Township</b><div class="p"><s class="was" data-y="$99" data-m="" aria-label="was $99">$99</s><span class="pp" data-y="$79" data-m="$99">$79</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $948. You save $240, more than 2 months free." data-m="Billed monthly. Pay yearly and save $240.">Billed yearly: $948. You save $240, more than 2 months free.</span><span style="color:var(--mute)">Up to five cemeteries, billed by invoice.</span><ul><li>Board-ready quote and W-9</li><li>Purchase order billing</li><li>Three-year price lock</li><li>Onboarding call for clerk and crew</li></ul><a class="btn line" href={L('/signup/?plan=township')}>Get a board-ready quote</a></div>
+      <div class="plan" style="background:var(--deep);color:#fff;border-color:var(--deep)"><b style="font-size:19px">City and multi-site</b><div class="p" style="font-size:34px;color:#fff">Quoted per site</div><span style="color:var(--soft)">Six or more cemeteries, or a formal RFP.</span><ul style="color:#DCE4DD"><li>Everything in Township</li><li>RFP and security answers</li><li>Department permissions</li><li>Single sign-on</li></ul><a class="btn lite" href={L('/contact/')}>Talk to us</a></div>
+    </div>
+    <p style="margin-top:16px;color:var(--mute);font-size:14.5px">Yearly plans can be paid by card, invoice or purchase order. Monthly plans are billed by card. Prices in US dollars.</p>
+  </div>
+</section>
+
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">Included in every plan</h2>
+    <div class="vs">{included.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+    <div style="margin-top:40px;border-radius:14px;background:#FBE9DF;padding:30px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px">
+      <div style="max-width:760px"><h3 class="serif" style="font-size:28px">Founding cemeteries</h3><p style="color:#4A2A18;margin-top:8px">We're taking on our first 25 cemeteries now. Founding cemeteries keep today's price for five years, and we run a month alongside your current records with you before you switch anything over.</p></div>
+      <a class="btn pri" href={L('/signup/?plan=founding')}>Apply for a founding spot</a>
+    </div>
+  </div>
+</section>
+
+<Calc />
+
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div>
+      <h2 class="serif">Records and mapping work, priced in the open</h2>
+      <p class="lead">Setup work is billed once, separately from software, and only for what you ask us to do. A 10-acre cemetery with 4,000 spaces gets a drone map with every space linked for about $2,450. Cemify says mapping projects typically run $1,000 to $1,500 per acre.</p><p class="src" style="margin-top:10px">Source: <a href="https://www.cemify.com/learn/pricing-detail">Cemify pricing detail</a>, checked December 7, 2026.</p>
+      <p style="margin-top:18px"><a href={L('/services/cemetery-mapping/#estimate')} style="font-weight:600">Estimate your project</a></p>
+    </div>
+    <div class="tbl"><table style="min-width:0"><tbody>
+      <tr><td>Instant import: you drop in Excel or CSV, we match the columns</td><td class="n">Free</td></tr><tr><td>Custom import: we clean up and load your file within two business days</td><td class="n">Free</td></tr>
+      <tr><td>First 100 ledger records</td><td class="n">Free</td></tr>
+      <tr><td>Ledger or index card transcription</td><td class="n">$0.50 a record</td></tr>
+      <tr><td>Plat digitizing, spaces drawn and linked</td><td class="n">$0.35 a space</td></tr>
+      <tr><td>Drone mapping, Southern Michigan, up to 5 acres</td><td class="n">$750 a site</td></tr>
+      <tr><td>Each additional acre</td><td class="n">$60</td></tr>
+      <tr><td>Marker photos with coordinates</td><td class="n">$0.40 a marker</td></tr>
+      <tr><td><b>Small cemetery setup</b>: drone map, every space linked and ledger typed, up to 1,000 spaces</td><td class="n"><b>$899</b></td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">Published prices, side by side</h2>
+    <p class="lead">Each vendor's entry-level paid plan for one cemetery, as listed on its own website on December 7, 2026.</p>
+    <div class="tbl" style="margin-top:28px"><table>
+      <thead><tr><th></th><th class="us">Yewkeep Cemetery</th><th>CemeteryBase</th><th>CEMETERRA Standard</th><th>Cemify Preservation</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Price, paid yearly</th><td class="us"><b>$468</b> ($39 a month)</td><td>$899</td><td>$588 ($49 a month, no yearly plan)</td><td>$799</td></tr>
+        <tr><th scope="row">Monthly option</th><td class="us">$49 a month</td><td>$99 a month</td><td>$49 a month</td><td>Not listed</td></tr>
+        <tr><th scope="row">Staff accounts</th><td class="us">Unlimited</td><td>Up to 5</td><td>Up to 5</td><td>3, then $100 a year each</td></tr>
+        <tr><th scope="row">Spreadsheet import done for you</th><td class="us">Free</td><td>$499 Records Import</td><td>Not listed</td><td>Quoted implementation</td></tr>
+        <tr><th scope="row">Free plan</th><td class="us">Up to 1,000 spaces</td><td>Sample cemetery only</td><td>Up to 500 plots, 2 staff</td><td>Not listed</td></tr>
+        <tr><th scope="row">Work orders and crew app</th><td class="us">Included</td><td>Not listed</td><td>Included</td><td>Unclear by plan</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src" style="margin-top:14px">Sources: <a href="https://cemeterybase.com/">CemeteryBase</a>, <a href="https://cemeterra.com/pricing">CEMETERRA pricing</a>, <a href="https://www.cemify.com/learn/pricing-detail">Cemify pricing detail</a>. Chronicle and PlotBox publish no prices. <a href={L('/compare/chronicle-alternative/')}>Yewkeep compared with Chronicle</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Pricing questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Start free, today</h2><p>Set up your cemetery for $0. Upgrade only when you pass 1,000 spaces.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/#demo')}>Try the live demo</a></div></div></section>
+</Base>

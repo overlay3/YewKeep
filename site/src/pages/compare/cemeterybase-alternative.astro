@@ -1,0 +1,42 @@
+---
+import CompareLayout from '../../components/CompareLayout.astro';
+const b = 'https://cemeterybase.com/';
+---
+<CompareLayout
+  them="CemeteryBase"
+  title="CemeteryBase Alternative: Unlimited Staff, Free Import | Yewkeep"
+  description="CemeteryBase is $899 a year, stops at 5 staff accounts and charges $499 to import your records. Yewkeep is $39 a month with unlimited staff and free import."
+  h1="CemeteryBase stops at 5 staff and charges $499 to load your records. Yewkeep does neither."
+  sub="CemeteryBase is $899 a year or $99 a month, with no free plan, a 5-account cap and paid setup. Yewkeep is $39 a month per cemetery billed yearly, free under 1,000 spaces, with unlimited accounts and your records loaded free."
+  answer="CemeteryBase costs $899 a year or $99 a month, allows up to 5 staff accounts, has no free plan, charges $499 to import your records and up to $2,499 for full setup, and takes 1.5% plus card processing on plots sold online. Yewkeep is $39 a month per cemetery billed yearly ($468), free under 1,000 spaces, with unlimited accounts and free import. Online payments cost the same 1.5% plus processing, and they work on Yewkeep's free plan too."
+  checked="Checked December 7, 2026 against cemeterybase.com."
+  hits={[
+    ['5 accounts', 'on every plan', 'Clerk, sexton, two crew and a volunteer, and you\'re full. Yewkeep accounts are unlimited.'],
+    ['$499', 'to import your records', 'Full setup runs to $2,499. Yewkeep loads your spreadsheet free, in minutes or within two business days.'],
+    ['No free plan', 'only a sample cemetery', 'Yewkeep is free for one cemetery up to 1,000 spaces, with every feature, including online payments.'],
+  ]}
+  rows={[
+    ['Paid yearly', '<b>$468</b> ($39 a month)', '$899'],
+    ['Paid monthly', '$49 a month', '$99 a month'],
+    ['Free plan', 'Up to 1,000 spaces, every feature', 'None, just a sample cemetery'],
+    ['Staff accounts', 'Unlimited', '5'],
+    ['Importing your records', 'Free', '$499'],
+    ['Full setup', 'Free import; mapping at published rates', '$1,999 to $2,499'],
+    ['Online plot sales', '1.5% plus card processing, on every plan including free', '1.5% plus card processing'],
+  ]}
+  rowSources={[['CemeteryBase', b], ['Yewkeep pricing', '/pricing/']]}
+  cost={{
+    h2: 'The first two years',
+    paras: ['A township cemetery with 4,000 spaces moves its spreadsheet over. On CemeteryBase that\'s $899 a year plus $499 to import.', 'On Yewkeep it\'s $468 a year, and the import is free.'],
+    col: '4,000 spaces, records imported',
+    rows: [['Year one software', '$468', '$899'], ['Importing records', 'Free', '$499'], ['Year two', '$468', '$899'], ['Two years', '$936', '$2,297', true]],
+    note: `CemeteryBase: yearly plan and Records Import, from <a href="${b}">cemeterybase.com</a>.`,
+  }}
+  steps={[['Export from CemeteryBase', 'Download your burial records and plots as a spreadsheet.'], ['Drop it into Yewkeep', 'Instant import matches your columns and shows every change before anything is saved.'], ['Add your sixth person', 'And your seventh. Accounts are unlimited and free.'], ['Cancel CemeteryBase', 'Keep a full export of everything, any time.']]}
+  faq={[
+    ['How much does CemeteryBase cost?', 'CemeteryBase is $899 a year or $99 a month for up to 5 staff accounts. Importing your records is $499, map and records setup $999 to $1,499, and full setup $1,999 to $2,499. Online plot sales carry a 1.5% fee plus card processing.'],
+    ['Is Yewkeep cheaper than CemeteryBase?', 'Yes. Yewkeep is $468 a year, or $49 a month, with unlimited accounts and free import. Over two years a 4,000-space cemetery saves $1,361.'],
+    ['What if we have more than 5 staff?', 'On Yewkeep, add them. Clerks, sextons, crew, volunteers and funeral directors all get free accounts.'],
+    ['What does Yewkeep charge on plot sales?', 'Online payments cost 1.5% plus Stripe\'s card processing, the same rate CemeteryBase charges, and they\'re available on the free plan too. The money goes straight to your cemetery\'s own Stripe account, and checks you record in Yewkeep cost nothing.'],
+  ]}
+/>

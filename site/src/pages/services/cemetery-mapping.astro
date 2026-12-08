@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import Console from '../../components/Console.astro';
+import Fly from '../../components/Fly.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const faq = [
+  ['Do we need new software to use the map?', 'No. You own the files and can use them anywhere. They also load straight into Yewkeep, where the map links to your register and work orders.'],
+  ['How accurate is a drone map?', 'Each location records its method and accuracy. Visible markers placed from imagery are typically within a few centimeters; locations taken from an old plat stay provisional until checked on the ground.'],
+  ['What if the ledger and the ground disagree?', 'Both are kept side by side on the exception list. Your records custodian decides, and the record shows who decided and why.'],
+  ['Can volunteers help lower the cost?', 'Yes. Volunteers can scan or type into our template, and we check and reconcile their work at a lower rate.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'Service', name: 'Cemetery mapping and record digitization', provider: { '@type': 'Organization', name: 'Yewkeep' }, areaServed: [{ '@type': 'State', name: 'Michigan' }, { '@type': 'Country', name: 'United States' }], offers: { '@type': 'Offer', price: '750', priceCurrency: 'USD', description: 'Drone mapping from $750 per site up to 5 acres' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Cemetery Mapping and Record Digitization Services | Yewkeep" description="Ledger transcription, plat digitizing and drone mapping in Southern Michigan, with a free 100-record sample and an estimate you can take to your board." schema={schema}>
+<section class="ph over">
+  <div class="wrap g2" style="align-items:end">
+    <h1 class="serif">Cemetery mapping and record digitization services</h1>
+    <div><p class="sub" style="margin-top:0">Ledgers, cards and paper plats become a register you can search and a map where every location shows how we know it. Drone mapping in Southern Michigan is flown by FAA Part 107 certified pilots.</p><div class="ctas"><a class="btn lite" href="#estimate">Estimate your project</a><a class="btn ghost" href={L('/signup/?plan=sample')}>Get a free 100-record sample</a></div></div>
+  </div>
+</section>
+<section class="lift" style="padding-bottom:88px"><Console mode="ev" /></section>
+
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">Start from whatever you already have</h2>
+    <p class="lead">Most cemeteries have part of the answer already: a GIS layer from the county, a 1920s plat in a drawer, or ledgers a volunteer half typed.</p>
+    <div class="vs">
+      <div><b>You have GIS files</b><span>We import the files you hold the rights to, link each shape to a space in your register, and hand back a list of IDs that didn't match.</span></div>
+      <div><b>You have paper plats and ledgers</b><span>We scan and digitize one section first, then your records custodian checks it against deeds and burials before we do the rest.</span></div>
+      <div><b>You need it flown</b><span>We capture high-resolution aerial imagery and marker photos, then reconcile what we see with your records in the office.</span></div>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div>
+      <h2 class="serif">How a project runs</h2>
+      <ol class="steps" style="margin-top:28px;grid-template-columns:1fr">
+        <li><b>Free sample</b><span>Up to 100 records from one section, with an exception list of what didn't add up.</span></li>
+        <li><b>Fixed quote</b><span>Priced from the time the sample actually took, formatted for a board or council packet.</span></li>
+        <li><b>Capture and reconcile</b><span>Scanning, transcription and, where commissioned, a flight. Conflicts are resolved by your custodian, not guessed.</span></li>
+        <li><b>Section sign-off</b><span>You approve each section before the next begins, and you can stop after any of them.</span></li>
+      </ol>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <Fly />
+      <div class="answer" style="font-size:16px"><b>What you receive, and own:</b> a source inventory with page and row references, georeferenced imagery where commissioned, map data as GeoJSON and shapefile, a printed office map, an exception list and a sign-off record for each section.</div>
+      <p class="src">Aerial imagery shows what's visible on the surface. Unmarked graves need ground-penetrating radar, and boundary lines need a licensed surveyor; we scope those with qualified partners.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="estimate" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">Cemetery mapping cost estimator</h2>
+    <p class="lead">A planning range from our published rates: $750 a site up to 5 acres plus $60 an acre, $0.35 a space linked, $0.50 a ledger record. Small cemeteries up to 1,000 spaces get all three for $899. Your fixed quote comes after the free sample.</p>
+    <div class="est" style="margin-top:32px">
+      <div class="inputs">
+        <label><span class="row"><b>Grounds</b><span id="acresV">12 acres</span></span><input class="sl" type="range" min="1" max="60" value="12" id="acres"></label>
+        <label><span class="row"><b>Spaces</b><span id="spacesV">4,000 spaces</span></span><input class="sl" type="range" min="200" max="20000" step="100" value="4000" id="spaces"></label>
+        <div style="display:flex;flex-direction:column;gap:8px"><b>Your records are in</b><div class="chips" role="group" aria-label="Record format"><button class="pill" data-fmt="spreadsheet" aria-pressed="false" type="button">A spreadsheet</button><button class="pill" data-fmt="ledger" aria-pressed="true" type="button">Bound ledgers</button><button class="pill" data-fmt="cards" aria-pressed="false" type="button">Index cards</button></div></div>
+        <div style="display:flex;flex-direction:column;gap:8px"><b>Include</b><div class="chips" role="group" aria-label="Deliverables"><button class="pill" data-x="drone" aria-pressed="true" type="button">Drone map</button><button class="pill" data-x="link" aria-pressed="true" type="button">Plat digitizing</button><button class="pill" data-x="photos" aria-pressed="false" type="button">Marker photos</button></div></div>
+      </div>
+      <div class="out" id="estOut" aria-live="polite">
+        <span style="color:var(--soft)">Planning range</span>
+        <span class="serif" id="estRange" style="font-size:clamp(38px,4.2vw,56px);line-height:1;color:#fff"></span>
+        <div class="vend" id="estLines" style="gap:10px"></div>
+        <small id="estNote" style="color:var(--soft)"></small>
+        <a class="btn lite" href={L('/signup/?plan=sample')} style="align-self:start">Start free, then send us a section</a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">On-site work in Southern Michigan</h2><span>Drone mapping and marker photography cover Metro Detroit, Ann Arbor, Lansing, Jackson, Grand Rapids and the townships between. Travel inside that area is included in the rate.</span></div>
+    <div><h2 class="serif" style="font-size:28px">Records work anywhere in the US</h2><span>Your staff can scan ledgers, cards and plats on site with our guide, or ship them to us insured and get them back with the scans.</span></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Mapping and conversion questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Send us one section to start</h2><p>Share a public map link or a photo of a ledger page. You'll get the sample, the exceptions and a fixed quote, with no obligation.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/?plan=sample')}>Get a free 100-record sample</a><a class="btn ghost" href={L('/pricing/')}>See software pricing</a></div></div></section>
+</Base>

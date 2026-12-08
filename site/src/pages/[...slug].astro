@@ -1,0 +1,38 @@
+---
+// Placeholder pages for every planned URL that isn't built yet, so the
+// prototype's links all work. Hubs list their child pages. Never indexed.
+import Base from '../layouts/Base.astro';
+import { PAGES, CLUSTERS, AUD, PHASE, BUILT } from '../data/pages.js';
+import { linker } from '../lib/links.js';
+export function getStaticPaths() {
+  return PAGES.filter((p) => !BUILT.has(p[1]) && !p[1].includes('{') && p[1] !== '/' && !p[1].endsWith('.txt'))
+    .map((p) => ({ params: { slug: p[1].replace(/^\/|\/$/g, '') }, props: { p } }));
+}
+const { p } = Astro.props;
+const L = linker(Astro.url.pathname);
+const cluster = CLUSTERS.find((c) => c[0] === p[0]);
+const kids = PAGES.filter((k) => k[1] !== p[1] && k[1].startsWith(p[1]) && !k[1].includes('{'));
+const sib = kids.length ? kids : PAGES.filter((k) => k[0] === p[0] && k[1] !== p[1] && !k[1].includes('{')).slice(0, 8);
+---
+<Base title={`${p[2]} | Yewkeep`} description={`Planned page: ${p[2]}.`} noindex={true}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/sitemap/')}>{cluster ? cluster[1] : 'Site plan'}</a>
+    <h1 class="serif" style="margin-top:14px">{p[2]}</h1>
+    <p class="sub">This page is planned for {PHASE[p[4]].toLowerCase() === 'launch' ? 'launch' : PHASE[p[4]]}. {cluster && cluster[2]}</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div class="answer" style="font-size:16px">
+      <p><b>Written for:</b> {[...p[3]].map((a) => AUD[a]).join(', ')}</p>
+      <p style="margin-top:8px"><b>Target phrase:</b> {p[5] || 'to research'}{p[6] ? ` (${p[6]})` : ''}</p>
+      <p style="margin-top:8px"><b>URL:</b> {p[1]}</p>
+    </div>
+    <div>
+      <h2 class="serif" style="font-size:26px">{kids.length ? 'Pages in this section' : 'Related pages'}</h2>
+      <ul style="margin-top:14px;padding-left:20px;display:flex;flex-direction:column;gap:8px">{sib.map((k) => <li><a href={L(k[1])}>{k[2]}</a>{BUILT.has(k[1]) && <b style="color:var(--flag);font-size:13px"> Built</b>}</li>)}</ul>
+    </div>
+  </div>
+</section>
+</Base>

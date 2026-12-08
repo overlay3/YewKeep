@@ -1,0 +1,42 @@
+---
+import CompareLayout from '../../components/CompareLayout.astro';
+const p = 'https://cemeterra.com/pricing';
+---
+<CompareLayout
+  them="CEMETERRA"
+  title="CEMETERRA Alternative: Free to 1,000 Spaces, No Login Cap | Yewkeep"
+  description="CEMETERRA's free plan stops at 500 plots and 2 logins, and Standard stops at 5. Yewkeep is free to 1,000 spaces with unlimited logins, then $39 a month."
+  h1="CEMETERRA's free plan stops at 500 plots and 2 logins. Yewkeep's doesn't."
+  sub="Then CEMETERRA charges $49 a month with no yearly discount, stops you at 5 logins, and moves you to $99 a month for a sixth. Yewkeep is free to 1,000 spaces and $39 a month after that, with unlimited logins."
+  answer="CEMETERRA's free plan covers 500 plots and 2 staff. Standard is $49 a month for up to 5 staff, and Pro is $99 a month for unlimited staff with 2 cemeteries included and $50 a month for each one after that. It lists no yearly prices. Yewkeep is free to 1,000 spaces with unlimited logins, then $39 a month per cemetery billed yearly, or $79 a month for up to five cemeteries."
+  checked="Checked December 7, 2026 against cemeterra.com/pricing."
+  hits={[
+    ['2 logins', 'on CEMETERRA\'s free plan', 'And 500 plots. Yewkeep\'s free plan covers 1,000 spaces with as many logins as you need.'],
+    ['$99 a month', 'for your sixth login', 'Standard stops at 5 staff, so a sixth person doubles your bill. Yewkeep never charges per login.'],
+    ['$2,988 a year', 'for a township with five cemeteries', 'Pro plus three extra cemeteries at $50 a month. Yewkeep\'s Township plan: $948.'],
+  ]}
+  rows={[
+    ['Free plan', '<b>1,000 spaces</b>, unlimited logins', '500 plots, 2 logins'],
+    ['One cemetery', '$39 a month, billed yearly', '$49 a month, 5 logins at most'],
+    ['Six or more logins', 'Still $39 a month', 'Pro, $99 a month'],
+    ['Five cemeteries', '$79 a month, billed yearly', '$249 a month'],
+    ['Yearly discount', '20% off when you pay yearly', 'No yearly prices'],
+    ['Getting your records in', 'Free, in minutes or done for you in two business days', 'No done-for-you import listed'],
+    ['Mapping and ledger typing', 'Drone maps from $750; ledgers typed at $0.50 a record', 'Not listed'],
+  ]}
+  rowSources={[['CEMETERRA pricing', p], ['Yewkeep pricing', '/pricing/']]}
+  cost={{
+    h2: 'A year at three sizes',
+    paras: ['A small church cemetery with three volunteers outgrows CEMETERRA\'s free plan. A township with eight people outgrows Standard. A township with five cemeteries pays for three of them on top.', 'Yewkeep is free for the first and flat for the rest.'],
+    col: 'One year',
+    rows: [['Church, 800 spaces, 3 people', '$0', '$588'], ['Township, 4,000 spaces, 8 people', '$468', '$1,188'], ['Township, 5 cemeteries', '$948', '$2,988']],
+    note: `CEMETERRA: monthly list prices times twelve, from <a href="${p}">cemeterra.com/pricing</a>.`,
+  }}
+  steps={[['Export from CEMETERRA', 'Download your records as CSV.'], ['Drop it into Yewkeep', 'Instant import matches your columns and shows every change before anything is saved.'], ['Add everyone', 'No login limit, on any plan, including the free one.'], ['Cancel CEMETERRA', 'Keep a full export of everything, any time.']]}
+  faq={[
+    ['How much does CEMETERRA cost?', 'CEMETERRA is free for 500 plots and 2 staff, $49 a month for up to 5 staff, and $99 a month for Pro, which includes 2 cemeteries and charges $50 a month for each extra one. It lists no yearly prices.'],
+    ['Is Yewkeep cheaper than CEMETERRA?', 'Yes. Yewkeep is free to 1,000 spaces and $39 a month after that, billed yearly, with no login limit. A township with five cemeteries pays $948 a year on Yewkeep and $2,988 on CEMETERRA.'],
+    ['Can we pay monthly?', 'Yes. Yewkeep is $49 a month, or $39 a month billed yearly. Townships can pay by invoice or purchase order.'],
+    ['Will you load our records for us?', 'Yes, free. Send any spreadsheet and we\'ll clean it up and load it within two business days. Paper ledgers are typed at $0.50 a record, first 100 free.'],
+  ]}
+/>

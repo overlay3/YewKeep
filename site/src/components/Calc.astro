@@ -1,0 +1,25 @@
+---
+// First-year cost at your size. Each competitor uses its lowest published price, so the gap shown is the smallest it can be.
+---
+<section class="band cc-band" id="cost">
+  <div class="wrap">
+    <div class="cc-head">
+      <h2 class="serif">The bigger your team, the more you save</h2>
+      <p class="lead">Yewkeep charges per cemetery. The others charge for every login, every block of plots or every extra cemetery. Set your size and watch them climb.</p>
+    </div>
+    <div class="cc" id="cc">
+      <div class="cc-in">
+        <label><span class="row"><b>Grave spaces</b><output id="ccS">4,000</output></span><input class="sl" type="range" id="ccSv" min="0" max="100" value="58" aria-label="Grave spaces"></label>
+        <label><span class="row"><b>People who need a login</b><output id="ccN">6</output></span><input class="sl" type="range" id="ccNv" min="1" max="25" value="6" aria-label="People who need a login"><small>Clerk, sexton, crew, volunteers</small></label>
+        <div class="row"><b>Cemeteries</b><div class="step" role="group" aria-label="Cemeteries"><button type="button" id="ccCm" aria-label="One fewer cemetery">−</button><output id="ccC">1</output><button type="button" id="ccCp" aria-label="One more cemetery">+</button></div></div>
+        <label class="sw"><span><b>Load my records for me</b><small>The vendor imports your spreadsheet</small></span><input type="checkbox" id="ccR" checked></label>
+        </div>
+      <div class="cc-out" aria-live="polite">
+        <p class="cc-win" id="ccWin"></p>
+        <div class="cc-bars" id="ccBars"></div>
+        <div class="cc-grow"><b>First-year cost as your team grows</b><svg id="ccChart" viewBox="0 0 640 240" role="img" aria-label="First-year cost by number of people who need a login"></svg><small class="muted" id="ccOff" style="display:block;margin-top:6px;color:var(--mute);font-size:13.5px"></small></div>
+      </div>
+    </div>
+    <p class="src">Each company's lowest published price, checked December 7, 2026: <a href="https://cemeterybase.com/">CemeteryBase</a>, <a href="https://cemeterra.com/pricing">CEMETERRA</a>, <a href="https://www.cemify.com/learn/pricing-detail">Cemify</a>, and PlotBox's <a href="https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/702569/762511737682905-pricing-document-2026-01-30-1015.pdf">UK public-sector price list</a> converted at $1.33 per pound, with one office user and the rest at its grounds rate. Chronicle publishes no prices.</p>
+  </div>
+</section>

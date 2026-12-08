@@ -1,0 +1,22 @@
+{
+  "name": "site",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "astro build",
+    "build:prod": "SITE_MODE=prod SITE_URL=https://yewkeep.com APP_URL=https://app.yewkeep.com astro build",
+    "preview": "npm run build && wrangler dev"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@astrojs/cloudflare": "12",
+    "astro": "^5.18.2"
+  },
+  "type": "module",
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
+}

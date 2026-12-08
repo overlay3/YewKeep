@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { APP_URL, SITE_URL, linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const live = SITE_URL || 'https://yewkeep.com';
+const example = `${live}/graves/juniper-hill-cemetery-example`;
+const gains = [
+  ['Fewer calls to the office', 'Families look up a grave themselves, at night, on a weekend, or standing at the cemetery gate.'],
+  ['The exact grave, on a phone', 'Section, row and grave number with the spot marked on your map, so visitors walk straight to it.'],
+  ['Official records, not guesses', 'Volunteer sites like Find a Grave rely on whoever adds a memorial. Your page comes straight from your register, and it stays current as you update it.'],
+  ['On your own website', 'Paste one line into your township or church website and visitors can search your cemetery right there.'],
+  ['Messages to the office', 'Visitors can ask about buying a grave or flag a mistake. Messages land in your admins\' inbox, ready to reply to.'],
+  ['Found on Google', 'Every person gets their own page, so a search for a name and your cemetery can lead straight to the grave.'],
+];
+const steps = [
+  ['Bring in your records', 'Drop in your spreadsheet, or send us any file and we\'ll load it free within two business days.'],
+  ['Turn on grave search', 'Add your town and state, choose what to hide, and publish. It takes a minute.'],
+  ['Share the link', 'Put it on your website, your sign by the gate, or the township newsletter.'],
+];
+const faq = [
+  ['Does public grave search cost extra?', 'No. It\'s included on every Yewkeep plan, including the free plan for cemeteries under 1,000 spaces.'],
+  ['What do visitors see?', 'Names, birth and death dates, burial dates, the section, row and grave, and the grave on your map. Never rights holders, contact details, prices, notes, or which graves are for sale.'],
+  ['Can we keep some records private?', 'Yes. Hide any single burial, or hide every burial from the last 30, 90 or 365 days. Sample records are never published.'],
+  ['Can families change a record?', 'No. They can send the office a correction. Nothing changes until someone in your office edits the register.'],
+  ['How is this different from Find a Grave?', 'Find a Grave and BillionGraves are built by volunteers, so entries can be missing, duplicated or in the wrong spot. Yewkeep publishes your official register, with locations from your own map, and updates the moment your office does.'],
+  ['Can we take it offline?', 'Any time, with one click. The pages stop working until you publish again.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep public grave search', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: 'Publish cemetery burial records online with search, a page for every burial and the grave on the cemetery map.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Public Grave Search for Cemeteries: Put Burial Records Online Free | Yewkeep" description="Publish your cemetery's burial records with a search box, a page for every burial and the exact grave on your map. Free on every Yewkeep plan, with privacy controls." schema={schema}>
+<section class="ph">
+  <div class="wrap g2" style="align-items:end">
+    <div><a class="crumb" href={L('/')}>Cemetery management software</a><h1 class="serif" style="margin-top:14px">Let families find a grave without calling the office</h1></div>
+    <div><p class="sub" style="margin-top:0">Publish your burial records with a search box, a page for every person and the exact grave on your map. Free on every plan.</p><div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={example}>See an example cemetery</a></div></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap gs-try">
+    <div><h2 class="serif">Try it</h2><p class="lead">This is the search box a cemetery can put on its own website. Search the example cemetery for a last name like Ellison, Marsh or Holloway.</p><p class="muted">Every name in the example is made up.</p></div>
+    <iframe src={`${live}/graves/juniper-hill-cemetery-example/embed`} title="Search the example cemetery" loading="lazy"></iframe>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2 class="serif">What a public page does for your cemetery</h2>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{gains.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">Live in an afternoon</h2>
+    <ol class="gs-steps">{steps.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ol>
+    <p class="gs-privacy"><b>Privacy is built in.</b> Only burials are ever shown. Rights holders, phone numbers, prices, notes and available graves stay in your office. You choose whether recent burials appear, and you can hide any record.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Grave search questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Put your cemetery online this week</h2><p>Start free, bring in your records, and publish when you're ready. Families can be finding graves the same day.</p><div class="ctas act" style="justify-content:center"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={`${live}/graves`}>Find a grave</a></div></div></section>
+</Base>

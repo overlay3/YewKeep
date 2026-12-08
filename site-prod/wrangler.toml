@@ -1,0 +1,15 @@
+name = "yewkeep"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+routes = [{ pattern = "yewkeep.com", custom_domain = true }, { pattern = "www.yewkeep.com", custom_domain = true }]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+run_worker_first = ["/graves", "/graves/*", "/graves-shell*", "/cemeteries", "/cemeteries/*"]
+
+[[services]]
+binding = "APP"
+service = "yewkeep-app"

@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { linker, APP_URL } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+const go = (plan) => `${APP_URL}/#signup?plan=${plan}`;
+---
+<Base title="Start for $0 | Yewkeep" description="Set up your cemetery on Yewkeep for $0. Free under 1,000 spaces, 30 days free for larger cemeteries." noindex={true}>
+<section class="ph">
+  <div class="wrap g2" style="align-items:start">
+    <div>
+      <h1 class="serif">Set up your cemetery for $0</h1>
+      <p class="sub">Free for cemeteries under 1,000 spaces. Larger cemeteries get every feature free for 30 days, then $39 a month, billed yearly. No card needed.</p>
+      <ul class="ticks" style="color:#DCE4DD;margin-top:28px">
+        <li>Instant import: drop in Excel or CSV and see every change before it's saved</li>
+        <li>Messy file or paper ledgers? Send them as a custom import and we'll load them within two business days, free</li>
+        <li>Invite your clerk, sexton and crew at no charge</li>
+        <li>Export everything whenever you like</li>
+      </ul>
+    </div>
+    <div class="form" style="color:var(--ink)">
+      <h2 class="serif" style="font-size:28px">Pick where to start</h2>
+      <a class="btn pri" href={go('volunteer')} target="_blank" rel="noopener" style="min-height:52px">Volunteer: $0, under 1,000 spaces</a>
+      <a class="btn line" href={go('cemetery')} target="_blank" rel="noopener" style="min-height:52px">Cemetery: 30 days free, then $39 a month</a>
+      <a class="btn line" href={go('township')} target="_blank" rel="noopener" style="min-height:52px">Township: 30 days free, then $79 a month</a>
+      <p class="src">Each account starts with a sample section so you can run a burial from request to posted record before you load your own. Already signed up? <a href={L('/login/')} target="_blank" rel="noopener">Sign in</a>.</p>
+    </div>
+  </div>
+</section>
+</Base>

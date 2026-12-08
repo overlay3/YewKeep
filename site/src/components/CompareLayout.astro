@@ -1,0 +1,77 @@
+---
+// One template for every "X alternative" page: answer first, a line-by-line table, a worked first-year cost, switching steps, FAQ.
+import Base from '../layouts/Base.astro';
+import { linker } from '../lib/links.js';
+const { them, title, description, h1, sub, answer, checked, hits = [], hitsH2, rows, rowSources, cost, steps, faq } = Astro.props;
+const L = linker(Astro.url.pathname);
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  { '@context': 'https://schema.org', '@type': 'Article', headline: h1, dateModified: '2026-12-07', author: { '@type': 'Organization', name: 'Yewkeep' } },
+];
+---
+<Base title={title} description={description} schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/compare/')}>Cemetery software compared</a>
+    <h1 class="serif" style="margin-top:14px">{h1}</h1>
+    <p class="sub">{sub}</p>
+    <div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/#demo')}>Try the live demo</a></div>
+  </div>
+</section>
+
+<section class="band" style="padding-bottom:40px">
+  <div class="wrap prose" style="max-width:860px">
+    <div class="answer"><b>The short answer:</b> <Fragment set:html={answer} /></div>
+    <p class="meta">{checked}</p>
+  </div>
+</section>
+
+{hits.length > 0 && <section class="band hits-band" style="padding-top:8px">
+  <div class="wrap">
+    <h2 class="serif">{hitsH2 || `Where ${them} costs you more`}</h2>
+    <div class="hits">{hits.map(([big, line, text]) => <div class="hit"><b>{big}</b><span class="hl">{line}</span><p>{text}</p></div>)}</div>
+  </div>
+</section>}
+
+<section class="band" style="padding-top:24px">
+  <div class="wrap">
+    <h2 class="serif">Yewkeep vs {them}, line by line</h2>
+    <div class="tbl" style="margin-top:28px"><table>
+      <thead><tr><th style="width:26%"></th><th class="us">Yewkeep</th><th>{them}</th></tr></thead>
+      <tbody>{rows.map(([k, us, t]) => <tr><th scope="row">{k}</th><td class="us" set:html={us} /><td set:html={t} /></tr>)}</tbody>
+    </table></div>
+    <p class="src" style="margin-top:14px">Sources: {rowSources.map(([t, u], i) => <>{i ? '; ' : ''}<a href={u.startsWith('/') ? L(u) : u}>{t}</a></>)}.</p>
+  </div>
+</section>
+
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <div>
+      <h2 class="serif">{cost.h2}</h2>
+      {cost.paras.map((p) => <p class="lead" set:html={p} />)}
+      <p style="margin-top:18px"><a href={L('/pricing/')} style="font-weight:600">See every Yewkeep price</a></p>
+    </div>
+    <div>
+      <div class="tbl"><table style="min-width:0">
+        <thead><tr><th>{cost.col}</th><th class="n">Yewkeep</th><th class="n">{them}</th></tr></thead>
+        <tbody>{cost.rows.map(([t, a, b, bold]) => <tr><td>{bold ? <b>{t}</b> : t}</td><td class="n">{bold ? <b>{a}</b> : a}</td><td class="n">{bold ? <b>{b}</b> : b}</td></tr>)}</tbody>
+      </table></div>
+      <p class="src" style="margin-top:12px" set:html={cost.note} />
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="serif">Leave {them} in an afternoon</h2>
+    <ol class="steps">{steps.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ol>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Questions about switching</h2>
+    <div style="border-bottom:1px solid var(--line)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Stop paying {them} prices</h2><p>Start free, drop in your spreadsheet, and run a real burial through Yewkeep today. No card, no setup fee, no sales call.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/compare/')}>See other comparisons</a></div></div></section>
+</Base>

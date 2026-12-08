@@ -1,0 +1,26 @@
+---
+// Shared layout for the privacy, terms and security pages: a plain-language summary first, then the full text.
+import Base from '../layouts/Base.astro';
+import { linker } from '../lib/links.js';
+const { title, h1, description, updated, path, schema, short = [], toc = [] } = Astro.props;
+const L = linker(Astro.url.pathname);
+const others = [['/privacy/', 'Privacy policy'], ['/terms/', 'Terms of service'], ['/security/', 'Security and backups']].filter(([u]) => u !== path);
+---
+<Base title={title} description={description} schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <h1 class="serif">{h1}</h1>
+    <p class="sub">Last updated {updated}. Questions go to <a href="mailto:hello@yewkeep.com" style="color:var(--flag2)">hello@yewkeep.com</a> and a person answers.</p>
+  </div>
+</section>
+<section class="band pol">
+  <div class="wrap pol-g">
+    <aside class="pol-side">
+      {short.length > 0 && <div class="pol-short"><b>The short version</b><ul>{short.map((s) => <li>{s}</li>)}</ul></div>}
+      {toc.length > 0 && <nav aria-label="On this page"><b>On this page</b>{toc.map(([id, t]) => <a href={`#${id}`}>{t}</a>)}</nav>}
+      <nav aria-label="Other policies" class="pol-other">{others.map(([u, t]) => <a href={L(u)}>{t}</a>)}</nav>
+    </aside>
+    <article class="prose"><slot /></article>
+  </div>
+</section>
+</Base>

@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import { APP_URL, linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const join = `${APP_URL}/#funeral-home`;
+const gains = [
+  ['No more voicemail tag', 'Your request goes straight onto the office\'s list with everything they need to check it, so nobody has to call you back to ask.'],
+  ['A confirmation in writing', 'When the office books it, you get an email with the grave, the date and the time, plus a calendar invite for the service.'],
+  ['Every request in one place', 'See what\'s waiting, confirmed or not booked across every cemetery you work with, without digging through texts.'],
+  ['Add the permit when you have it', 'Send the request today and add the burial permit number later. The office sees it the moment you save it.'],
+  ['Free for the whole firm', 'Add every director. There\'s no subscription and no fee per request. Cemeteries pay for Yewkeep, you don\'t.'],
+  ['The cemetery still decides', 'The office approves every request after checking the grave, the rights holder and the crew\'s calendar. Nothing is booked until they do.'],
+];
+const steps = [
+  ['Find the cemetery', 'Search by cemetery name or town. Cemeteries you\'ve sent requests to stay at the top.'],
+  ['Send the request', 'The deceased, the date and time, the service, and the grave or the family\'s rights holder if you know them. About two minutes.'],
+  ['Get the confirmation', 'The office checks everything and books the crew. You get an email with a calendar invite, or their reason if the time doesn\'t work.'],
+];
+const faq = [
+  ['Does it cost anything?', 'No. Funeral home accounts are free for any number of directors. Cemeteries pay for Yewkeep, and there\'s no fee per request.'],
+  ['Which cemeteries can we send requests to?', 'Any cemetery on Yewkeep that takes requests online. Each cemetery chooses whether to take them from any funeral home or only from funeral homes it has added. If a cemetery isn\'t on Yewkeep yet, call the office as you do today.'],
+  ['What goes in a request?', 'The name of the deceased, the date and time you\'d like, and the type of service. The grave, the rights holder, the burial permit, the vault or urn and notes for the crew are optional, but each one helps the office approve faster.'],
+  ['What happens after we send it?', 'The office gets an email and sees the request on its list. They check the grave, the rights holder, the permit and the crew\'s calendar. You get an email either way: a confirmation with a calendar invite, or the reason they couldn\'t book that time.'],
+  ['Can we see the cemetery\'s records?', 'No. You see the requests you sent and what each cemetery decided. The cemetery\'s register, rights holders and prices stay with the cemetery.'],
+  ['A cemetery invited us. What now?', 'Open the invite email and choose a password. Your funeral home\'s account is already set up, and that cemetery is on your list.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep for funeral homes', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: 'Free accounts for funeral homes to send burial requests to cemeteries and get confirmations by email with a calendar invite.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Burial Scheduling for Funeral Homes: Send Requests Online, Free | Yewkeep" description="Send burial requests to cemeteries online and get the confirmation by email with a calendar invite. Free for every funeral director, with no fee per request." schema={schema}>
+<section class="ph fh-hero">
+  <div class="wrap g2" style="align-items:center">
+    <div>
+      <a class="crumb" href={L('/')}>Cemetery management software</a>
+      <h1 class="serif" style="margin-top:14px">Book the burial without the phone tag</h1>
+      <p class="sub">Send a burial request to any cemetery on Yewkeep in about two minutes. The office checks the grave, the permit and the crew's calendar, and you get the confirmation by email. Free for every director.</p>
+      <div class="ctas act"><a class="btn pri" href={join}>Create a free account</a><a class="btn ghost" href="#how">How it works</a></div>
+    </div>
+    <figure class="fh-slip" aria-label="Example confirmation email a funeral home receives">
+      <div class="fh-from"><b>Oak Hill Cemetery via Yewkeep</b><span>to you</span></div>
+      <p class="fh-subj">Confirmed: Margaret Ellison, Saturday, December 12</p>
+      <h2 class="serif">The burial is confirmed</h2>
+      <dl><dt>When</dt><dd>Saturday, December 12 at 11:00 AM</dd><dt>Grave</dt><dd>Section A, row 1, grave 2</dd><dt>Service</dt><dd>Graveside service</dd></dl>
+      <p class="fh-note">The crew has the work order. A calendar invite is attached.</p>
+      <div class="fh-ics"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span><b>burial.ics</b>Add to calendar</span></div>
+      <figcaption>An example. Names are made up.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">What changes for your directors</h2>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{gains.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band" id="how">
+  <div class="wrap">
+    <h2 class="serif">How a request works</h2>
+    <ol class="gs-steps">{steps.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ol>
+    <p class="gs-privacy"><b>Your cemetery isn't on Yewkeep yet?</b> Keep calling the office for now. Cemeteries under 1,000 graves can use Yewkeep free, so it's an easy suggestion to pass along. You can look up any Michigan cemetery in the <a href={L('/cemeteries/michigan')}>cemetery directory</a>.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Funeral home questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Send your next burial request online</h2><p>It's free, for every director at your funeral home.</p><div class="ctas"><a class="btn pri" href={join}>Create a free account</a><a class="btn ghost" href={L('/')}>Yewkeep for cemeteries</a></div></div></section>
+</Base>

@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+// Published fee schedules, checked Dec 7, 2026. Blank = not listed in the source.
+// [cemetery, place, grave res, grave non-res, adult opening res, cremation opening res, source label, url, data for estimator]
+const mi = [
+  ['Fairview Cemetery', 'Ann Arbor', '$850', '$1,100', '$900', '$500', 'City of Ann Arbor, fees effective July 1, 2026', 'https://www.a2gov.org/city-clerk/fairview-cemetery/lot-prices-burial-arrangements/', { sr: 850, sn: 1100, or: 900, on: 900, cr: 500, cn: 500 }],
+  ['Riverside Cemetery', 'Plymouth', '$900 to $1,100', '$1,750 to $1,950', '', '', 'City of Plymouth', 'https://www.plymouthmi.gov/government/departments/riverside_cemetery/costs', null],
+  ['Oakwood, Evergreen and Lakeside', 'Muskegon', '$830', '$1,000', '$500', '$350', 'City of Muskegon price list', 'https://muskegon-mi.gov/cresources/Cemetery-prices-1.pdf', { sr: 830, sn: 1000, or: 500, on: 600, cr: 350, cn: 400 }],
+  ['Lakeview Cemetery', 'Ludington', '$600', '', '$600', '$225', 'City of Ludington, 2025 fees', 'https://ludington.mi.us/DocumentCenter/View/118', { sr: 600, sn: 0, or: 600, on: 0, cr: 225, cn: 0 }],
+  ['Wacousta Cemetery', 'Watertown Township', '$600', '$1,200', '', '', 'Watertown Charter Township', 'https://www.watertownmi.gov/250/Wacousta-Cemetery-Fee-Schedule', null],
+  ['City cemetery', 'McBain', '$300', '$500', '$400', '$175', 'City of McBain', 'https://cityofmcbainmichigan.com/departments/cemetery_fee_structure.php', { sr: 300, sn: 500, or: 400, on: 400, cr: 175, cn: 175 }],
+  ['Lake Forest Cemetery', 'Grand Haven', '', '', '$1,000', '$200', 'City of Grand Haven, effective July 1, 2025', 'https://grandhaven.org/downloads/depts/cemetery/cemetery-fees.pdf', null],
+  ['Six city cemeteries', 'Grand Rapids', '', '', '$1,690', '', 'City of Grand Rapids; includes lawn crypt', 'https://www.grandrapidsmi.gov/departments/parks-recreation/cemeteries/', null],
+];
+const us = [
+  ['Salt Lake City Cemetery, Utah', 'Adult opening and closing: $1,172 resident, $1,676 non-resident (July 2026 to June 2027)', 'https://www.slc.gov/cemetery/city-cemetery-fees/'],
+  ['Mesa Cemetery, Arizona', 'Single grave with flat marker $2,500, perpetual care included; opening and closing $895', 'https://www.mesaaz.gov/residents/mesa-cemetery/fees-charges'],
+  ['Concord, New Hampshire', 'Standard grave $975; adult opening and closing $660', 'https://concordnh.gov/1099/Fees'],
+  ['Richmond, Virginia', 'Adult interment preparation $1,350 weekdays, $1,550 Saturdays (from July 1, 2026)', 'https://rva.gov/sites/default/files/2026-07/Cemetery%20Fees%202026%20v2.pdf'],
+];
+const faq = [
+  ['How much does a burial plot cost in Michigan?', 'In the Michigan public cemetery fee schedules we checked, a resident grave space costs $300 to $1,100 and opening and closing adds roughly $400 to $1,700. Non-residents often pay much more.'],
+  ['Why do non-residents pay more?', 'City and township cemeteries are partly supported by local taxes, so most charge residents less. In the schedules above, non-resident grave prices run from about 1.2 to 2 times the resident price, and Grand Haven charges non-residents three times as much for an adult burial.'],
+  ['Is opening and closing included in the plot price?', 'Usually not. Most public cemeteries charge it separately at the time of burial, and some, such as Plymouth and Mesa, won\'t take it in advance.'],
+  ['Can I buy a plot from another family?', 'Often, yes. Many public cemeteries let owners sell or give their rights to someone else through a transfer form and a small fee, such as $150 in Ann Arbor or $20 for residents in Watertown Township.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: 'How much does a burial plot cost? Real prices from public cemeteries', dateModified: '2026-12-07', author: { '@type': 'Organization', name: 'Yewkeep' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="How Much Does a Burial Plot Cost? Real Public Cemetery Prices (2026)" description="Published 2026 prices from Michigan city and township cemeteries: grave spaces from $300 to $1,100 for residents, plus opening and closing fees, with sources." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/costs/')}>Cost guides</a>
+    <h1 class="serif" style="margin-top:14px">How much does a burial plot cost? Real prices from public cemeteries</h1>
+    <p class="sub">We read the fee schedules that city and township cemeteries publish, so you can see actual prices instead of national averages.</p>
+  </div>
+</section>
+<style is:inline>.bc .row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #3A5446}.bc .tot{border-bottom:0;font-size:19px}.bc select{width:100%;min-height:46px;border-radius:8px;border:1.5px solid #C9CEC6;padding:0 12px;font:16px 'Public Sans',system-ui,sans-serif}</style>
+<section class="band" style="padding-bottom:32px">
+  <div class="wrap prose" style="max-width:860px">
+    <div class="answer"><b>The short answer:</b> in the Michigan public cemetery fee schedules we checked, a grave space costs <b>$300 to $1,100 for residents</b>, and opening and closing the grave adds about <b>$400 to $1,700</b>. Non-residents often pay 1.2 to 3 times as much. National guides put public cemetery plots at roughly $1,000 to $4,000 and private memorial parks at $3,000 to $10,000 or more.</div>
+    <p class="meta">Prices checked December 7, 2026 from each cemetery's published fee schedule. Fees change, often each July, so confirm with the cemetery before you buy.</p>
+  </div>
+</section>
+<section class="band" style="padding-top:24px">
+  <div class="wrap">
+    <h2 class="serif">Michigan public cemetery prices</h2>
+    <div class="tbl" style="margin-top:24px"><table>
+      <thead><tr><th>Cemetery</th><th>Place</th><th class="n">Grave, resident</th><th class="n">Grave, non-resident</th><th class="n">Adult opening, weekday</th><th class="n">Cremation burial</th><th>Source</th></tr></thead>
+      <tbody>{mi.map((r) => <tr><td><b>{r[0]}</b></td><td>{r[1]}</td><td class="n">{r[2] || '—'}</td><td class="n">{r[3] || '—'}</td><td class="n">{r[4] || '—'}</td><td class="n">{r[5] || '—'}</td><td><a href={r[7]}>{r[6]}</a></td></tr>)}</tbody>
+    </table></div>
+    <p class="src" style="margin-top:12px">Resident prices shown for openings unless noted. A dash means the fee wasn't listed in the published schedule. Muskegon's non-resident adult opening is $600.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">Add up a burial at one cemetery</h2>
+      <p>Pick a cemetery with a full published price list and see what the cemetery itself charges. Vaults, markers and funeral home services are extra.</p>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-top:20px" class="bc">
+        <label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Cemetery<select id="bcCem">{mi.filter((r) => r[8]).map((r) => <option data-sr={r[8].sr} data-sn={r[8].sn} data-or={r[8].or} data-on={r[8].on} data-cr={r[8].cr} data-cn={r[8].cn}>{r[0]}, {r[1]}</option>)}</select></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-weight:600">You are a<select id="bcRes"><option value="r">Resident</option><option value="n">Non-resident</option></select></label>
+        <label style="display:flex;flex-direction:column;gap:6px;font-weight:600">Burial type<select id="bcType"><option value="full">Full burial</option><option value="crem">Cremation burial</option></select></label>
+      </div>
+    </div>
+    <div class="out bc" aria-live="polite"><span style="color:var(--soft)">Cemetery charges, weekday burial</span><div id="bcOut"></div><small style="color:var(--soft)">A grave space can hold a cremation burial; some cemeteries sell smaller cremation spaces for less.</small></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">What else a burial costs at the cemetery</h2>
+      <ul>
+        <li><b>Opening and closing.</b> Charged at the time of burial and rarely included in the plot price.</li>
+        <li><b>Weekend and winter surcharges.</b> Ann Arbor charges $1,100 for a Saturday adult opening against $900 on weekdays, and Plymouth adds $100 to winter cremation burials.</li>
+        <li><b>A vault or liner.</b> Some cemeteries, such as Jackson's, require one for casket burials, usually bought through the funeral home.</li>
+        <li><b>Marker foundations and perpetual care.</b> Some cemeteries fold care into the plot price; others bill it separately.</li>
+        <li><b>Transfer fees</b> when rights change hands, from $20 in Watertown Township to $150 in Ann Arbor.</li>
+      </ul>
+    </div>
+    <div class="prose">
+      <h2 style="margin-top:0">Other public cemeteries, for comparison</h2>
+      <ul>{us.map((r) => <li><b>{r[0]}:</b> {r[1]}. <a href={r[2]}>Fee schedule</a></li>)}</ul>
+      <p class="src">Eligible veterans can be buried in a national cemetery at no charge.</p>
+    </div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Burial plot questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(30px,3.4vw,44px)">Run a cemetery? Publish your prices where families can find them.</h2><p>Yewkeep gives every cemetery a public page with its fee schedule, open spaces and grave search, free under 1,000 spaces.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/')}>See the software</a></div></div></section>
+</Base>

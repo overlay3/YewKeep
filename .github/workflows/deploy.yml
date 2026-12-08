@@ -1,0 +1,51 @@
+name: Deploy
+
+# Every push to main deploys what changed: app/ goes to app.yewkeep.com, site/ and site-prod/ go to yewkeep.com.
+# Run it by hand from the Actions tab to redeploy everything.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to deploy (app, site or all)
+        default: all
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 7bfcdf08686c43a7d834727e21482407
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Work out what changed
+        id: what
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "target=${{ inputs.target }}" >> "$GITHUB_OUTPUT"; exit 0; fi
+          before="${{ github.event.before }}"
+          if [ -z "$before" ] || ! git cat-file -e "$before^{commit}" 2>/dev/null; then echo "target=all" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files="$(git diff --name-only "$before" "${{ github.sha }}")"
+          app=no; site=no
+          grep -q '^app/' <<<"$files" && app=yes
+          grep -qE '^(site|site-prod)/' <<<"$files" && site=yes
+          grep -qE '^(scripts/deploy\.sh|\.github/workflows/)' <<<"$files" && app=yes && site=yes
+          if [ $app = yes ] && [ $site = yes ]; then t=all; elif [ $app = yes ]; then t=app; elif [ $site = yes ]; then t=site; else t=none; fi
+          echo "target=$t" >> "$GITHUB_OUTPUT"; echo "Deploying: $t"
+      - name: Deploy
+        if: steps.what.outputs.target != 'none'
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::The CLOUDFLARE_API_TOKEN repository secret isn't set, so nothing was deployed."
+            exit 0
+          fi
+          scripts/deploy.sh "${{ steps.what.outputs.target }}"

@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import { APP_URL, SITE_URL, linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+const topics = ['A question about Yewkeep', 'A walkthrough for our office or board', 'A quote, W-9 or purchase order', 'Moving our records over', 'Drone mapping a cemetery', 'Something else'];
+const schema = [{ '@context': 'https://schema.org', '@type': 'ContactPage', name: 'Contact Yewkeep', url: (SITE_URL || '') + '/contact/', mainEntity: { '@type': 'Organization', name: 'Yewkeep', email: 'hello@yewkeep.com', url: SITE_URL || undefined, address: { '@type': 'PostalAddress', addressLocality: 'Chelsea', addressRegion: 'MI', addressCountry: 'US' }, contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: 'hello@yewkeep.com', areaServed: 'US', availableLanguage: 'English' }, { '@type': 'ContactPoint', contactType: 'sales', email: 'hello@yewkeep.com', areaServed: 'US', availableLanguage: 'English' }] } }];
+---
+<Base title="Contact Yewkeep | Cemetery Software Help, Quotes and Walkthroughs" description="Email hello@yewkeep.com or send a message and a person replies within a few hours. Ask for a walkthrough, a board-ready quote, a W-9 or help moving your cemetery records." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <h1 class="serif">Talk to a person</h1>
+    <p class="sub">Questions, walkthroughs, quotes for a board packet, or help moving your records over. A person in Chelsea, Michigan reads every message and replies within a few hours.</p>
+  </div>
+</section>
+<section class="band con">
+  <div class="wrap con-g">
+    <form class="con-f" id="conF" data-api={`${APP_URL}/api/chat/lead`}>
+      <h2 class="serif">Send a message</h2>
+      <div class="con-2"><label>Your name<input name="name" autocomplete="name" required maxlength="80"></label><label>Cemetery, township or organization<input name="org" autocomplete="organization" maxlength="120"></label></div>
+      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="160"></label>
+      <label>What's this about?<select name="topic">{topics.map((t) => <option>{t}</option>)}</select></label>
+      <label>Message<textarea name="question" rows="6" required maxlength="4000" placeholder="How many cemeteries and roughly how many graves? Where are your records now?"></textarea></label>
+      <button class="btn pri" type="submit">Send message</button>
+      <p class="con-out" id="conOut" role="status" hidden></p>
+    </form>
+    <aside class="con-side">
+      <div><h2 class="serif">Email</h2><p><a href="mailto:hello@yewkeep.com">hello@yewkeep.com</a> goes straight to the team. Expect a reply within a few hours.</p></div>
+      <div><h2 class="serif">Try it first</h2><p>Every plan starts free, with a sample cemetery to click through. No card needed.</p><a class="btn line" href={L('/signup/')}>Start for $0</a></div>
+      <div><h2 class="serif">For boards and councils</h2><p>We send a quote formatted for a board packet, a W-9, and answers to security questionnaires. Townships can pay by invoice or purchase order.</p><p><a href={L('/security/')}>Security and backups</a> · <a href={L('/pricing/')}>Pricing</a></p></div>
+      <div><h2 class="serif">Where we are</h2><p>Chelsea, Michigan. The software works anywhere in the US; drone mapping covers Southern Michigan.</p></div>
+    </aside>
+  </div>
+</section>
+<script is:inline>
+(() => {
+  const f = document.getElementById('conF'), out = document.getElementById('conOut'); if (!f) return;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; out.hidden = true;
+    const d = Object.fromEntries(new FormData(f).entries());
+    try {
+      const r = await fetch(f.dataset.api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...d, source: 'contact', page: location.href }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'That didn\'t send.');
+      f.reset(); out.textContent = `Thanks. We'll reply to ${d.email} within a few hours.`; out.className = 'con-out ok'; out.hidden = false;
+      window.gtag?.('event', 'generate_lead', { method: 'contact form', topic: d.topic });
+    } catch (x) { out.textContent = `${x.message} You can also email hello@yewkeep.com.`; out.className = 'con-out bad'; out.hidden = false; }
+    b.disabled = false;
+  });
+})();
+</script>
+</Base>

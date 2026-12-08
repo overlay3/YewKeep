@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_URL, linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+const facts = [
+  ['What it is', 'Cemetery management software: the register, a map, burial requests, crew work orders and online payments'],
+  ['Made in', 'Chelsea, Michigan'],
+  ['Launched', '2026'],
+  ['Who it\'s for', 'Township, city, church and association cemeteries, and the funeral homes and monument companies that work with them'],
+  ['Price', 'Free under 1,000 spaces; $39 a month billed yearly for one cemetery; $79 a month billed yearly for up to five'],
+  ['Contact', 'hello@yewkeep.com'],
+];
+const schema = [{ '@context': 'https://schema.org', '@type': 'AboutPage', name: 'About Yewkeep', url: (SITE_URL || '') + '/about/', mainEntity: { '@type': 'Organization', name: 'Yewkeep', url: SITE_URL || undefined, email: 'hello@yewkeep.com', foundingDate: '2026', description: 'Cemetery management software for clerks and grounds crews, made in Chelsea, Michigan.', areaServed: 'US', address: { '@type': 'PostalAddress', addressLocality: 'Chelsea', addressRegion: 'MI', addressCountry: 'US' }, knowsAbout: ['cemetery management', 'cemetery records', 'burial scheduling', 'cemetery mapping', 'drone mapping'] } }];
+---
+<Base title="About Yewkeep | Cemetery Software Made in Chelsea, Michigan" description="Yewkeep is cemetery management software made in Chelsea, Michigan, for the clerks, sextons and volunteers who keep cemetery records. Published prices, unlimited accounts, free import." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <h1 class="serif">Cemetery records are a public trust. We build the software that keeps them.</h1>
+    <p class="sub">Yewkeep is cemetery management software made in Chelsea, Michigan, for the clerks, sextons and volunteers who answer for every grave.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap ab-g">
+    <article class="prose">
+      <h2>Why Yewkeep exists</h2>
+      <p>Most small cemeteries run on a ledger in a safe, a spreadsheet on one computer, and the memory of a sexton who has been there for decades. When that person retires, or the file goes missing, a township inherits a problem that families feel for generations: two families holding rights to the same grave, a burial dug in the wrong row, a deed nobody can find.</p>
+      <p>The software that should fix this is priced like it was built for big private cemeteries. Some vendors cap your staff accounts, charge hundreds of dollars to load your own records, or hide their prices behind a sales call. A township clerk with a small cemetery budget shouldn't need a procurement process to keep a register.</p>
+      <h2>How we do it differently</h2>
+      <p><b>One price per cemetery, published.</b> Every feature is on every plan. Cemeteries under 1,000 spaces pay nothing. Staff, crew and volunteer accounts are unlimited.</p>
+      <p><b>Your records come in free.</b> Drop in a spreadsheet and Yewkeep matches the columns and shows you every change before saving, or send us any file and we'll load it within two business days.</p>
+      <p><b>Built for the field, too.</b> Burial requests are checked against the register before they're booked, and the crew gets a work order on their phone, so the grave that's opened is the grave that was sold.</p>
+      <p><b>You can always leave.</b> Export everything, any time, including after you cancel. No exit fee.</p>
+      <h2>How we make money</h2>
+      <p>Plan subscriptions, optional services like <a href={L('/services/cemetery-mapping/')}>drone mapping</a> and typing up paper ledgers, and 1.5% of payments families make online through Yewkeep. That's all of it. We don't sell data or show ads. See <a href={L('/pricing/')}>pricing</a> for every number.</p>
+      <h2>Where we work</h2>
+      <p>Yewkeep runs in a browser anywhere in the United States. Our drone mapping crew flies cemeteries across Southern Michigan.</p>
+    </article>
+    <aside class="ab-facts">
+      <h2 class="serif">Yewkeep at a glance</h2>
+      <dl>{facts.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+      <a class="btn pri" href={L('/signup/')}>Start for $0</a>
+      <a class="btn line" href={L('/contact/')}>Talk to a person</a>
+    </aside>
+  </div>
+</section>
+</Base>

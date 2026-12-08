@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import Console from '../../components/Console.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const types = [
+  ['Openings and closings', 'Depth, vault, level and service time, approved by the clerk before the crew sees it.'],
+  ['Monument foundations', 'Dimensions and location from the monument company, the fee checked, a pour date set and the applicant told.'],
+  ['Marker setting and repair', 'Leveling, resetting and cleaning, with before and after photos on the space.'],
+  ['Disinterments', 'Held until the paperwork you require is attached and a second person approves.'],
+  ['Grounds maintenance', 'Sunken graves, trees, fences and roads, assigned by section and date.'],
+  ['Family care requests', 'Flags or seasonal decorations a family asks for, approved before they reach the crew.'],
+];
+const faq = [
+  ['Can we run work orders if our register lives in another system?', 'Yes. Upload a CSV of your spaces and Yewkeep handles requests and crew tickets against it. The clerk exports completed burials back to the official register each day.'],
+  ['How do funeral directors get access?', 'You invite them by email. Partner accounts are free and only show the requests that partner submitted.'],
+  ['Does the crew app work without cell service?', 'Crews can print the day\'s route sheet, and any phone can close or flag a job once it reconnects.'],
+  ['What does it cost?', 'Work orders are on every plan: free under 1,000 spaces, $39 a month billed yearly for one cemetery of any size, or $79 a month billed yearly for up to five.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep work orders', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '468', priceCurrency: 'USD' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Cemetery Work Order Software With a Live Demo | Yewkeep" description="Run a grave opening from the funeral director's request to the crew's sign-off, in your browser. Work orders are included on every Yewkeep plan." schema={schema}>
+<section class="ph over">
+  <div class="wrap g2" style="align-items:end">
+    <div><a class="crumb" href={L('/')}>Cemetery management software</a><h1 class="serif" style="margin-top:14px">Cemetery work order software</h1></div>
+    <div><p class="sub" style="margin-top:0">Approve a burial request, watch the crew drive to the grave, close the job and post the record. These are sample records; nothing you click is saved.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/pricing/')}>See pricing</a></div></div>
+  </div>
+</section>
+<section class="lift" style="padding-bottom:88px"><Console mode="req" /></section>
+
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">Every job your grounds crew runs, on one queue</h2>
+    <p class="lead">Each order is tied to a space, so a grave's history includes the work done on it. One space can hold several open orders at once.</p>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{types.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">Burial scheduling without double bookings</h2><span>Two partners can ask for the same time, crew or grave, and both requests arrive. Only one can be confirmed; the other gets a visible reason and the time you offer instead. Approving twice still creates one work order.</span></div>
+    <div><h2 class="serif" style="font-size:28px">Tickets that work where the signal doesn't</h2><span>Print the day's route sheet for the truck, or use any phone. The crew copy carries location and instructions only; owner names, contact details and payments stay with the office.</span></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Work order questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Put your next burial on Yewkeep</h2><p>Send us a CSV of one section and your clerk and crew will have a working queue the same week.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/pricing/')}>See pricing</a></div></div></section>
+</Base>

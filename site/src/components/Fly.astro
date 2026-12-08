@@ -1,0 +1,14 @@
+---
+import { linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+---
+<div class="fly" id="fly">
+      <img src={L('/assets/img/hero.jpg')} alt="Aerial view of a township cemetery in autumn" loading="lazy">
+      <svg viewBox="0 0 960 600" preserveAspectRatio="none" aria-hidden="true">
+        <path class="fpath" d="M60 80 H900 V150 H60 V220 H900 V290 H60 V360 H900 V430 H60 V500 H900"/>
+        <circle id="drone" r="11" cx="60" cy="80" fill="#C2564A" stroke="#fff" stroke-width="3" opacity="0"/>
+        <g fill="#C2564A" stroke="#fff" stroke-width="2.5">
+          <circle class="pin" cx="300" cy="300" r="7" style="animation-delay:1.4s"/><circle class="pin" cx="430" cy="380" r="7" style="animation-delay:2s"/><circle class="pin" cx="610" cy="300" r="7" style="animation-delay:2.4s"/><circle class="pin" cx="520" cy="460" r="7" style="animation-delay:3s"/><circle class="pin" cx="720" cy="400" r="7" style="animation-delay:3.4s"/><circle class="pin" cx="250" cy="440" r="7" style="animation-delay:3.8s"/>
+        </g>
+      </svg>
+      <div class="fcap"><span>Sample flight pattern</span><span>Georeferenced aerial map</span><span>Markers linked to the register</span></div>

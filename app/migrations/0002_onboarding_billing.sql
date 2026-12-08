@@ -1,0 +1,16 @@
+ALTER TABLE orgs ADD COLUMN kind TEXT;
+ALTER TABLE orgs ADD COLUMN size_estimate INTEGER;
+ALTER TABLE orgs ADD COLUMN records_source TEXT;
+ALTER TABLE orgs ADD COLUMN onboarding TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE orgs ADD COLUMN stripe_customer TEXT;
+ALTER TABLE orgs ADD COLUMN stripe_subscription TEXT;
+ALTER TABLE orgs ADD COLUMN sub_status TEXT;
+ALTER TABLE orgs ADD COLUMN billing_interval TEXT;
+ALTER TABLE orgs ADD COLUMN period_end TEXT;
+ALTER TABLE orgs ADD COLUMN pay_method TEXT;
+ALTER TABLE orgs ADD COLUMN billing_email TEXT;
+ALTER TABLE orgs ADD COLUMN had_trial INTEGER NOT NULL DEFAULT 0;
+UPDATE orgs SET had_trial = 1 WHERE trial_ends IS NOT NULL;
+CREATE TABLE uploads (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, filename TEXT, type TEXT, size INTEGER, data TEXT, note TEXT, contact TEXT, status TEXT NOT NULL DEFAULT 'received', created_at TEXT NOT NULL DEFAULT (datetime('now')));
+CREATE INDEX uploads_org ON uploads(org_id);
+CREATE TABLE stripe_events (id TEXT PRIMARY KEY, type TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));

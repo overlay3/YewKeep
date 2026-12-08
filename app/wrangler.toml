@@ -1,0 +1,34 @@
+name = "yewkeep-app"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+routes = [{ pattern = "app.yewkeep.com", custom_domain = true }]
+
+[vars]
+STRIPE_PORTAL_CONFIG = "bpc_1Uk9jhHx2ya86WmibB0WUALA"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*", "/graves", "/graves/*", "/cemeteries", "/cemeteries/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cemetery-office"
+database_id = "db3d6875-16ea-47d7-b1c8-1f60146f82fc"
+migrations_dir = "migrations"
+
+[ai]
+binding = "AI"
+
+[[send_email]]
+name = "MAIL"
+destination_address = "contact@erikleavell.com"
+
+[[send_email]]
+name = "EMAIL"
+remote = true
+
+[triggers]
+crons = ["43 14 * * *"]

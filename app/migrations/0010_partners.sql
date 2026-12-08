@@ -1,0 +1,18 @@
+ALTER TABLE orgs ADD COLUMN type TEXT NOT NULL DEFAULT 'cemetery';
+ALTER TABLE orgs ADD COLUMN phone TEXT;
+ALTER TABLE orgs ADD COLUMN city TEXT;
+ALTER TABLE orgs ADD COLUMN state TEXT;
+ALTER TABLE orgs ADD COLUMN accept_requests TEXT NOT NULL DEFAULT 'anyone';
+CREATE TABLE partners (cemetery_org_id TEXT NOT NULL, partner_org_id TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', created_by TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')), PRIMARY KEY (cemetery_org_id, partner_org_id));
+CREATE INDEX partners_partner ON partners(partner_org_id);
+ALTER TABLE requests ADD COLUMN partner_org_id TEXT;
+ALTER TABLE requests ADD COLUMN submitted_by TEXT;
+ALTER TABLE requests ADD COLUMN space_text TEXT;
+ALTER TABLE requests ADD COLUMN rights_holder TEXT;
+ALTER TABLE requests ADD COLUMN died_on TEXT;
+ALTER TABLE requests ADD COLUMN service TEXT;
+ALTER TABLE requests ADD COLUMN container TEXT;
+ALTER TABLE requests ADD COLUMN contact_phone TEXT;
+ALTER TABLE requests ADD COLUMN decided_at TEXT;
+ALTER TABLE requests ADD COLUMN decided_by TEXT;
+CREATE INDEX requests_partner ON requests(partner_org_id, created_at);

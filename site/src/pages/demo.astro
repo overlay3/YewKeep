@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Console from '../components/Console.astro';
+import { linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+---
+<Base title="Try a Sample Cemetery | Yewkeep" description="Search a register, run a burial request, sell a space and inspect map evidence on a sample cemetery. No signup.">
+<section class="ph over">
+  <div class="wrap g2" style="align-items:end">
+    <h1 class="serif">Try a sample cemetery</h1>
+    <div><p class="sub" style="margin-top:0">Four views of the same sample cemetery. Nothing you click is saved.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a></div></div>
+  </div>
+</section>
+<section class="lift" style="padding-bottom:88px"><Console mode="find" /></section>
+</Base>

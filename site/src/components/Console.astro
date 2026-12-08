@@ -1,0 +1,22 @@
+---
+const { mode = 'find' } = Astro.props;
+---
+<div class="wrap" id="demo" style="position:relative;padding-bottom:12px">
+    <div class="console" data-mode={mode} aria-label="Live demo of a sample cemetery">
+      <div class="c-top">
+        <div class="c-title"><b>Oak Hill Cemetery</b><span>Sample cemetery, 576 spaces</span></div>
+        <div class="tabs" role="tablist" aria-label="Demo views">
+          <button role="tab" data-mode="find" aria-selected="true">Find a grave</button>
+          <button role="tab" data-mode="req" aria-selected="false">Burial requests<i class="badge ping" id="badge">1</i></button>
+          <button role="tab" data-mode="sell" aria-selected="false">Sell a space</button>
+          <button role="tab" data-mode="ev" aria-selected="false">Map evidence</button>
+        </div>
+        <button class="c-reset" id="reset" type="button">Start over</button>
+      </div>
+      <div class="c-body">
+        <aside class="panel" id="panel" aria-live="polite"></aside>
+        <div class="mapwrap"><svg id="map" viewBox="0 0 1040 640" role="img" aria-label="Aerial-style map of Oak Hill Cemetery with four sections, lanes and a maintenance shed. Click a space to open its record."></svg><div class="legend" id="legend"></div><div class="tip" id="tip"></div></div>
+      </div>
+      <div class="feed"><span class="dot"></span><span id="feedtxt">Pick a tab above. Every view works on the same sample cemetery.</span></div>
+    </div>
+  </div>

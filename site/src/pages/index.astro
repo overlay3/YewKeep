@@ -1,0 +1,177 @@
+---
+import Base from '../layouts/Base.astro';
+import Console from '../components/Console.astro';
+import Calc from '../components/Calc.astro';
+import Fly from '../components/Fly.astro';
+import { linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+const faq = [
+ ['Can we use Yewkeep while another system is still our official register?','Yes. Start with work orders against a CSV of your spaces and reconcile each day. You move the register over only when the clerk is ready.'],
+ ['How long does an import take?','Minutes, with instant import. Drop in an Excel or CSV file and Yewkeep matches your columns, tidies names, dates and space numbers, and shows new, matched and unclear rows before anything is saved. Rather we do it? Send it as a custom import and we\'ll clean it up and load it within two business days, free.'],
+ ['Do funeral directors or crews pay anything?','No. Partner and crew accounts are free and unlimited, and partners only see their own requests.'],
+ ["What happens to graves whose occupancy we don't know?","They stay marked unknown, separate from available space, and can't be sold or scheduled until an authorized person resolves them."],
+ ['Can families search our burial records online?','Yes, using only the fields you approve. Living rights holders, notes and documents never appear, and you can withdraw any record.'],
+ ['Can we leave, and take our records with us?','Any time. Export the register, documents, map data and activity log whenever you like, with 90 days of read-only access after you cancel.'],
+];
+const schema = [
+ { '@context':'https://schema.org','@type':'SoftwareApplication',name:'Yewkeep',applicationCategory:'BusinessApplication',operatingSystem:'Web',description:'Cemetery management software for clerks and grounds crews: register, burial scheduling, work orders, deeds and maps.',offers:[{'@type':'Offer',name:'Volunteer',price:'0',priceCurrency:'USD'},{'@type':'Offer',name:'Cemetery',price:'468',priceCurrency:'USD'},{'@type':'Offer',name:'Township',price:'948',priceCurrency:'USD'}] },
+ { '@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}})) },
+];
+---
+<Base tone="light" title="Cemetery Management Software for Clerks and Crews | Yewkeep" description="Search the register, schedule burials, send the crew a ticket and keep every grave's history in one place. $39 a month per cemetery, billed yearly. Free under 1,000 spaces." schema={schema} search="Homepage for Yewkeep cemetery management software, with a live sample cemetery map to search, schedule a burial, sell a space and inspect map evidence, plus a cost calculator, pricing and FAQ.">
+<section class="hero light">
+  <img class="atlas" src={L('/assets/brand/atlas.webp')} srcset={`${L('/assets/brand/atlas-960.webp')} 960w, ${L('/assets/brand/atlas-1280.webp')} 1280w, ${L('/assets/brand/atlas.webp')} 1903w`} sizes="100vw" alt="An old yew tree over rows of headstones, with plot lines drawn on the grass" fetchpriority="high">
+  <div class="wrap hero-in">
+    <div class="hero-c">
+      <h1 class="eyebrow">Cemetery management software for clerks and grounds crews</h1>
+      <p class="display serif">Every grave, accounted for.</p>
+      <p>Search the register, book burials without double-booking a grave, and send the crew a work order they can open on a phone. Free under 1,000 spaces.</p>
+      <div class="ctas"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href="#demo">See a burial booked</a></div>
+    </div>
+  </div>
+  </div>
+
+<Console mode="req" />
+</section>
+
+<section class="band" style="padding-top:24px">
+  <div class="wrap">
+    <div class="facts">
+      <div><b>$39</b><span>a month for one cemetery of any size, billed yearly</span></div>
+      <div><b>$0</b><span>for cemeteries under 1,000 spaces</span></div>
+      <div><b>Unlimited</b><span>staff, crew and funeral director accounts</span></div>
+      <div><b>Minutes</b><span>to bring in your spreadsheet with instant import</span></div>
+    </div>
+    <div style="margin-top:96px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px">
+      <div><h2 class="serif">A burial, from the funeral director's call to the record</h2><p class="lead">Today the request comes by phone, the grave is checked in a ledger and the crew gets a sticky note. Here it's one job that everyone can see.</p></div>
+      <a href="#demo" style="font-weight:600">Run it in the demo above</a>
+    </div>
+    <ol class="steps">
+      <li><b>The funeral director requests a time</b><span>From a free partner account, with the space, date and permit attached.</span><div class="ui"><span>Hartwell, B-07-11</span><em>New</em></div></li>
+      <li><b>The clerk verifies the grave</b><span>Rights holder, capacity, unknown occupancy and crew conflicts are checked first.</span><div class="ui"><span>5 of 5 checks</span><em>Ready</em></div></li>
+      <li><b>The crew gets a ticket</b><span>Location, depth and notes on a phone or printed sheet. No owner or payment details.</span><div class="ui"><span>WO-1042</span><em>Scheduled</em></div></li>
+      <li><b>The clerk posts the record</b><span>Register, map and audit trail update together, with who did what and when.</span><div class="ui"><span>Walter J. Ellison</span><em>Posted</em></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band crew">
+  <div class="wrap g2">
+    <div>
+      <h2 class="serif" style="color:#fff">Built for the crew as much as the office</h2>
+      <p class="lead">Crews work where the signal drops and the gloves stay on. Their side of Yewkeep is today's jobs and two buttons. Tap close on the phone to try it.</p>
+      <ul><li>A daily queue by cemetery, plus a printable route sheet for the truck</li><li>Openings, foundations, repairs and mowing as separate orders on the same space</li><li>Close a job in one tap, or flag a problem with a photo for the clerk</li><li>Owner names, phone numbers and payments stay in the office copy</li></ul>
+    </div>
+    <div class="photo-stage">
+      <img src={L('/assets/img/crew.jpg')} alt="A groundskeeper walks a cemetery lane at dawn toward a grave site marked with orange flags" loading="lazy">
+      <div class="phone" aria-label="Crew phone, sample jobs"><div class="ph"><b>Today's jobs</b><span>Sat Dec 12</span></div><div class="tix" id="tix"></div><div class="stamp" id="stamp">Closed</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="records" style="background:#fff">
+  <div class="wrap g2">
+    <div class="compare" id="cmp">
+      <img src={L('/assets/img/ledger.jpg')} alt="An open 1890s burial register on an oak desk" loading="lazy">
+      <div class="digital" aria-hidden="true">
+        <b style="font-size:15px">Register, Section B, imported from Ledger 2</b>
+        <table><thead><tr><th>Space</th><th>Name</th><th>Burial</th><th>Source</th></tr></thead><tbody>
+          <tr><td>B-03-01</td><td>Clara M. Fenwick</td><td>Mar 4, 1894</td><td>p. 41, row 2</td></tr>
+          <tr><td>B-03-02</td><td>Josiah Fenwick</td><td>Mar 9, 1894</td><td>p. 41, row 3</td></tr>
+          <tr><td>B-03-04</td><td>Anna Haas</td><td>Mar 15, 1894</td><td>p. 41, row 5</td></tr>
+          <tr><td>B-04-01</td><td>Wm. Brennan</td><td>Mar 20, 1894</td><td>p. 42, row 1</td></tr>
+          <tr><td class="flag">B-04-?</td><td>Infant Brennan</td><td>Mar 22, 1894</td><td class="flag">Space unclear</td></tr>
+          <tr><td>B-04-03</td><td>Edw. Marsh</td><td>Apr 2, 1894</td><td>p. 42, row 4</td></tr>
+          <tr><td>B-05-01</td><td>Hattie Kerr</td><td>Apr 11, 1894</td><td>p. 42, row 6</td></tr>
+        </tbody></table>
+      </div>
+      <span class="tag" style="left:14px">Ledger page</span><span class="tag" style="right:14px">Searchable register</span>
+      <div class="handle"></div>
+      <input type="range" min="0" max="100" value="52" id="cut" aria-label="Drag to compare the ledger page with the digitized register">
+    </div>
+    <div>
+      <h2 class="serif">Every space keeps its history, and where it came from</h2>
+      <p class="lead">Drag across the ledger. Each row we transcribe keeps its page and line, and anything that doesn't add up goes on an exception list instead of into your register.</p>
+      <ul class="ticks">
+        <li>Unknown occupancy stays separate from available space. It can't be sold or scheduled until someone authorized resolves it.</li>
+        <li>Rights holders, co-holders and transfers keep their dates, evidence and approvals.</li>
+        <li>Re-importing never duplicates a space or overwrites a clerk's edit.</li>
+        <li>Your first 100 ledger records are transcribed free, so you can judge the work before you buy it.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="mapping">
+  <div class="wrap g2">
+    <div>
+      <h2 class="serif">Start without a map. Add one when you're ready.</h2>
+      <p class="lead">The register, scheduling and crew tickets work with no map at all. When you want one, every location records how we know it, and anything we can't confirm stays visibly unresolved.</p>
+      <div class="ways">
+        <div><b>Import your GIS</b><span>We link each shape to a space and list any IDs that didn't match.</span></div>
+        <div><b>Digitize your plats</b><span>One section first, checked by your records custodian.</span></div>
+        <div><b>Have it flown</b><span>Drone mapping across Southern Michigan by FAA Part 107 certified pilots, from $750.</span></div>
+      </div>
+      <p style="margin-top:22px"><a href={L('/services/cemetery-mapping/')} style="font-weight:600">Cemetery mapping services</a></p>
+    </div>
+    <Fly />
+    </div>
+  </div>
+</section>
+
+<Calc />
+
+<section class="band" id="pricing">
+  <div class="wrap">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px">
+      <div><h2 class="serif">Every feature on every plan</h2><p class="lead">Pick a plan by how many cemeteries you run. Partner and crew accounts are always free.</p></div>
+      <div class="bill" role="group" aria-label="Billing"><button aria-pressed="true" data-b="y">Yearly <em class="save">Save 20%</em></button><button aria-pressed="false" data-b="m">Monthly</button></div>
+    </div>
+    <div class="plans">
+      <div class="plan"><b style="font-size:19px">Volunteer</b><div class="p">$0 <small>forever</small></div><span style="color:var(--mute)">One cemetery up to 1,000 spaces, for churches and associations.</span><ul><li>Register, rights and deeds</li><li>Work orders and crew app</li><li>Public grave search</li><li>Email support</li></ul><a class="btn line" href={L('/signup/')}>Start for $0</a></div>
+      <div class="plan hl"><b style="font-size:19px">Cemetery</b><div class="p"><s class="was" data-y="$49" data-m="" aria-label="was $49">$49</s><span class="pp" data-y="$39" data-m="$49">$39</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $468. You save $120, more than 2 months free." data-m="Billed monthly. Pay yearly and save $120.">Billed yearly: $468. You save $120, more than 2 months free.</span><span style="color:var(--mute)">One cemetery of any size, every feature, unlimited accounts.</span><ul><li>Funeral director and monument portal</li><li>Scheduling with conflict checks</li><li>Plot sales, fees and finance export</li><li>Free spreadsheet import</li></ul><a class="btn pri" href={L('/signup/?plan=cemetery')}>Start free for 30 days</a></div>
+      <div class="plan"><b style="font-size:19px">Township</b><div class="p"><s class="was" data-y="$99" data-m="" aria-label="was $99">$99</s><span class="pp" data-y="$79" data-m="$99">$79</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $948. You save $240, more than 2 months free." data-m="Billed monthly. Pay yearly and save $240.">Billed yearly: $948. You save $240, more than 2 months free.</span><span style="color:var(--mute)">Up to five cemeteries, billed by invoice.</span><ul><li>Board-ready quote and W-9</li><li>Purchase order billing</li><li>Three-year price lock</li><li>Onboarding call for clerk and crew</li></ul><a class="btn line" href={L('/signup/?plan=township')}>Get a board-ready quote</a></div>
+    </div>
+    <h2 class="serif" style="margin-top:96px">Who runs on Yewkeep</h2>
+    <div class="who">
+      <a href={L('/solutions/township-cemeteries/')}><b>Townships and cities</b><span>Clerk, DPW and sexton on one record, with council-ready quotes.</span></a>
+      <a href={L('/solutions/church-cemeteries/')}><b>Church cemeteries</b><span>Free under 1,000 spaces, and easy to hand to the next volunteer.</span></a>
+      <a href={L('/solutions/cemetery-associations/')}><b>Cemetery associations</b><span>Board approvals, lot sales and perpetual care funds in one place.</span></a>
+      <a href={L('/solutions/natural-burial-grounds/')}><b>Natural burial grounds</b><span>GPS-located graves for grounds with no headstones.</span></a>
+      <a href={L('/solutions/columbaria-and-mausoleums/')}><b>Columbaria and mausoleums</b><span>Niches, crypts and plaques on the same inventory as graves.</span></a>
+      <a href={L('/solutions/funeral-homes/')}><b>Funeral homes</b><span>Free accounts to send burial requests and get the confirmation by email.</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px"><h2 class="serif">Guides for the people who keep cemeteries</h2><a href={L('/guides/')} style="font-weight:600">All guides and cost reports</a></div>
+    <div class="guides">
+      <a href={L('/costs/burial-plot-cost/')}><em>Cost guide</em><b>How much a burial plot costs in 2027, state by state</b><span>Prices from published cemetery fee schedules</span></a>
+      <a href={L('/careers/grave-digger-salary/')}><em>Careers</em><b>What grave diggers earn, and what the job is really like</b><span>Pay, hours and the path to sexton</span></a>
+      <a href={L('/compare/')}><em>Comparison</em><b>Cemetery software compared: CemeteryBase, Chronicle, PlotBox and more</b><span>Published prices, side by side</span></a>
+      <a href={L('/guides/how-to-digitize-cemetery-records/')}><em>How-to</em><b>How to digitize cemetery records without losing the ledger</b><span>A step-by-step plan for one section at a time</span></a>
+      <a href={L('/costs/cemetery-mapping-cost/')}><em>Cost guide</em><b>What cemetery mapping costs, and what drives the price</b><span>Drone, plat and GIS options compared</span></a>
+      <a href={L('/guides/michigan-township-cemetery-rules/')}><em>Michigan</em><b>Township cemetery rules in Michigan, explained for clerks</b><span>Fees, records and what the board approves</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Questions clerks and sextons ask first</h2>
+    <div style="border-bottom:1px solid #D5D9D1">
+      {faq.map(([q,a],i)=> <details open={i===0}><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+  </div>
+</section>
+
+<section class="band cta">
+  <div class="wrap">
+    <h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Bring us your last burial request</h2>
+    <p>On a 30-minute call we'll run it through Yewkeep with a sample of your own records, and leave you with a quote you can take to your board.</p>
+    <div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href="#demo">Try the live demo</a></div>
+  </div>
+</section>
+</Base>

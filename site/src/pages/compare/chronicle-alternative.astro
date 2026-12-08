@@ -1,0 +1,42 @@
+---
+import CompareLayout from '../../components/CompareLayout.astro';
+const p1 = 'https://cms4files.revize.com/howellmi/04.14.2025%20Council%20Packet.pdf#page=43', p2 = 'https://cms4files.revize.com/howellmi/04.28.2025%20Council%20Packet.pdf#page=42', cap = 'https://www.capterra.com/p/187388/Chronicle/';
+---
+<CompareLayout
+  them="Chronicle"
+  title="Chronicle Cemetery Software Alternative: Prices Up Front | Yewkeep"
+  description="Chronicle cemetery software cost Howell, Michigan $45,495 in 2025, and Chronicle publishes no prices. Yewkeep is $39 a month per cemetery, free under 1,000 spaces."
+  h1="Chronicle cost one Michigan city $45,495. Yewkeep starts at $0."
+  sub="Chronicle won't show you a price until after a demo. When Howell, Michigan bought it in 2025, the software was $3,805 and the setup work around it was $41,690. Yewkeep is $39 a month per cemetery, billed yearly, and every price is on the website."
+  answer="Chronicle doesn't publish its prices; its Capterra listing starts at $165 a month. When the City of Howell, Michigan bought Chronicle in 2025, the license was $3,805 and the survey, mapping and records work came to $41,690, for $45,495 in all. Yewkeep is $39 a month per cemetery billed yearly ($468), free under 1,000 spaces, with free import and published mapping rates."
+  checked="Checked December 7, 2026 against Howell's public council packets and Chronicle's Capterra listing."
+  hits={[
+    ['$45,495', 'Howell\'s first Chronicle invoice', 'Survey, map and records conversion made up 92% of it. Yewkeep publishes every one of those rates.'],
+    ['$165 a month', 'where Chronicle\'s listing starts', 'On Capterra. Yewkeep is $39 a month, billed yearly, for one cemetery of any size.'],
+    ['After the demo', 'is when you see Chronicle\'s price', 'Yewkeep\'s prices are on the website, and you can start free without talking to anyone.'],
+  ]}
+  rows={[
+    ['Price', '<b>$39 a month</b>, billed yearly, published', 'Not published; Capterra lists from $165 a month'],
+    ['Free plan', 'Up to 1,000 spaces, every feature', 'Free trial'],
+    ['Getting your records in', 'Free, in minutes or done for you', 'Records conversion sold as a project'],
+    ['Logins', 'Unlimited and free', 'Not published'],
+    ['Crew work orders', 'Included, with a phone list and route sheet', 'Not on its homepage'],
+    ['Funeral director requests', 'Free accounts, every request checked six ways', 'Not on its homepage'],
+    ['Mapping', 'Drone map from $750, $0.35 a space linked', 'Quoted per project'],
+  ]}
+  rowSources={[['Howell council packet, April 14, 2025, p. 43', p1], ['Howell accounts payable, April 28, 2025, p. 42', p2], ['Chronicle on Capterra', cap], ['Yewkeep pricing', '/pricing/']]}
+  cost={{
+    h2: 'What Howell paid, line by line',
+    paras: ['Howell\'s council approved an itemized Chronicle proposal in April 2025. Nearly all of it was setup work, priced by quote.', 'Yewkeep prices that work per record, per space and per acre, so your board sees the number before it votes.'],
+    col: 'Howell, MI, 2025',
+    rows: [['Headstone coordinate survey', 'Drone map from $750', '$7,400'], ['Digital plot map', '$0.35 a space', '$15,775'], ['Records conversion', 'Free import; $0.50 a typed record', '$18,515'], ['Software license', '$468 a year', '$3,805'], ['Total', 'Published before you buy', '$45,495', true]],
+    note: `Sources: <a href="${p1}">Howell council packet, April 14, 2025, p. 43</a>; <a href="${p2}">accounts payable, April 28, 2025, p. 42</a>.`,
+  }}
+  steps={[['Export from Chronicle', 'Ask for your records as CSV or Excel, plus any map files you own.'], ['Drop it into Yewkeep', 'Instant import matches your columns and shows every change before anything is saved.'], ['Link your map', 'If you hold the map files, we link every shape to a space and list any that don\'t match.'], ['Cancel Chronicle', 'Keep a full export of everything, any time.']]}
+  faq={[
+    ['How much does Chronicle cemetery software cost?', 'Chronicle doesn\'t publish prices. Its Capterra listing starts at $165 a month, and when Howell, Michigan bought it in 2025 the total came to $45,495, of which $3,805 was the software license.'],
+    ['Is Yewkeep cheaper than Chronicle?', 'Yes. Yewkeep is $39 a month per cemetery billed yearly, free under 1,000 spaces, with free import and published rates for mapping and records work.'],
+    ['Can we keep the map we already paid for?', 'If you hold the map files, we link them to your register and list any shapes that don\'t match a space. You keep the files either way.'],
+    ['Can we bring our Chronicle records over?', 'Yes. Send whatever export Chronicle gives you and we\'ll load it free, with a preview you approve before anything is saved.'],
+  ]}
+/>

@@ -1,0 +1,63 @@
+---
+import { APP_URL, GA_ID, linker, MODE, SITE_URL } from '../lib/links.js';
+import { BUILT } from '../data/pages.js';
+const { title, description, schema = [], noindex = false, search = '', tone = 'dark' } = Astro.props;
+const L = linker(Astro.url.pathname);
+const here = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const nav = [
+  ['/features/cemetery-work-orders/', 'Work orders'],
+  ['/services/cemetery-mapping/', 'Mapping'],
+  ['/pricing/', 'Pricing'],
+  ['/compare/', 'Compare'],
+];
+const cur = (u) => (u.replace(/\/$/, '') === here ? 'page' : undefined);
+// Footer: short, and only pages that are finished (BUILT), so placeholders never get footer links.
+const foot = [
+  ['Product', [['/features/cemetery-work-orders/', 'Work orders'], ['/features/public-grave-search/', 'Public grave search'], ['/services/cemetery-mapping/', 'Cemetery mapping'], ['/demo/', 'See a demo'], ['/pricing/', 'Pricing'], ['/security/', 'Security']]],
+  ['Compare', [['/compare/', 'All comparisons'], ['/compare/chronicle-alternative/', 'Chronicle'], ['/compare/plotbox-alternative/', 'PlotBox'], ['/compare/cemeterybase-alternative/', 'CemeteryBase']]],
+  ['Families', [['/graves', 'Find a grave'], ['/cemeteries/michigan', 'Michigan cemeteries'], ['/costs/burial-plot-cost/', 'Burial plot costs']]],
+  ['Company', [['/solutions/funeral-homes/', 'For funeral homes'], ['/about/', 'About'], ['/contact/', 'Contact']]],
+].map(([h, links]) => [h, links.filter(([u]) => BUILT.has(u))]).filter(([, links]) => links.length);
+const canonical = SITE_URL ? SITE_URL + (here === '/' ? '/' : here) : '';
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="claude:search" content={search || description}>
+<meta name="description" content={description}>
+{canonical && <link rel="canonical" href={canonical}>}
+{(noindex || MODE !== 'prod' || process.env.STAGING) && <meta name="robots" content="noindex">}
+<meta property="og:title" content={title}><meta property="og:description" content={description}><meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..700,50..100&family=Public+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href={L('/assets/site.css')}>
+<link rel="icon" href={L('/assets/brand/favicon.svg')} type="image/svg+xml"><link rel="icon" href={L('/assets/brand/icon-32.png')} sizes="32x32"><link rel="apple-touch-icon" href={L('/assets/brand/icon-180.png')}>
+<meta name="theme-color" content="#072A20"><meta property="og:image" content={(SITE_URL || '') + '/assets/brand/og.jpg'}><meta property="og:site_name" content="Yewkeep">
+{[{ '@context': 'https://schema.org', '@type': 'Organization', name: 'Yewkeep', logo: (SITE_URL || '') + '/assets/brand/icon-512.png', address: { '@type': 'PostalAddress', addressLocality: 'Chelsea', addressRegion: 'MI', addressCountry: 'US' } }, ...schema].map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+{GA_ID && MODE === 'prod' && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>}
+{GA_ID && MODE === 'prod' && <script is:inline define:vars={{ GA_ID }}>window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', GA_ID);</script>}
+</head>
+<body>
+{MODE !== 'prod' && <div class="review">Prototype for review. Every record and name in the demos is invented sample data. <a href={L('/sitemap/')}>Open the sitemap and content plan</a></div>}
+<header class={`wrap top ${tone}`}>
+  <a class="logo" href={L('/')} aria-label="Yewkeep home"><img src={L(tone === 'light' ? '/assets/brand/wordmark.svg' : '/assets/brand/wordmark-light.svg')} alt="Yewkeep" width="132" height="41"></a>
+  <nav aria-label="Main">{nav.map(([u, t]) => <a href={L(u)} aria-current={cur(u)}>{t}</a>)}</nav>
+  <div class="r"><details class="menu"><summary>Menu</summary><div class="menu-p">{nav.map(([u, t]) => <a href={L(u)}>{t}</a>)}<a href={L('/contact/')}>Contact</a><a href={L('/login/')}>Sign in</a></div></details><a class="sign" href={L('/login/')}>Sign in</a><a class="btn pri" href={L('/signup/')}>Start for $0</a></div>
+</header>
+<slot />
+<footer class="foot">
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="fbrand"><a class="flogo" href={L('/')}><img src={L('/assets/brand/wordmark-light.svg')} alt="Yewkeep" width="150" height="47"></a><p>Cemetery management software for clerks and grounds crews. Made in Chelsea, Michigan.</p><a class="fmail" href="mailto:hello@yewkeep.com">hello@yewkeep.com</a></div>
+      {foot.map(([h, links]) => <nav class="fcol" aria-label={h}><b>{h}</b>{links.map(([u, t]) => <a href={L(u)}>{t}</a>)}</nav>)}
+    </div>
+    <div class="fbot"><span>© 2026 Yewkeep</span><span class="flegal"><a href={L('/privacy/')}>Privacy</a><a href={L('/terms/')}>Terms</a></span></div>
+  </div>
+</footer>
+<script is:inline src={L('/assets/site.js')}></script>
+<script is:inline defer src={L('/assets/chat.js')} data-api={`${APP_URL}/api/chat`} data-icon={L('/assets/brand/sprig-light.svg')}></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+---
+import CompareLayout from '../../components/CompareLayout.astro';
+const g = 'https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/702569/762511737682905-pricing-document-2026-01-30-1015.pdf';
+---
+<CompareLayout
+  them="PlotBox"
+  title="PlotBox Pricing: £150 a User a Month. Yewkeep: $39 a Cemetery | Yewkeep"
+  description="PlotBox pricing: £150 a month per office user, £50 per grounds user, £4,500 minimum setup. Yewkeep is $39 a month per cemetery with every login free."
+  h1="PlotBox charges for every login. Yewkeep doesn't."
+  sub="PlotBox bills £150 a month for each office user and £50 for each grounds user, then charges at least £4,500 before you can start. Yewkeep is $39 a month per cemetery, billed yearly, with every account free and nothing to pay up front."
+  answer="PlotBox doesn't publish US prices. Its UK public-sector price list charges £150 a month per office user, £50 a month per grounds or management user, and at least £4,500 to set up one site for three users, with data migration and mapping billed by the day on top. Yewkeep is $39 a month per cemetery, billed yearly ($468), free under 1,000 spaces, with unlimited logins and no setup fee."
+  checked="Checked December 7, 2026 against PlotBox's G-Cloud 15 price list."
+  hits={[
+    ['£4,500', 'before your first burial', 'PlotBox\'s minimum setup covers one site and three users. No data migration, no mapping. Yewkeep costs nothing to start.'],
+    ['£50 a month', 'for every grounds worker', 'Hire a seasonal mower and your bill goes up. Yewkeep crew accounts are free, however many you add.'],
+    ['£550 a day', 'to move your records', 'PlotBox bills data migration at £550 to £650 a day. Yewkeep loads your spreadsheet for free.'],
+  ]}
+  rows={[
+    ['Price', '<b>$39 a month</b> per cemetery, billed yearly', '£150 a month per office user, £50 per grounds user'],
+    ['Logins', 'Unlimited and free', 'Every named user is billed'],
+    ['To get started', 'Nothing. Sign up and go', 'From £4,500'],
+    ['Moving your records', 'Free, in minutes or done for you in two business days', '£550 to £650 a day'],
+    ['Mapping', 'Published rates: drone map from $750, $0.35 a space linked', 'GIS technicians at £550 to £800 a day'],
+    ['Free plan', 'Up to 1,000 spaces, every feature', 'None'],
+    ['Prices on the website', 'Yes, every one', 'No'],
+  ]}
+  rowSources={[['PlotBox G-Cloud 15 pricing document', g], ['Yewkeep pricing', '/pricing/']]}
+  cost={{
+    h2: 'Your first year, side by side',
+    paras: ['One clerk and two grounds staff. On PlotBox\'s list the logins alone cost £3,000 a year, and setup starts at £4,500 before a single record moves.', 'On Yewkeep the same team costs $468 for the year, and your records are loaded free.'],
+    col: '1 clerk and 2 grounds staff',
+    rows: [['Software', '$468', '£3,000'], ['Setup', '$0', 'From £4,500'], ['Moving your records', 'Free', '£550+ a day'], ['First year', '$468', '£7,500+ (about $9,975)', true]],
+    note: `PlotBox: UK public-sector list prices before VAT, from its <a href="${g}">G-Cloud 15 pricing document</a>, converted at $1.33 per pound.`,
+  }}
+  steps={[['Export from PlotBox', 'Ask for a CSV or Excel export of plots, owners and burials.'], ['Drop it into Yewkeep', 'Instant import matches your columns and shows every change before anything is saved.'], ['Add your whole crew', 'Every grounds worker gets a login. None of them cost a thing.'], ['Cancel PlotBox', 'Keep a full export of everything, any time you want it.']]}
+  faq={[
+    ['How much does PlotBox cost?', 'PlotBox doesn\'t publish US prices. Its UK public-sector list is £150 a month per office user, £50 a month per grounds or management user, and at least £4,500 to set up, with data migration and mapping billed by the day.'],
+    ['Is Yewkeep cheaper than PlotBox?', 'Yes. Yewkeep is $39 a month per cemetery, billed yearly, with unlimited logins and no setup fee. A three-person team on PlotBox\'s list spends more than that on logins in its first two months, before the £4,500 setup.'],
+    ['Can we bring our PlotBox records over?', 'Yes. Drop PlotBox\'s export into instant import, or send it to us and we\'ll clean it up and load it within two business days, free.'],
+    ['Do grounds crews need a desk login?', 'No. Crew accounts are free, see only their work orders, and work on a phone, with a printable route sheet for places without signal.'],
+  ]}
+/>
