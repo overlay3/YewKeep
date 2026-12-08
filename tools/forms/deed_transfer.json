@@ -1,0 +1,257 @@
+{
+ "title": "Transfer of burial rights",
+ "subject": "A form to transfer the right to a cemetery grave from one person to another",
+ "subtitle": "One form for each certificate, signed by both people.",
+ "intro": "Bring or mail this to the cemetery office with the original certificate. The cemetery's rules decide who a right can go to, so ask the office first. A transfer takes effect only when the office records it and issues a new certificate.",
+ "footer_left": "Free template from Yewkeep: yewkeep.com/resources/cemetery-deed-transfer-form",
+ "footer_right": "Edit it to fit your cemetery's rules.",
+ "sections": [
+  {
+   "title": "The grave",
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Section",
+       1
+      ],
+      [
+       "Lot or block",
+       1
+      ],
+      [
+       "Grave or space",
+       1
+      ],
+      [
+       "Certificate or deed number",
+       1.5
+      ],
+      [
+       "Date it was issued",
+       1.3
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "Transferring",
+     [
+      "Every grave on this certificate",
+      "Only the graves listed in the notes"
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Current rights holder",
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Full name",
+       3
+      ],
+      [
+       "Phone",
+       1.4
+      ],
+      [
+       "Email",
+       2
+      ]
+     ]
+    ],
+    [
+     "row",
+     [
+      [
+       "Mailing address",
+       1
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "The current holder is",
+     [
+      "Living, and signs below",
+      "Deceased (fill in section 4)"
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "New rights holder",
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Full name",
+       3
+      ],
+      [
+       "Relationship to the current holder",
+       2.4
+      ]
+     ]
+    ],
+    [
+     "row",
+     [
+      [
+       "Mailing address",
+       3.4
+      ],
+      [
+       "Phone",
+       1.3
+      ],
+      [
+       "Email",
+       1.9
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "If the rights holder has died",
+   "note": "Ask the office which documents it accepts.",
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Name of the holder who died",
+       3
+      ],
+      [
+       "Date of death",
+       1.2
+      ],
+      [
+       "Person signing for the estate",
+       3
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "Attached",
+     [
+      "Will or court order naming the heirs",
+      "Letters of authority from probate court",
+      "Heir's affidavit",
+      "Death certificate"
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Signatures",
+   "parts": [
+    [
+     "text",
+     "I hold the right to the grave above, or I act for the estate of the person who did. I transfer it to the new rights holder named above, subject to the cemetery's rules, and I return the original certificate or explain below why I can't."
+    ],
+    [
+     "row",
+     [
+      [
+       "Signature of the current holder or the estate's representative",
+       3
+      ],
+      [
+       "Date",
+       1
+      ]
+     ]
+    ],
+    [
+     "row",
+     [
+      [
+       "Signature of the new rights holder",
+       3
+      ],
+      [
+       "Date",
+       1
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "Original certificate",
+     [
+      "Attached",
+      "Lost or destroyed (explain in the notes)"
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Notes",
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Anything the office should know, such as which graves are transferring",
+       1
+      ]
+     ],
+     64
+    ]
+   ]
+  },
+  {
+   "title": "For the cemetery office",
+   "office": true,
+   "parts": [
+    [
+     "checks",
+     "Checked",
+     [
+      "Current holder matches the record",
+      "Transfer allowed under the rules",
+      "Original certificate received"
+     ]
+    ],
+    [
+     "row",
+     [
+      [
+       "Transfer fee",
+       1
+      ],
+      [
+       "Paid on",
+       1
+      ],
+      [
+       "Receipt number",
+       1.2
+      ],
+      [
+       "New certificate number",
+       1.4
+      ],
+      [
+       "Recorded by",
+       1.6
+      ],
+      [
+       "Date recorded",
+       1.1
+      ]
+     ]
+    ]
+   ]
+  }
+ ]
+}

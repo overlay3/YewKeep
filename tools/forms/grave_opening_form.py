@@ -28,12 +28,13 @@ LBL = 7.6                   # label size
 FH = 13                     # text field height
 GAP = 10                    # gap between fields in a row
 
-spec = json.load(open(os.path.join(HERE, 'fields.json')))
+# FORM_SPEC picks another form's field list, e.g. deed_transfer.json.
+spec = json.load(open(os.environ.get('FORM_SPEC') or os.path.join(HERE, 'fields.json')))
 out = sys.argv[1] if len(sys.argv) > 1 else 'grave-opening-request-form.pdf'
 c = canvas.Canvas(out, pagesize=letter)
 c.setTitle(spec['title'])
 c.setAuthor('Yewkeep')
-c.setSubject('A grave opening request form for cemeteries and funeral homes')
+c.setSubject(spec.get('subject', 'A grave opening request form for cemeteries and funeral homes'))
 c.setCreator('yewkeep.com')
 form = c.acroForm
 used = set()

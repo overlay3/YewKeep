@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const jobs = [
+  ['Up to five cemeteries on one plan', 'Each cemetery keeps its own register, map, burial requests and work orders. Switch between them from the menu, with a count of new requests at the others.'],
+  ['The clerk and the sexton on one record', 'The office approves a burial and the crew sees the work order on a phone. When the grave is closed, the clerk posts the burial to the register in one click.'],
+  ['Burial requests in writing', 'Funeral homes send requests from a free account. Before you approve, the register checks the grave, the rights holder, the permit and whether the crew is already booked.'],
+  ['Plot sales and certificates', 'Invoice a family for a grave, take payment by card, check or cash, and print a numbered certificate of burial rights from the same record.'],
+  ['Fewer calls to the township hall', 'Publish your burial records in the free public grave search, and families can find a grave on their phone without calling the office.'],
+  ['A record that outlasts the next election', 'Every change is signed and dated, and the whole register exports to a spreadsheet any time. A new clerk starts with the full history.'],
+];
+const buy = [
+  ['$79 a month, billed yearly', '$948 a year for up to five cemeteries, or $99 month to month. Unlimited staff, and free crew and funeral home logins.'],
+  ['Paperwork the board expects', 'A quote formatted for the board packet, a W-9, purchase order billing and an annual invoice.'],
+  ['A price that holds', 'The Township plan comes with a three-year price lock, so next year\'s budget isn\'t a guess.'],
+  ['Records moved for you', 'Drop in a spreadsheet yourself, or send us any file and we load it free. Paper ledgers are typed at $0.50 a record.'],
+];
+const faq = [
+  ['Is Yewkeep free for a small township cemetery?', 'Yes, for one cemetery up to 1,000 spaces. The Volunteer plan has every feature and unlimited logins. A township with more than one cemetery uses the Township plan, which covers up to five.'],
+  ['Can the board pay by invoice or purchase order?', 'Yes. On the Township plan we send a quote for the board packet, a W-9 and an annual invoice, and you can pay by purchase order.'],
+  ['Does the sexton need a computer?', 'No. The crew opens Yewkeep in the browser on any phone, sees the day\'s work orders and the map, and marks a job opened, closed or flagged. There\'s a printable list for the truck when there\'s no signal.'],
+  ['What happens to our records if we leave?', 'They\'re the township\'s. Export the whole register to a spreadsheet any time, on any plan.'],
+  ['Are our records secure?', 'Records are encrypted in storage and in transit, backed up with 30-day point-in-time recovery, and every change is logged with who made it. The security page has the details.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep for township cemeteries', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '948', priceCurrency: 'USD', description: 'Township plan, up to five cemeteries, billed yearly' }, description: 'Cemetery management software for townships: one register for the clerk and the sexton, burial requests, work orders, plot sales and certificates, for up to five cemeteries.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Township Cemetery Software: Up to Five Cemeteries, One Plan | Yewkeep" description="Cemetery software for townships. The clerk and the sexton on one record, burial requests from funeral homes, plot sales and certificates, for up to five cemeteries at $79 a month." schema={schema}>
+<section class="ph fh-hero">
+  <div class="wrap g2" style="align-items:center">
+    <div>
+      <a class="crumb" href={L('/')}>Cemetery management software</a>
+      <h1 class="serif" style="margin-top:14px">Cemetery software for townships</h1>
+      <p class="sub">For the clerk, the deputy and the sexton who keep a township's cemeteries. One record for all of them, burial requests in writing, and up to five cemeteries on one plan.</p>
+      <div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/pricing/')}>See the Township plan</a></div>
+    </div>
+    <figure class="bs-card rec-card" aria-label="Example of a township's cemeteries in Yewkeep">
+      <div class="bs-h"><span><b>Lyndon Township</b></span><span class="bs-on">3 cemeteries</span></div>
+      <ul class="rc-list"><li>Oak Grove Cemetery<small>412 graves · 2 new burial requests</small></li><li>Hillside Cemetery<small>188 graves</small></li><li>North Lake Cemetery<small>96 graves · 1 new burial request</small></li></ul>
+      <figcaption>An example. Each cemetery has its own register, map and requests.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">What it handles for the township</h2>
+    <p class="lead">Township cemeteries tend to run on a ledger at the hall, a sexton's memory and phone calls from funeral homes. Yewkeep puts all three on one record.</p>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{jobs.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2 class="serif">Easy for the board to approve</h2>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:28px 40px">{buy.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+    <p style="margin-top:28px">Looking after a city's or village's cemeteries? See <a href={L('/solutions/municipal-cemeteries/')} style="font-weight:600">cemetery software for cities and villages</a>.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">Built around Michigan's rules</h2>
+    <p>Township cemeteries in Michigan are exempt from the Cemetery Regulation Act, so your ordinance and cemetery rules carry the weight. Yewkeep's guides cover what still applies: the burial permit a cemetery needs before every burial, the record it has to keep, and the court process for taking back graves neglected for 7 years.</p>
+    <ul>
+      <li><a href={L('/guides/burial-scheduling-with-funeral-homes/')}>Scheduling burials with funeral homes</a>, with Michigan permit and disinterment law</li>
+      <li><a href={L('/guides/interment-rights-and-deed-transfers/')}>Cemetery deeds and interment rights</a>, with transfers, heirs and unused graves</li>
+      <li>Free forms: a <a href={L('/resources/grave-opening-request-form/')}>grave opening request</a> and a <a href={L('/resources/cemetery-deed-transfer-form/')}>deed transfer form</a></li>
+    </ul>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">The register and the map</h2><span>Every grave, rights holder and burial, and a map drawn from the register so the sexton can find the grave.</span><a href={L('/features/cemetery-records/')} style="margin-top:6px;font-weight:600">Cemetery records</a></div>
+    <div><h2 class="serif" style="font-size:28px">Work orders for the crew</h2><span>Openings, foundations and repairs on the sexton's phone, with a printable list for the truck.</span><a href={L('/features/crew-app/')} style="margin-top:6px;font-weight:600">The crew app</a></div>
+    <div><h2 class="serif" style="font-size:28px">Compare the cost</h2><span>What other cemetery software charges a township, with every price sourced.</span><a href={L('/compare/best-cemetery-software/')} style="margin-top:6px;font-weight:600">Best cemetery software</a></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Township cemetery questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Every township cemetery, one record</h2><p>Free for one cemetery up to 1,000 spaces. Up to five cemeteries for $79 a month, billed yearly.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/contact/')}>Ask for a board quote</a></div></div></section>
+</Base>

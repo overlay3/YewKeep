@@ -7,7 +7,8 @@ const {
   TableLayoutType, HeightRule, Footer, Tab, TabStopType,
 } = require('docx');
 
-const spec = JSON.parse(fs.readFileSync(path.join(__dirname, 'fields.json'), 'utf8'));
+// FORM_SPEC picks another form's field list, e.g. deed_transfer.json.
+const spec = JSON.parse(fs.readFileSync(process.env.FORM_SPEC || path.join(__dirname, 'fields.json'), 'utf8'));
 const out = process.argv[2] || 'grave-opening-request-form.docx';
 const YEW = '0B3A2C', MUTE = '56635A', LINE = '9AA29B', GROUND = 'F4F1EA', FLAG = 'A43A30', INK = '14241D';
 const FONT = 'Arial', SERIF = 'Georgia';
@@ -82,7 +83,7 @@ spec.sections.forEach((s, i) => {
 });
 
 const doc = new Document({
-  creator: 'Yewkeep', title: spec.title, description: 'A grave opening request form for cemeteries and funeral homes',
+  creator: 'Yewkeep', title: spec.title, description: spec.subject || 'A grave opening request form for cemeteries and funeral homes',
   styles: { default: { document: { run: { font: FONT, size: 18 } } } },
   sections: [{
     properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 640, bottom: 600, left: 720, right: 720, footer: 320 } } },

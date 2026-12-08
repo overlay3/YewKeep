@@ -169,7 +169,18 @@ function loginView() {
     <p class="forgot"><a href="#forgot">Forgot your password?</a> · <a href="#funeral-home">Funeral home? Create a free account</a></p>
     <p class="err" id="e" hidden></p><div class="nav"><a href="#signup">Set up a new cemetery for $0</a><button class="pri" type="submit">Sign in</button></div></form></div></section></div>`;
   $('#f').addEventListener('submit', async (e) => { e.preventDefault(); const b = e.submitter; b.disabled = true;
-    try { await post('/login', formData(e.target)); me = null; location.hash = '#register'; route(); } catch (x) { $('#e').hidden = false; $('#e').textContent = x.message; } finally { b.disabled = false; } });
+    try { const r = await post('/login', formData(e.target)); if (r.two_step) return codeStep(r.challenge, () => { location.hash = '#register'; route(); }); me = null; location.hash = '#register'; route(); } catch (x) { $('#e').hidden = false; $('#e').textContent = x.message; } finally { b.disabled = false; } });
+}
+// The second step of sign-in: a code from the authenticator app, or a recovery code.
+function codeStep(challenge, done) {
+  $('.wiz').innerHTML = `<form id="f2" class="enter" novalidate><h1>Enter your code</h1><p class="muted">Open your authenticator app and enter the six-digit code for Yewkeep.</p>
+    <label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" required placeholder="123456"></label>
+    <p class="forgot">Lost your phone? Enter one of your recovery codes instead, like <span class="mono">ab3d-7k2q</span>.</p>
+    <p class="err" id="e" hidden></p><div class="nav"><a href="#login">Start over</a><button class="pri" type="submit">Sign in</button></div></form>`;
+  const f = $('#f2'); f.code.focus();
+  f.addEventListener('submit', async (e) => { e.preventDefault(); const b = e.submitter; b.disabled = true;
+    try { const r = await post('/login/two-step', { challenge, code: f.code.value }); me = null; track('login_two_step', { recovery: r.recovery_left != null }); done(); if (r.recovery_left != null) toast(`Signed in with a recovery code. ${r.recovery_left} left. Make new ones under Your sign-in.`); }
+    catch (x) { $('#e').hidden = false; $('#e').textContent = x.message; if (x.status === 410) setTimeout(() => { location.hash = '#login'; loginView(); }, 2500); b.disabled = false; f.code.select(); } });
 }
 
 const hashParam = (k) => new URLSearchParams(location.hash.split('?')[1] || '').get(k);
@@ -189,7 +200,7 @@ function resetView() {
   $('#f').addEventListener('submit', async (e) => { e.preventDefault(); const f = e.target, b = e.submitter, say = (m) => { $('#e').hidden = false; $('#e').textContent = m; };
     if (f.password.value.length < 8) return say('Use at least 8 characters.'); if (f.password.value !== f.again.value) return say('Those two passwords don\'t match.');
     b.disabled = true;
-    try { await post('/password/reset', { token: t, password: f.password.value }); track(invite ? 'invite_accepted' : 'password_reset'); me = null; history.replaceState(null, '', '#register'); route(); toast(invite ? 'You\'re in. Welcome!' : 'Password changed. You\'re signed in.'); }
+    try { const r = await post('/password/reset', { token: t, password: f.password.value }); track(invite ? 'invite_accepted' : 'password_reset'); if (r.two_step) return codeStep(r.challenge, () => { history.replaceState(null, '', '#register'); route(); toast('Password changed. You\'re signed in.'); }); me = null; history.replaceState(null, '', '#register'); route(); toast(invite ? 'You\'re in. Welcome!' : 'Password changed. You\'re signed in.'); }
     catch (x) { say(x.message); if (x.status === 410) $('#e').insertAdjacentHTML('beforeend', ' <a href="#forgot">Send a new link</a>'); b.disabled = false; } });
 }
 async function verifyView() {
@@ -209,7 +220,7 @@ function shell(active, body) {
   const trial = a.state === 'trial' ? `<a class="trial" href="#billing">${a.trial_days} day${a.trial_days === 1 ? '' : 's'} left in your free trial</a>` : a.state === 'locked' ? '<a class="trial" href="#billing">Trial ended. Choose a plan</a>' : a.state === 'past_due' ? '<a class="trial" href="#billing">Payment failed. Update billing</a>' : '';
   app.innerHTML = `<div class="shell"><nav class="side" aria-label="App"><img class="wm" src="/brand/wordmark-light.svg" alt="Yewkeep"><div class="org">${cemPicker(admin)}<span>${esc(me.org.name)}</span></div>${nav}
     ${showSetup ? `<button type="button" class="setup" id="setupBtn">${sprig(fracAt(SETUP_Y[lastDone < 0 ? done : lastDone]), false, '', true)}<span><b>Setup: ${done} of 6 done</b><small id="setupNext">Next: ${esc(STEPS[ob.steps.find((s) => !s.done)?.key]?.[0] || '')}</small></span></button>` : ''}
-    <div class="bot">${trial}<span>${esc(me.user.name)}, ${esc(me.user.role)}</span><button type="button" id="out">Sign out</button></div></nav>
+    <div class="bot">${trial}<span>${esc(me.user.name)}, ${esc(me.user.role)}</span><a class="bot-link" href="#account">Your sign-in${me.user.two_step ? '' : ' · two-step is off'}</a><button type="button" id="out">Sign out</button></div></nav>
     <main id="main">${a.read_only ? `<div class="banner"><span>Your free trial has ended, so ${esc(me.cemetery?.name || 'the register')} is read-only. Everything is still here, and export always works.</span>${admin ? '<a class="btn pri" href="#billing">Choose a plan</a>' : ''}</div>` : ''}${body}</main></div>`;
   $('#out').onclick = async () => { await post('/logout'); me = null; ob = null; location.hash = '#login'; };
   const cs = $('#cemSel'); if (cs) cs.onchange = () => { if (cs.value === '__add') { cs.value = me.cemetery.id; addCemetery(); } else switchCemetery(cs.value); };
@@ -218,6 +229,83 @@ function shell(active, body) {
   if (!crew) refreshOB();
 }
 const empty = (t) => `<div class="empty">${sprig(1, true)}${t}</div>`;
+
+/* ---------- your sign-in: two-step ---------- */
+const loadQr = () => (window.qrcode ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/vendor/qrcode.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc); }));
+async function accountView(step) {
+  const d = await api('/account/two-step'), req = me.user.two_step_required;
+  const intro = '<p>After your password, Yewkeep asks for a six-digit code from an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or 1Password. Someone who learns your password still can\'t get in.</p>';
+  const off = `<div class="card form" id="ts"><div class="head"><h2>Two-step sign-in</h2>${chipText('Off')}</div>${intro}<div class="acts"><button class="pri" type="button" id="tsOn">Turn on two-step sign-in</button></div></div>`;
+  const on = `<div class="card form" id="ts"><div class="head"><h2>Two-step sign-in</h2>${chipText('On', true)}</div><p>You'll be asked for a code from your authenticator app each time you sign in on a new device. You have ${d.recovery_left} recovery code${d.recovery_left === 1 ? '' : 's'} left.</p>
+    <div class="acts"><button type="button" id="tsNew">Make new recovery codes</button>${d.required ? '' : '<button type="button" class="quiet" id="tsOff">Turn it off</button>'}</div><div id="tsX"></div></div>`;
+  const adm = d.admin ? `<div class="card form"><div class="head"><h2>Require it for everyone</h2>${chipText(d.required ? 'Required' : 'Optional', d.required)}</div>
+    <p>${d.required ? `Everyone in ${esc(me.org.name)} has to use two-step sign-in. Anyone without it is asked to set it up the next time they open Yewkeep.` : `Make two-step sign-in required for everyone in ${esc(me.org.name)}, including crew logins. Anyone without it will be asked to set it up the next time they open Yewkeep.`}</p>
+    <div class="acts"><button type="button" id="tsReq" ${!d.on && !d.required ? 'disabled title="Turn it on for yourself first"' : ''}>${d.required ? 'Make it optional' : 'Require two-step sign-in'}</button></div>${!d.on && !d.required ? '<p class="muted">Turn it on for yourself first, so you can\'t be locked out.</p>' : ''}</div>` : '';
+  shell('account', `<div class="head"><div><h1>Your sign-in</h1><p>${esc(me.user.email)}</p></div></div>
+    ${req ? `<div class="card" style="border-color:var(--flag)"><b>${esc(me.org.name)} requires two-step sign-in.</b> Turn it on below to keep using Yewkeep. It takes about a minute.</div>` : ''}
+    <div class="stack" style="display:grid;gap:18px;max-width:720px">${d.on ? on : off}${adm}</div>`);
+  const ts = $('#ts');
+  const showCodes = (codes, after) => {
+    const txt = `Yewkeep recovery codes for ${me.user.email}\nEach code works once. Use one if you can't get a code from your app.\n\n${codes.join('\n')}\n`;
+    ts.innerHTML = `<div class="head"><h2>Save your recovery codes</h2></div><p>If you lose your phone, each of these codes gets you in once. Keep them somewhere safe, away from your password. You won't see them again.</p>
+      <ul class="codes">${codes.map((c) => `<li>${c}</li>`).join('')}</ul>
+      <div class="acts"><a class="btn" id="tsDl" download="yewkeep-recovery-codes.txt" href="${URL.createObjectURL(new Blob([txt], { type: 'text/plain' }))}">Download as a text file</a><button type="button" id="tsCp">Copy</button><button class="pri" type="button" id="tsDone">I've saved them</button></div>`;
+    $('#tsCp').onclick = () => navigator.clipboard?.writeText(txt).then(() => toast('Copied.'));
+    $('#tsDone').onclick = after;
+  };
+  const askCode = (label, then) => { $('#tsX').innerHTML = `<form class="form" id="tsF"><label>${label}<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label><div class="acts"><button class="pri" type="submit">Continue</button></div></form>`;
+    $('#tsF').code.focus(); $('#tsF').addEventListener('submit', (e) => { e.preventDefault(); guard(e.submitter, () => then($('#tsF'))); }); };
+  if ($('#tsOn')) $('#tsOn').onclick = () => guard($('#tsOn'), async () => {
+    const r = await post('/account/two-step/start', {});
+    let qr = '';
+    try { await loadQr(); const q = window.qrcode(0, 'M'); q.addData(r.uri); q.make(); qr = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (e) { qr = ''; }
+    ts.innerHTML = `<div class="head"><h2>Set up your authenticator app</h2></div>
+      <p>Open your authenticator app, add an account, and scan this code with the app's camera.</p>
+      <div class="qr-row">${qr ? `<div class="qr" aria-label="QR code to add Yewkeep to your authenticator app">${qr}</div>` : ''}<div><p class="muted">Can't scan it? Enter this key in the app instead:</p><p class="mono key">${r.secret.match(/.{1,4}/g).join(' ')}</p><p><a href="${esc(r.uri)}">On this phone? Open it in your authenticator app</a></p></div></div>
+      <form class="form" id="tsE"><label>Then enter the six-digit code the app shows<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label><div class="acts"><button class="pri" type="submit">Turn it on</button><button type="button" class="quiet" id="tsCancel">Cancel</button></div></form>`;
+    $('#tsCancel').onclick = () => accountView();
+    $('#tsE').code.focus();
+    $('#tsE').addEventListener('submit', (e) => { e.preventDefault(); guard(e.submitter, async () => {
+      const x = await post('/account/two-step/enable', { code: $('#tsE').code.value }); track('two_step_on');
+      showCodes(x.recovery, async () => { me = await api('/me'); toast('Two-step sign-in is on.'); location.hash = '#account'; accountView(); });
+    }); });
+  });
+  if ($('#tsNew')) $('#tsNew').onclick = () => askCode('Enter the code your app shows now', async (f) => { const x = await post('/account/two-step/recovery', { code: f.code.value }); showCodes(x.recovery, () => { toast('New recovery codes saved. The old ones no longer work.'); accountView(); }); });
+  if ($('#tsOff')) $('#tsOff').onclick = () => { $('#tsX').innerHTML = `<form class="form" id="tsF"><label>Enter your password to turn it off<input name="password" type="password" autocomplete="current-password" required></label><div class="acts"><button type="submit">Turn off two-step sign-in</button></div></form>`;
+    $('#tsF').password.focus(); $('#tsF').addEventListener('submit', (e) => { e.preventDefault(); guard(e.submitter, async () => { await post('/account/two-step/disable', { password: $('#tsF').password.value }); me = await api('/me'); toast('Two-step sign-in is off.'); accountView(); }); }); };
+  if ($('#tsReq')) $('#tsReq').onclick = () => guard($('#tsReq'), async () => { await post('/account/two-step/require', { on: !d.required }); toast(d.required ? 'Two-step sign-in is now optional.' : 'Two-step sign-in is now required for everyone.'); accountView(); });
+}
+const chipText = (t, good) => `<span style="display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;${good ? 'background:#E6EEDB;color:#3F5A1E' : 'background:#F1ECE3;color:#5B6660'}">${t}</span>`;
+
+/* ---------- certificates of burial rights ---------- */
+const CERT_TERMS = 'This certificate grants the right of interment only. It does not convey title to the land. The right is subject to the rules and regulations of the cemetery, as they are now or as they may be amended. A transfer is valid only when the cemetery office records it.';
+function certActions(d) {
+  if (me.user.role === 'crew') return '';
+  const cur = d.holders.filter((h) => !h.ended), cert = cur.find((h) => h.certificate);
+  if (!cur.length) return '';
+  return `<div class="acts" style="margin-top:8px">${cert ? `<a class="btn" href="/api/spaces/${d.space.id}/certificate.html" target="_blank" rel="noopener">Print certificate ${esc(cert.certificate)}</a><button type="button" class="quiet" id="certIssue" data-again="1">Reissue</button>` : '<button type="button" id="certIssue">Issue a certificate</button>'}</div>`;
+}
+function issueCertificate(d, again) {
+  const s = d.space, cur = d.holders.filter((h) => !h.ended), admin = me.user.role === 'admin';
+  const next = String(me.cemetery?.cert_next || 1).padStart(4, '0');
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'certModal';
+  m.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="certT"><h2 id="certT">${again ? 'Reissue the certificate' : 'Issue a certificate'} for ${esc(s.label)}</h2>
+    <p>A certificate of burial rights for ${esc(cur.map((h) => h.name).join(', '))}. ${again ? 'The new number replaces the old one on the record; the history keeps both.' : 'It goes on the record and prints on one letter-size page.'}</p>
+    <form class="form" id="certF"><label>Certificate number<input name="number" maxlength="24" placeholder="${next}" autocomplete="off"><small class="muted">Leave blank for the next number, ${next}. Or enter the number of a paper certificate you already issued.</small></label>
+    ${admin ? `<label>Wording printed on ${esc(me.cemetery?.name || 'this cemetery')}'s certificates<textarea name="terms" rows="5">${esc(me.cemetery?.cert_terms || CERT_TERMS)}</textarea><small class="muted">Changes apply to every certificate you print from now on.</small></label>` : ''}
+    <div class="acts"><button class="pri" type="submit">${again ? 'Reissue' : 'Issue'} the certificate</button><button type="button" class="quiet" data-x>Cancel</button></div></form></div>`;
+  document.body.append(m);
+  m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-x]')) m.remove(); });
+  const f = $('#certF', m); f.number.focus();
+  f.addEventListener('submit', (e) => { e.preventDefault(); guard(e.submitter, async () => {
+    const r = await post(`/spaces/${s.id}/certificate`, { ...formData(f), reissue: again });
+    track('certificate_issued', { reissue: again });
+    me = await api('/me');
+    $('.box', m).innerHTML = `<h2>Certificate ${esc(r.certificate)} is on the record</h2><p>Print it, sign it and give it to the rights holder. You can print it again from the grave any time.</p>
+      <div class="acts"><a class="btn pri" href="/api/spaces/${s.id}/certificate.html" target="_blank" rel="noopener" data-x>Print certificate</a><button type="button" class="quiet" data-x>Done</button></div>`;
+    spaceDetail(s.id);
+  }); });
+}
 
 /* ---------- cemeteries in this account ---------- */
 function cemPicker(admin) {
@@ -264,6 +352,7 @@ const STEPS = {
   team: ['Invite your team', 'Add your sexton, clerk or crew. Accounts are free.', 'team'],
 };
 async function refreshOB() {
+  if (me?.user?.two_step_required) return;
   try { ob = await api('/onboarding'); } catch (e) { return; }
   const done = ob.steps.filter((s) => s.done).length;
   if (lastDone >= 0 && done > lastDone) {
@@ -385,7 +474,7 @@ async function spaceDetail(id) {
   const d = await api('/spaces/' + id), s = d.space;
   $('#detail').innerHTML = `<div class="card form"><div class="head"><h2 class="serif" style="font-size:28px;color:var(--ever)">${esc(s.label)}</h2>${chip(s.status)}</div>
     <dl><dt>Capacity</dt><dd>${d.interments.length} of ${s.capacity} used</dd><dt>Source</dt><dd>${esc(s.source || '')}</dd>${s.notes ? `<dt>Notes</dt><dd>${esc(s.notes)}</dd>` : ''}</dl>
-    <div><b>Rights holders</b><ul class="list">${d.holders.map((h) => `<li>${esc(h.name)}<small>${h.since ? 'Since ' + esc(h.since) : ''}${h.ended ? ', ended ' + esc(h.ended) : ''}${h.source ? ' · ' + esc(h.source) : ''}</small></li>`).join('') || '<li class="muted">None on record</li>'}</ul></div>
+    <div><b>Rights holders</b><ul class="list">${d.holders.map((h) => `<li>${esc(h.name)}<small>${h.since ? 'Since ' + esc(h.since) : ''}${h.ended ? ', ended ' + esc(h.ended) : ''}${h.source ? ' · ' + esc(h.source) : ''}${h.certificate ? ` · Certificate ${esc(h.certificate)}${h.certificate_on ? ', issued ' + esc(h.certificate_on) : ''}` : ''}</small></li>`).join('') || '<li class="muted">None on record</li>'}</ul>${certActions(d)}</div>
     <div><b>Interments</b><ul class="list">${d.interments.map((i) => `<li>${esc(i.name)}<small>${[i.born && i.died ? `${esc(i.born)} to ${esc(i.died)}` : '', i.interred_on ? 'buried ' + esc(i.interred_on) : '', i.source ? esc(i.source) : ''].filter(Boolean).join(' · ')}</small>${me.user.role !== 'crew' && i.id ? `<button type="button" class="sm quiet hide-btn" data-hide="${i.id}" data-on="${i.hidden ? 1 : 0}">${i.hidden ? 'Hidden from grave search · Show' : 'Hide from grave search'}</button>` : ''}</li>`).join('') || '<li class="muted">None</li>'}</ul></div>
     <div><b>Work orders</b><ul class="list">${d.work_orders.map((w) => `<li>WO-${w.number} ${esc(w.kind)} ${chip(w.status)}<small>${when(w.scheduled_for)}</small></li>`).join('') || '<li class="muted">None</li>'}</ul></div>
     ${me.user.role === 'crew' ? '' : `<div><b>Invoices</b><ul class="list">${(d.sales || []).map((x) => `<li>${esc(x.number || 'Invoice')} · ${money(x.total)} to ${esc(x.buyer_name)} ${saleChip(x.status)}${x.invoice_url ? `<small><a href="${esc(x.invoice_url)}" target="_blank" rel="noopener">Open invoice</a></small>` : ''}</li>`).join('') || '<li class="muted">None</li>'}</ul></div>`}
@@ -397,6 +486,7 @@ async function spaceDetail(id) {
   if (!$('#ed')) return;
   $('#ed').addEventListener('submit', (e) => { e.preventDefault(); guard(e.submitter, async () => { await api('/spaces/' + id, { method: 'PATCH', body: formData($('#ed')) }); toast('Saved. The change is in the history.'); registerView(); }); });
   $('#wo').onclick = () => { view.woSpace = s.label; location.hash = '#work'; };
+  const ci = $('#certIssue'); if (ci) ci.onclick = () => issueCertificate(d, ci.dataset.again === '1');
   $$('[data-hide]').forEach((b) => (b.onclick = () => guard(b, async () => { const on = b.dataset.on !== '1'; await post(`/interments/${b.dataset.hide}/hidden`, { hidden: on }); b.dataset.on = on ? '1' : '0'; b.textContent = on ? 'Hidden from grave search · Show' : 'Hide from grave search'; toast(on ? 'Hidden from public grave search.' : 'Shown in public grave search.'); })));
   $('#bill').onclick = () => { view.saleSpace = s.label; view.saleKind = s.status === 'available' ? 'plot' : 'opening'; location.hash = '#payments'; };
 }
@@ -1018,9 +1108,10 @@ async function route() {
   if (me.cemetery?.id && view.cem !== me.cemetery.id) { view.cem = me.cemetery.id; try { localStorage.setItem(CEM_KEY, view.cem); } catch (e) { /* private mode */ } }
   if (me.org.type === 'funeral_home') return partnerRoute(h);
   const crew = me.user.role === 'crew';
-  const views = { register: registerView, map: cemMapView, requests: requestsView, work: workView, payments: paymentsView, public: publicView, import: importView, activity: activityView, team: teamView, billing: billingView };
-  let v = crew ? (h === 'map' ? 'map' : 'work') : views[h] ? h : 'register'; if (v === 'billing' && me.user.role !== 'admin') v = 'register';
-  if (!crew && view.newReq == null) api('/requests').then((d) => { view.newReq = d.requests.filter((r) => r.status === 'new').length; }).catch(() => {});
+  const views = { account: accountView, register: registerView, map: cemMapView, requests: requestsView, work: workView, payments: paymentsView, public: publicView, import: importView, activity: activityView, team: teamView, billing: billingView };
+  let v = crew ? (h === 'map' ? 'map' : h === 'account' ? 'account' : 'work') : views[h] ? h : 'register'; if (v === 'billing' && me.user.role !== 'admin') v = 'register';
+  if (me.user.two_step_required) v = 'account';
+  if (!crew && !me.user.two_step_required && view.newReq == null) api('/requests').then((d) => { view.newReq = d.requests.filter((r) => r.status === 'new').length; }).catch(() => {});
   try { await views[v](); if (route.seen) track('page_view', { page_location: `${location.origin}/${v}`, page_title: `${(NAV.find(([k]) => k === v) || [v, v])[1]} | Yewkeep` }); route.seen = true; } catch (e) { if (e.message !== 'signed out') toast(e.message); }
 }
 addEventListener('hashchange', route); route();

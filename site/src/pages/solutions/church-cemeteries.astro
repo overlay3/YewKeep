@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const LARA = 'https://www.michigan.gov/lara/bureau-list/cscl/licensing/prof/cemeteries/michigan-guide-to-the-cemetery-regulation-act';
+const jobs = [
+  ['Free for most churchyards', 'The Volunteer plan is free for one cemetery up to 1,000 spaces, with every feature and as many logins as you need. No card, no trial clock.'],
+  ['Records that don\'t live in one person\'s house', 'The register is online, so the church office, the cemetery committee and the sexton all see the same record. When a volunteer steps down, nothing leaves with them.'],
+  ['Burial requests from funeral homes', 'Directors request a burial from a free account. You see the grave, the rights holder and the permit before you approve, and the director gets a confirmation by email.'],
+  ['Graves sold and recorded properly', 'Invoice a family for a grave, let them pay by card or check, and print a numbered certificate of burial rights for the new holder.'],
+  ['Help for families and genealogists', 'Publish your burial records in the free public grave search, with your own privacy settings, so people can find a grave without calling the church office.'],
+  ['Every change on the record', 'Each change is signed and dated with who made it, and the whole register exports to a spreadsheet any time.'],
+];
+const faq = [
+  ['Is it really free for a church cemetery?', 'Yes, for one cemetery up to 1,000 spaces, with every feature. There\'s no trial clock and no card. Larger churchyards are $39 a month, billed yearly. The only other charge is 1.5% of payments families make online.'],
+  ['Our records are in an old ledger. Can we still start?', 'Yes. Type in graves as you go, drop in a spreadsheet, or have the ledger typed at $0.50 a record. The first 100 records are free.'],
+  ['Can several volunteers use it?', 'Yes. Logins are free and unlimited. The pastor or office manager can be an admin, the committee clerks, and the sexton a crew login that sees work orders and the map but not families\' contact details.'],
+  ['Does the Michigan Cemetery Regulation Act apply to church cemeteries?', 'No. Michigan LARA lists cemeteries owned and operated by a church or religious institution as exempt, so the church\'s own rules decide how graves are sold and transferred.'],
+  ['What if we stop using Yewkeep?', 'The records are the church\'s. Export the whole register to a spreadsheet any time, including on the free plan.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep for church cemeteries', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free for one cemetery up to 1,000 spaces' }, description: 'Free cemetery software for church cemeteries: an online register, burial requests from funeral homes, plot sales, certificates and public grave search.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Free Church Cemetery Software for Parishes and Congregations | Yewkeep" description="Free cemetery software for church cemeteries up to 1,000 spaces: an online register for the office and volunteers, burial requests from funeral homes, plot sales and certificates." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/')}>Cemetery management software</a>
+    <h1 class="serif" style="margin-top:14px">Free cemetery software for churches</h1>
+    <p class="sub">For the parish office, the cemetery committee and the volunteer sexton. Keep the churchyard's records online, take burial requests in writing, and hand everything on to the next volunteer. Free for one cemetery up to 1,000 spaces.</p>
+    <div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">What it does for a church cemetery</h2>
+    <p class="lead">Church cemeteries often run on a ledger in the office and the memory of one long-serving volunteer. Yewkeep keeps it all on one record anyone you trust can open.</p>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{jobs.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">Your rules, not the state's</h2>
+    <p>In Michigan, a cemetery owned and operated by a church or religious institution is <a href={LARA}>exempt from the Cemetery Regulation Act</a>. That leaves the congregation's own rules to decide who can buy a grave, whether it can be transferred, and what happens to graves nobody has used. Write them down, and keep the record that backs them up.</p>
+    <p>Our <a href={L('/guides/interment-rights-and-deed-transfers/')}>guide to cemetery deeds and interment rights</a> shows how other Michigan cemeteries handle transfers and heirs, and the free <a href={L('/resources/cemetery-deed-transfer-form/')}>deed transfer form</a> is ready to edit.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">Bring the ledger</h2><span>Type graves in as you go, drop in a spreadsheet, or have the ledger typed for you.</span><a href={L('/features/cemetery-records/')} style="margin-top:6px;font-weight:600">Cemetery records</a></div>
+    <div><h2 class="serif" style="font-size:28px">Let families search</h2><span>A public page for your cemetery and every burial in it, with an embed for the church website.</span><a href={L('/features/public-grave-search/')} style="margin-top:6px;font-weight:600">Public grave search</a></div>
+    <div><h2 class="serif" style="font-size:28px">Compare free options</h2><span>Yewkeep's free plan next to the others, and a spreadsheet.</span><a href={L('/compare/free-cemetery-software/')} style="margin-top:6px;font-weight:600">Free cemetery software</a></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Church cemetery questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Keep the churchyard's records safe</h2><p>Free for one cemetery up to 1,000 spaces, with every feature and unlimited logins.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+</Base>

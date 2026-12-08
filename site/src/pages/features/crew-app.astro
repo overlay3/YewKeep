@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const steps = [
+  ['The office books it', 'A burial request is approved, or the office adds a job: a grave opening, a monument foundation, a marker repair, grounds work or a family\'s care request. It lands on the crew\'s list with the grave, the time and the instructions.'],
+  ['The crew finds the grave', 'Tap "Show on map" and the grave is highlighted in its section and row, next to the graves around it.'],
+  ['Mark it opened', 'When the grave is open, the crew taps Mark opened, and the office sees the status change.'],
+  ['Close it, or flag it', 'Close the job when it\'s done, or flag a problem with a note, like a vault in the way or a marker that doesn\'t match. The office posts the burial to the register once the job is closed.'],
+];
+const keeps = [
+  ['No app to install', 'Yewkeep runs in the browser on any phone, tablet or computer. Open app.yewkeep.com and sign in.'],
+  ['Free crew logins', 'Every crew member can have a login at no charge, on every plan.'],
+  ['Only what the crew needs', 'Crew logins see work orders and the map. They don\'t see rights holders, families\' contact details, funeral home names or payments.'],
+  ['A list for the truck', 'Print the open work orders for days when the cemetery has no signal.'],
+];
+const faq = [
+  ['Is there a crew app in the App Store?', 'No. The crew uses Yewkeep in the phone\'s browser, so there\'s nothing to install or update. Add it to the home screen to open it like an app.'],
+  ['Does it work without a signal?', 'The work order list needs a connection to load and update. Print the day\'s list before heading out if the cemetery has no signal, and update the jobs when you\'re back in range.'],
+  ['What can a crew login change?', 'Only the status of a work order: opened, closed or flagged with a note. Crew logins can\'t change the register, approve requests or see payments.'],
+  ['Can the crew add photos to a work order?', 'Not yet. When something\'s wrong, flag the job and describe what you saw in the note.'],
+  ['What does it cost?', 'Crew logins are free on every plan, including the free Volunteer plan for one cemetery up to 1,000 spaces.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep crew view', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free crew logins on every plan' }, description: 'Cemetery work orders on the crew\'s phone: find the grave on the map, mark it opened, close the job or flag a problem.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Cemetery Crew App: Work Orders on the Sexton's Phone | Yewkeep" description="The cemetery crew's view of Yewkeep: the day's work orders on a phone, the grave on the map, and one tap to mark it opened, closed or flagged. Free crew logins, nothing to install." schema={schema}>
+<section class="ph fh-hero">
+  <div class="wrap g2" style="align-items:center">
+    <div>
+      <a class="crumb" href={L('/features/cemetery-work-orders/')}>Cemetery work orders</a>
+      <h1 class="serif" style="margin-top:14px">The cemetery crew app</h1>
+      <p class="sub">The day's work orders on the sexton's phone. Find the grave on the map, mark it opened, then close the job or flag a problem. The office sees each step as it happens.</p>
+      <div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div>
+    </div>
+    <figure class="bs-card rec-card" aria-label="Example of a work order in the crew's view">
+      <div class="bs-h"><span><b>Work orders</b></span><span class="bs-on">2 open</span></div>
+      <ul class="rc-list"><li>WO-118 · Grave opening<small>B-07-11 · Thursday 10:00 · Show on map</small></li><li>WO-121 · Monument foundation<small>C-02-04 · Friday · 24 by 12 inches, flush with the ground</small></li></ul>
+      <div class="crew-acts"><span class="ca dark">Mark opened</span><span class="ca pri">Close job</span><span class="ca">Flag a problem</span></div>
+      <figcaption>An example of the crew's view on a phone.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">From the office to the grave and back</h2>
+    <p class="lead">The crew doesn't need a call from the office to know what's next, and the office doesn't need a call from the crew to know it's done.</p>
+    <ol class="gs-steps">{steps.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ol>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2 class="serif">Made for the people with the shovels</h2>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:28px 40px">{keeps.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">Work orders in the office</h2><span>Job types, scheduling, the printable list and posting burials to the register.</span><a href={L('/features/cemetery-work-orders/')} style="margin-top:6px;font-weight:600">Cemetery work orders</a></div>
+    <div><h2 class="serif" style="font-size:28px">The map</h2><span>Sections and rows drawn from the register, with each grave colored by status.</span><a href={L('/features/cemetery-mapping-software/')} style="margin-top:6px;font-weight:600">Cemetery mapping</a></div>
+    <div><h2 class="serif" style="font-size:28px">Where jobs come from</h2><span>Funeral home requests, checked against the register before the office approves them.</span><a href={L('/features/burial-scheduling/')} style="margin-top:6px;font-weight:600">Burial scheduling</a></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Crew app questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Put the work orders in the crew's pocket</h2><p>Free crew logins on every plan, including the free one.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+</Base>

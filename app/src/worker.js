@@ -3,6 +3,7 @@ import { billingApi, webhook, access, VOLUNTEER_LIMIT, PLANS, cemeteryLimit } fr
 import { chatApi, notify } from './chat.js';
 import { paymentsApi, connectWebhook } from './payments.js';
 import { sendMail, makeToken, useToken } from './mail.js';
+import { startChallenge, finishChallenge, twoStepApi } from './twostep.js';
 import { publicSite, publicAdminApi } from './public.js';
 import { directorySite } from './directory.js';
 import { partnerApi, cemeteryPartnersApi, notifyDecision, SERVICES } from './partners.js';
@@ -30,7 +31,7 @@ async function newSession(db, userId) {
 async function currentUser(req, db) {
   const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)sid=([a-f0-9]{64})/);
   if (!m) return null;
-  return db.prepare(`SELECT u.id, u.org_id, u.name, u.email, u.role, o.name AS org_name, o.plan, o.trial_ends, o.type AS org_type
+  return db.prepare(`SELECT u.id, u.org_id, u.name, u.email, u.role, s.token AS sid, (u.totp_secret IS NOT NULL) AS two_step, o.name AS org_name, o.plan, o.trial_ends, o.type AS org_type
     FROM sessions s JOIN users u ON u.id = s.user_id JOIN orgs o ON o.id = u.org_id
     WHERE s.token = ? AND s.expires_at > ?`).bind(m[1], new Date().toISOString()).first();
 }
@@ -52,7 +53,7 @@ async function firstCemetery(db, u) {
 }
 // Every cemetery in the account, oldest first, with what the office needs to pick between them.
 async function cemeteriesOf(db, orgId) {
-  return (await db.prepare(`SELECT c.id, c.name, c.city, c.state, c.public,
+  return (await db.prepare(`SELECT c.id, c.name, c.city, c.state, c.public, c.cert_next, c.cert_terms,
       (SELECT COUNT(*) FROM spaces s WHERE s.cemetery_id = c.id) AS spaces,
       (SELECT COUNT(*) FROM requests r WHERE r.cemetery_id = c.id AND r.status = 'new') AS new_requests
     FROM cemeteries c WHERE c.org_id = ? AND c.demo = 0 ORDER BY c.created_at, c.rowid`).bind(orgId).all()).results;
@@ -162,6 +163,72 @@ async function cemeteriesApi(p, m, body, { db, u, org, cems, J, err, log }) {
   return err('Not found.', 404);
 }
 
+// Certificates of burial rights. POST issues one to the grave's current rights holders (the next number in
+// that cemetery's sequence, or a number from a paper certificate already issued); GET .html prints it.
+const CERT_TERMS = 'This certificate grants the right of interment only. It does not convey title to the land. The right is subject to the rules and regulations of the cemetery, as they are now or as they may be amended. A transfer is valid only when the cemetery office records it.';
+const he = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const longDate = (d) => (d ? new Date(d.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '');
+const andList = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+async function certificate(spaceId, html, { db, u, m, body, isCrew, J, err }) {
+  if (isCrew) return err('Only office staff can issue certificates.', 403);
+  const sp = await db.prepare('SELECT s.*, c.name AS cemetery, c.city, c.state, c.cert_next, c.cert_terms, o.name AS org FROM spaces s JOIN cemeteries c ON c.id = s.cemetery_id JOIN orgs o ON o.id = s.org_id WHERE s.id = ? AND s.org_id = ?').bind(spaceId, u.org_id).first();
+  if (!sp) return err('Space not found.', 404);
+  const holders = (await db.prepare('SELECT id, name, since, certificate, certificate_on FROM holders WHERE space_id = ? AND ended IS NULL ORDER BY since, rowid').bind(sp.id).all()).results;
+  if (!holders.length) return err(`${sp.label} has no current rights holder, so there's nothing to certify. Record the rights holder first.`);
+  if (html && m === 'GET') {
+    const cert = holders.find((h) => h.certificate);
+    if (!cert) return err('Issue the certificate before printing it.', 404);
+    const names = holders.filter((h) => h.certificate === cert.certificate).map((h) => h.name);
+    const since = holders.map((h) => h.since).filter(Boolean).sort()[0];
+    const place = [sp.city, sp.state].filter(Boolean).join(', ');
+    const cell = (k, v) => (v ? `<div><span>${k}</span><b>${he(v)}</b></div>` : '');
+    const page = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Certificate ${he(cert.certificate)}, ${he(sp.label)}, ${he(sp.cemetery)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>@page{size:letter portrait;margin:0.5in}*{box-sizing:border-box}body{margin:0;background:#E9E6DF;font-family:'EB Garamond',Georgia,serif;color:#1C2420}
+.bar{display:flex;gap:14px;align-items:center;justify-content:center;padding:14px;font:15px system-ui,sans-serif;color:#3E4A44}.bar button{font:600 15px system-ui,sans-serif;background:#0B3B2E;color:#fff;border:0;border-radius:8px;padding:10px 18px;cursor:pointer}
+.sheet{width:7.5in;min-height:10in;margin:0 auto 40px;background:#fff;padding:0.32in;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.frame{border:2px solid #2D3B34;outline:1px solid #2D3B34;outline-offset:-8px;min-height:9.36in;padding:0.55in 0.6in;display:flex;flex-direction:column;text-align:center}
+.org{font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#56615B}.cem{font-size:34px;font-weight:600;line-height:1.1;margin:8px 0 2px}.place{font-size:16px;color:#56615B;font-style:italic}
+.rule{width:120px;height:1px;background:#2D3B34;margin:26px auto}.title{font-size:27px;letter-spacing:.14em;text-transform:uppercase;font-weight:500}.no{font-size:17px;margin-top:6px;color:#56615B}
+.lead{font-size:19px;margin-top:30px;font-style:italic}.who{font-size:31px;font-weight:600;margin:10px 0 8px;line-height:1.2}.what{font-size:19px;line-height:1.45}
+.grid{display:flex;justify-content:center;gap:0;margin:26px auto 0;border:1px solid #B9BFB9}.grid div{padding:10px 22px;border-left:1px solid #B9BFB9;min-width:96px}.grid div:first-child{border-left:0}.grid span{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#56615B}.grid b{font-size:21px;font-weight:600}
+.terms{font-size:15.5px;line-height:1.5;color:#2E3833;margin:28px auto 0;max-width:5.6in;text-align:left}
+.sign{display:flex;gap:36px;margin-top:auto;padding-top:40px;text-align:left}.sign div{flex:1}.sign i{display:block;border-bottom:1px solid #1C2420;height:34px}.sign span{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#56615B;margin-top:6px}
+.foot{font-size:12.5px;color:#6A746E;margin-top:22px}
+@media print{body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;width:auto;min-height:0;padding:0}.frame{min-height:9.9in}}</style></head><body>
+<div class="bar">Letter size, portrait. Sign it after printing.<button onclick="print()">Print</button></div>
+<div class="sheet"><div class="frame">
+${sp.org && sp.org !== sp.cemetery ? `<div class="org">${he(sp.org)}</div>` : ''}<div class="cem">${he(sp.cemetery)}</div>${place ? `<div class="place">${he(place)}</div>` : ''}
+<div class="rule"></div><div class="title">Certificate of burial rights</div><div class="no">No. ${he(cert.certificate)}</div>
+<p class="lead">This certifies that</p><div class="who">${he(andList(names))}</div>
+<p class="what">${names.length > 1 ? 'jointly hold' : 'holds'} the right of interment in the grave described below${since ? `, recorded ${he(longDate(since))}` : ''}.</p>
+<div class="grid">${cell('Grave', sp.label)}${cell('Section', sp.section)}${cell('Lot', sp.lot)}${cell('Space', sp.space)}${cell('Interments', String(sp.capacity || 1))}</div>
+<p class="terms">${he(sp.cert_terms || CERT_TERMS)}</p>
+<div class="sign"><div><i></i><span>Signed for ${he(sp.cemetery)}</span></div><div><i></i><span>Title</span></div><div style="flex:.6"><i></i><span>Date</span></div></div>
+<div class="foot">Issued ${he(longDate(cert.certificate_on))}. Kept in the ${he(sp.cemetery)} register as grave ${he(sp.label)}.</div>
+</div></div></body></html>`;
+    return new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY' } });
+  }
+  if (m !== 'POST') return err('Not found.', 404);
+  if (body.terms != null && u.role === 'admin') {
+    const t = clean(body.terms, 1200);
+    await db.prepare('UPDATE cemeteries SET cert_terms = ? WHERE id = ? AND org_id = ?').bind(t && t !== CERT_TERMS ? t : null, sp.cemetery_id, u.org_id).run();
+  }
+  const typed = clean(body.number, 24), current = holders.find((h) => h.certificate);
+  if (current && !typed && !body.reissue) return J({ certificate: current.certificate, existing: true });
+  const number = typed || String(sp.cert_next).padStart(4, '0');
+  const clash = await db.prepare('SELECT s.label FROM holders h JOIN spaces s ON s.id = h.space_id WHERE s.cemetery_id = ? AND h.certificate = ? AND h.space_id != ? LIMIT 1').bind(sp.cemetery_id, number, sp.id).first();
+  if (clash) return err(`Certificate ${number} is already on grave ${clash.label}. Use another number, or leave it blank for the next one.`, 409);
+  const n = /^\d+$/.test(number) ? +number : 0;
+  await db.batch([
+    db.prepare("UPDATE holders SET certificate = ?, certificate_on = date('now') WHERE space_id = ? AND ended IS NULL").bind(number, sp.id),
+    db.prepare('UPDATE cemeteries SET cert_next = MAX(cert_next, ?) WHERE id = ?').bind(typed ? n + 1 : sp.cert_next + 1, sp.cemetery_id),
+  ]);
+  await log(db, u, 'space', sp.id, 'certificate', `${sp.label}: certificate ${number} issued to ${andList(holders.map((h) => h.name))}`);
+  return J({ certificate: number });
+}
+
 async function api(req, env, url) {
   const db = env.DB, p = url.pathname.replace(/^\/api/, ''), m = req.method, origin = url.origin;
   const body = m === 'GET' ? {} : await req.json().catch(() => ({}));
@@ -214,9 +281,17 @@ async function api(req, env, url) {
     return J({ ok: true }, 200, { 'set-cookie': cookie(await newSession(db, user)) });
   }
   if (p === '/login' && m === 'POST') {
-    const row = await db.prepare('SELECT id, pw_hash, pw_salt FROM users WHERE email = ?').bind(clean(body.email, 120).toLowerCase()).first();
+    const row = await db.prepare('SELECT id, pw_hash, pw_salt, totp_secret FROM users WHERE email = ?').bind(clean(body.email, 120).toLowerCase()).first();
     if (!row || (await hashPw(String(body.password || ''), row.pw_salt)) !== row.pw_hash) return err('That email and password don\'t match.', 401);
+    // With two-step sign-in on, the password only earns a challenge; the session comes after the code.
+    if (row.totp_secret) return J({ two_step: true, challenge: await startChallenge(db, row.id) });
     return J({ ok: true }, 200, { 'set-cookie': cookie(await newSession(db, row.id)) });
+  }
+  if (p === '/login/two-step' && m === 'POST') {
+    const r = await finishChallenge(db, body.challenge, body.code);
+    if (r.error) return err(r.error, r.status);
+    if (r.usedRecovery) await log(db, await db.prepare('SELECT id, org_id, name FROM users WHERE id = ?').bind(r.userId).first(), 'user', r.userId, 'recovery code used', `Signed in with a recovery code; ${r.recoveryLeft} left`);
+    return J({ ok: true, recovery_left: r.recoveryLeft }, 200, { 'set-cookie': cookie(await newSession(db, r.userId)) });
   }
   if (p === '/logout' && m === 'POST') {
     const sid = (req.headers.get('cookie') || '').match(/sid=([a-f0-9]+)/)?.[1];
@@ -243,7 +318,7 @@ async function api(req, env, url) {
     if (pw.length < 8) return err('Use a password of at least 8 characters.');
     const tok = await useToken(db, body.token, ['reset', 'invite']);
     if (!tok) return err('That link has expired or was already used. Ask for a new one.', 410);
-    const salt = uid(), urow = await db.prepare('SELECT id, org_id, name FROM users WHERE id = ?').bind(tok.user_id).first();
+    const salt = uid(), urow = await db.prepare('SELECT id, org_id, name, totp_secret FROM users WHERE id = ?').bind(tok.user_id).first();
     if (!urow) return err('That account no longer exists.', 404);
     await db.batch([
       db.prepare("UPDATE users SET pw_hash = ?, pw_salt = ?, invite_pending = 0, email_verified_at = COALESCE(email_verified_at, datetime('now')) WHERE id = ?").bind(await hashPw(pw, salt), salt, urow.id),
@@ -251,6 +326,8 @@ async function api(req, env, url) {
       db.prepare("UPDATE tokens SET used_at = datetime('now') WHERE user_id = ? AND kind IN ('reset', 'invite') AND used_at IS NULL").bind(urow.id),
     ]);
     await log(db, urow, 'user', urow.id, tok.kind === 'invite' ? 'joined' : 'password reset', tok.kind === 'invite' ? `${urow.name} set a password and joined` : `${urow.name} reset their password`);
+    // A new password doesn't skip the second step.
+    if (urow.totp_secret) return J({ two_step: true, challenge: await startChallenge(db, urow.id) });
     return J({ ok: true }, 200, { 'set-cookie': cookie(await newSession(db, urow.id)) });
   }
   if (p === '/email/verify' && m === 'POST') {
@@ -263,12 +340,19 @@ async function api(req, env, url) {
   const u = await currentUser(req, db);
   if (!u) return err('Sign in to continue.', 401);
   const makeUser = (orgId, email, name, role) => makeInvitedUser(db, orgId, email, name, role);
+  if (p.startsWith('/account/two-step')) {
+    return twoStepApi(p, m, body, { db, u, J, err, org: await db.prepare('SELECT id, require_two_step FROM orgs WHERE id = ?').bind(u.org_id).first(), log: (e, id, a, d) => log(db, u, e, id, a, d),
+      checkPassword: async (pw) => { const r = await db.prepare('SELECT pw_hash, pw_salt FROM users WHERE id = ?').bind(u.id).first(); return (await hashPw(String(pw || ''), r.pw_salt)) === r.pw_hash; } });
+  }
   if (u.org_type === 'funeral_home') return partnerApi(p, m, body, { db, env, u, J, err, origin, makeUser });
   // The app sends the cemetery the user is working in; anything else falls back to the account's first cemetery.
   const cems = await cemeteriesOf(db, u.org_id), want = req.headers.get('x-cemetery');
   const cem = cems.find((c) => c.id === want) || cems[0] || await firstCemetery(db, u);
   const isCrew = u.role === 'crew';
   let org = await db.prepare('SELECT * FROM orgs WHERE id = ?').bind(u.org_id).first();
+  // An admin can require two-step sign-in; until it's on, only the profile and its setup work.
+  const mustSetUp = !!org.require_two_step && !u.two_step;
+  if (mustSetUp && p !== '/me') return err(`${org.name} requires two-step sign-in. Turn it on to continue.`, 403);
   const spaceCount = (await db.prepare('SELECT COUNT(*) AS n FROM spaces WHERE org_id = ?').bind(u.org_id).first()).n;
   let acc = access(org, spaceCount);
   if (acc.state === 'downgrade') {
@@ -291,7 +375,7 @@ async function api(req, env, url) {
   if (partners) return partners;
 
   if (p === '/me') {
-    return J({ user: { name: u.name, email: u.email, role: u.role }, services: SERVICES, org: { type: 'cemetery', accept_requests: org.accept_requests, name: org.name, plan: org.plan, kind: org.kind, records: org.records_source, trial_days: acc.trial_days, access: acc, plan_name: PLANS[org.plan]?.name || org.plan, cemetery_limit: cemeteryLimit(org) }, cemetery: cem, cemeteries: cems });
+    return J({ user: { name: u.name, email: u.email, role: u.role, two_step: !!u.two_step, two_step_required: mustSetUp }, services: SERVICES, org: { type: 'cemetery', accept_requests: org.accept_requests, name: org.name, plan: org.plan, kind: org.kind, records: org.records_source, trial_days: acc.trial_days, access: acc, plan_name: PLANS[org.plan]?.name || org.plan, cemetery_limit: cemeteryLimit(org) }, cemetery: cem, cemeteries: cems });
   }
   if (p === '/cemeteries' || p.startsWith('/cemeteries/')) {
     return cemeteriesApi(p, m, body, { db, u, org, cems, J, err, log: (e, id, a, d) => log(db, u, e, id, a, d) });
@@ -360,6 +444,7 @@ async function api(req, env, url) {
     return J({ id });
   }
   let mm;
+  if ((mm = p.match(/^\/spaces\/([\w-]+)\/certificate(\.html)?$/))) return certificate(mm[1], !!mm[2], { db, u, m, body, isCrew, cems, J, err });
   if ((mm = p.match(/^\/spaces\/([\w-]+)$/))) {
     const sp = await db.prepare('SELECT * FROM spaces WHERE id = ? AND org_id = ?').bind(mm[1], u.org_id).first();
     if (!sp) return err('Space not found.', 404);
@@ -378,7 +463,7 @@ async function api(req, env, url) {
       if (what.length) await log(db, u, 'space', sp.id, 'updated', `${sp.label}: ${what.join(', ')}`);
     }
     const [h, i, w, e, sl] = await Promise.all([
-      db.prepare('SELECT name, since, ended, source FROM holders WHERE space_id = ? ORDER BY since').bind(sp.id).all(),
+      db.prepare('SELECT id, name, since, ended, source, certificate, certificate_on FROM holders WHERE space_id = ? ORDER BY since').bind(sp.id).all(),
       db.prepare('SELECT id, name, born, died, interred_on, level, source, hidden FROM interments WHERE space_id = ? ORDER BY interred_on').bind(sp.id).all(),
       db.prepare('SELECT id, number, kind, status, scheduled_for FROM work_orders WHERE space_id = ? ORDER BY number DESC').bind(sp.id).all(),
       db.prepare('SELECT at, actor, action, detail FROM events WHERE org_id = ? AND entity_id = ? ORDER BY id DESC LIMIT 20').bind(u.org_id, sp.id).all(),

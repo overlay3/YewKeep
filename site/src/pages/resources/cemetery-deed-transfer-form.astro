@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE_URL, linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const pdf = L('/assets/resources/cemetery-deed-transfer-form.pdf');
+const docx = L('/assets/resources/cemetery-deed-transfer-form.docx');
+const SRC = {
+  portland: 'https://www.portland-michigan.org/DocumentCenter/View/5001/Cemetery-Rules-and-Regulations-7-24',
+  zeeland: 'https://www.cityofzeeland.com/wp-content/uploads/2026/07/Cemetery-Rules-and-Regulations-Revised-and-Effective-July-1-2026.pdf',
+  grayling: 'https://www.cityofgrayling.org/downloads/cemetery_rules_2024.pdf',
+};
+const parts = [
+  ['The grave', 'Section, lot and grave, the certificate or deed number and its date, and whether every grave on the certificate is transferring.'],
+  ['Current rights holder', 'Name, phone, email and address, and whether they\'re living or have died.'],
+  ['New rights holder', 'Name, contact details and their relationship to the current holder, since many cemeteries limit transfers to family.'],
+  ['If the rights holder has died', 'Who died and when, who signs for the estate, and what\'s attached: a will or court order, letters of authority, an heir\'s affidavit or a death certificate.'],
+  ['Signatures', 'The current holder or the estate\'s representative, and the new holder, with a box for a lost certificate.'],
+  ['Notes', 'Room to say which graves are transferring, or why the certificate can\'t be returned.'],
+  ['For the cemetery office', 'Three checks, the fee and receipt, the new certificate number, and who recorded it.'],
+];
+const faq = [
+  ['Can anyone transfer a cemetery plot to anyone?', 'No. The cemetery\'s rules decide. Zeeland allows transfers only to legal relatives, and Portland doesn\'t allow transfers to another person at all, only a sale back to the city at the original price. Ask the office before you fill in the form.'],
+  ['What if the rights holder has died?', 'The right passes to their heirs, and the office needs to see who they are. Attach whatever the cemetery accepts: a will or court order naming the heirs, letters of authority from the probate court, or an heir\'s affidavit. Portland, for example, accepts an heir\'s affidavit with a hold-harmless agreement when there\'s no court order.'],
+  ['What if we lost the original certificate?', 'Tick the box and explain in the notes. The office goes by its own record of who holds the right. Some cemeteries also ask for a signed statement that the certificate is lost, so ask yours.'],
+  ['Does the transfer need to be notarized?', 'Not on this form. An heir\'s affidavit is a sworn statement, so it\'s usually signed before a notary. If your cemetery wants transfers notarized too, add a notary block in the Word file.'],
+  ['Can we change the form?', 'Yes. Download the Word file and add your cemetery\'s name, transfer fee and rules. It\'s free to use, change and print.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'CreativeWork', name: 'Cemetery deed transfer form', description: 'A free one-page form to transfer burial rights to a cemetery grave from one person to another, as a fillable PDF and an editable Word file.', isAccessibleForFree: true, dateModified: '2026-12-08', author: { '@type': 'Organization', name: 'Yewkeep' },
+    associatedMedia: [
+      { '@type': 'MediaObject', name: 'Cemetery deed transfer form (PDF)', encodingFormat: 'application/pdf', contentUrl: (SITE_URL || '') + '/assets/resources/cemetery-deed-transfer-form.pdf' },
+      { '@type': 'MediaObject', name: 'Cemetery deed transfer form (Word)', encodingFormat: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', contentUrl: (SITE_URL || '') + '/assets/resources/cemetery-deed-transfer-form.docx' },
+    ] },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Cemetery Deed Transfer Form: Free Template (PDF and Word) | Yewkeep" description="A free one-page form to transfer burial rights to a cemetery grave, including after the rights holder has died. Download it as a fillable PDF or an editable Word file." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/guides/interment-rights-and-deed-transfers/')}>Cemetery deeds and interment rights</a>
+    <h1 class="serif" style="margin-top:14px">Cemetery deed transfer form</h1>
+    <p class="sub">A free one-page form to move the right to a grave from one person to another, including when the rights holder has died. Download it as a fillable PDF, or as a Word file you can change to fit your cemetery's rules.</p>
+    <div class="ctas act"><a class="btn pri" href={pdf} download data-dl="pdf">Download the PDF</a><a class="btn ghost" href={docx} download data-dl="docx">Download the Word file</a></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <figure class="tpl-prev"><a href={pdf} data-dl="pdf-preview"><img src={L('/assets/resources/cemetery-deed-transfer-form.webp')} alt="The transfer of burial rights form: seven numbered sections, from the grave to a section for the cemetery office" width="935" height="1210" loading="eager"></a><figcaption>One page, US letter. The PDF can be filled in on screen or printed.</figcaption></figure>
+    <div class="prose">
+      <h2 style="margin-top:0">What's on the form</h2>
+      <ol class="tpl-parts">{parts.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ol>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">For the cemetery office</h2>
+      <ol>
+        <li>Put your cemetery's name, phone and email at the top. In the Word file, add your transfer fee and who rights can go to under your rules.</li>
+        <li>Check the current holder against your own record, not just the certificate in hand.</li>
+        <li>Record the new holder with the date, end the old holder's right on the same date, and issue a new certificate. Keep the form with the grave's record.</li>
+      </ol>
+    </div>
+    <div class="prose">
+      <h2 style="margin-top:0">For families</h2>
+      <ol>
+        <li>Call the cemetery office first and ask whether the transfer is allowed and what it costs.</li>
+        <li>Fill in the form together, with both people signing. If the rights holder has died, the person handling the estate signs.</li>
+        <li>Bring or mail it to the office with the original certificate and any documents section 4 asks for.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">Rules differ from cemetery to cemetery</h2>
+    <p>A cemetery deed records a right of interment, not ownership of land, and the cemetery's rules say who it can pass to. In Michigan, <a href={SRC.zeeland}>Zeeland</a> allows transfers only to a legal relative, on a form the city issues, for a $25 fee. <a href={SRC.portland}>Portland</a> lets an owner sell an unused lot back to the city at the original price but not to anyone else. <a href={SRC.grayling}>Grayling</a> recognizes only the owners shown in its cemetery records.</p>
+    <p>Our <a href={L('/guides/interment-rights-and-deed-transfers/')}>guide to cemetery deeds and interment rights</a> covers transfers, inheritances, buy-backs and unused rights, with the Michigan law for each kind of cemetery.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">Record it in Yewkeep</h2><span>Enter the new rights holder on the grave, and the old holder's right ends that day without being erased. Then issue and print a numbered certificate of burial rights from the same record.</span><a href={L('/features/plot-sales-and-deeds/')} style="margin-top:6px;font-weight:600">Plot sales and interment rights</a></div>
+    <div><h2 class="serif" style="font-size:28px">Another free form</h2><span>A one-page grave opening request for funeral homes, with a section for the office to check before the crew digs.</span><a href={L('/resources/grave-opening-request-form/')} style="margin-top:6px;font-weight:600">Grave opening request form</a></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Deed transfer questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(30px,3.4vw,44px)">Keep every transfer on the record</h2><p>Yewkeep is free for one cemetery up to 1,000 spaces, with every feature and unlimited staff.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+</Base>

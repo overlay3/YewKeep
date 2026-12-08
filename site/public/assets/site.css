@@ -423,3 +423,5 @@ h1.serif,h2.serif,.facts b,.plan .p,.guides b{font-variation-settings:'SOFT' 60,
 @media(max-width:700px){.exl table{min-width:0}.exl thead{display:none}.exl tr{display:block;padding:14px 18px;border-bottom:1px solid var(--line)}.exl tbody tr:last-child{border-bottom:0}
 .exl th,.exl td{display:block;padding:0;border:0;width:auto!important}.exl tbody th{font-size:16px;margin-bottom:8px}.exl td+td{margin-top:10px}
 .exl td::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}.exl-top{padding:16px 18px}.exl figcaption{padding:12px 18px}}
+/* crew view example */
+.crew-acts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.crew-acts .ca{font-size:12.5px;font-weight:600;border:1.5px solid var(--yew);color:var(--yew);border-radius:7px;padding:5px 10px}.crew-acts .ca.dark{background:var(--yew);color:#fff}.crew-acts .ca.pri{background:var(--flag);border-color:var(--flag);color:#fff}

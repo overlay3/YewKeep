@@ -5,8 +5,8 @@ const L = linker(Astro.url.pathname);
 const steps = [
   ['Find a grave that\'s free', 'Filter the register to available graves, or pick one on the map, where they have their own color. A grave whose occupancy nobody knows is marked unknown, and it can\'t be sold until someone in the office resolves it.'],
   ['Send the invoice', 'Pick charges from your price list: the grave, the opening, a foundation, perpetual care. Stripe emails the family an invoice with a link to pay by card.'],
-  ['The record updates when it\'s paid', 'When the family pays, the buyer is recorded as rights holder on that grave, dated the day they paid, and the grave changes to rights held. The invoice is listed on the grave\'s record.'],
-  ['Checks and cash work too', 'Mark the invoice paid by check or cash, and the rights are recorded the same way. Send reminders or void an invoice from the payments page.'],
+  ['The record updates when it\'s paid', 'When the family pays, or you mark the invoice paid by check or cash, the buyer is recorded as rights holder on that grave, dated that day, and the grave changes to rights held.'],
+  ['Print the certificate', 'Issue a numbered certificate of burial rights from the grave and print it on one page, ready to sign and hand to the family.'],
 ];
 const keeps = [
   ['Rights holders, past and present', 'Every holder of a grave with the date their right started and, once it passed to someone else, the date it ended.'],
@@ -17,7 +17,7 @@ const keeps = [
 const faq = [
   ['Can families pay online?', 'Yes. Each invoice goes out by email from Stripe with a link to pay by card. You can also mark an invoice paid when a family pays by check or cash.'],
   ['Where does the money go?', 'To your own Stripe account, which you connect from the payments page. Stripe pays out to your bank. Yewkeep keeps 1.5% of online payments, and Stripe\'s own card fees apply. There\'s no Yewkeep fee on checks or cash.'],
-  ['Does Yewkeep print deeds or certificates of burial rights?', 'Not yet. Keep issuing your own deed or certificate, and note its number on the grave\'s record. Yewkeep keeps who holds the right, since when, and where that came from.'],
+  ['Does Yewkeep print deeds or certificates of burial rights?', 'Yes. Issue a certificate of burial rights from the grave\'s record and print it on one letter-size page, ready to sign. Certificates are numbered in order for each cemetery, or you can enter the number of a paper certificate you already issued. An admin sets the wording printed on them.'],
   ['Can we take payment plans or pre-need contracts?', 'Not as a payment plan. An invoice can be due in up to 90 days, and you can send a separate invoice for each payment, but Yewkeep doesn\'t manage installment schedules or pre-need trust accounts.'],
   ['What does it cost?', 'Plot sales and payments are included on every plan, including the free Volunteer plan for one cemetery up to 1,000 spaces. The only charge is the 1.5% on online payments.'],
 ];
@@ -62,9 +62,9 @@ const schema = [
 <section class="band" style="background:#fff">
   <div class="wrap g2" style="align-items:start">
     <div class="prose">
-      <h2 style="margin-top:0">What it doesn't do yet</h2>
-      <p>Yewkeep doesn't print deeds or certificates of burial rights. Keep issuing your own, and note the certificate number on the grave so the two records match.</p>
-      <p>It doesn't run installment plans, pre-need contracts or perpetual care trust accounting. Your treasurer can see every payment and what it was for, which makes the trust deposit easier to work out.</p>
+      <h2 style="margin-top:0">Certificates, numbered and on the record</h2>
+      <p>Each cemetery has its own certificate numbers, issued in order. Already have paper certificates? Enter their numbers on the graves they belong to, and the sequence carries on from the highest one. Reissue after a transfer, and the history keeps both numbers.</p>
+      <p>What it doesn't do: installment plans, pre-need contracts or perpetual care trust accounting. Your treasurer can see every payment and what it was for, which makes the trust deposit easier to work out.</p>
     </div>
     <div class="prose">
       <h2 style="margin-top:0">Transfers and inheritances</h2>
