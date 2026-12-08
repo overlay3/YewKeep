@@ -1,0 +1,33 @@
+---
+// A sample page from the exception list the mapping service delivers. Invented records, labelled as a sample.
+const rows = [
+  { space: 'B-07-11', said: 'Ledger lists Ruth A. Ellison. The stone reads Ruth E. Ellison.', from: 'Ledger 3, p. 42, row 6. Marker photo B-07-11.', done: true, decision: 'Keep the ledger name and note the stone spelling.', who: 'J. Marsh, sexton' },
+  { space: 'B-07-14', said: 'The 1928 plat shows it open. The photo shows a flat marker with no readable name.', from: 'Plat, sheet 2. Marker photo B-07-14.', done: false, decision: 'Left as unknown. Probe before it is sold.', who: '' },
+  { space: 'B-08-02', said: 'Two deeds sell the same space, in 1961 and 1974.', from: 'Deed book 2, pages 18 and 77.', done: true, decision: 'The 1961 deed holds. The 1974 family was offered B-09-05.', who: 'Township board, April meeting' },
+  { space: 'B-08-09', said: 'An index card records a burial. The ledger has no matching entry.', from: 'Card file, "Hollis, Edna". No ledger match.', done: true, decision: 'Added from the card and marked card only.', who: 'J. Marsh, sexton' },
+];
+---
+<div class="wrap">
+  <figure class="exl" aria-labelledby="exl-cap">
+    <div class="exl-top">
+      <div><b>Exception list</b><span>Section B, Oak Hill Cemetery</span></div>
+      <span class="exl-tag">Sample page</span>
+    </div>
+    <div class="exl-scroll">
+      <table>
+        <thead><tr><th scope="col">Space</th><th scope="col">What the sources say</th><th scope="col">Where it came from</th><th scope="col">Decision</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <th scope="row">{r.space}</th>
+              <td data-l="What the sources say">{r.said}</td>
+              <td class="exl-src" data-l="Where it came from">{r.from}</td>
+              <td data-l="Decision"><span class={r.done ? 'exl-st done' : 'exl-st open'}>{r.done ? 'Decided' : 'Open'}</span><span class="exl-dec">{r.decision}</span>{r.who && <span class="exl-who">{r.who}</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <figcaption id="exl-cap">A sample from the exception list delivered with each section. Nothing that disagrees goes into your register until your records custodian decides. The names are made up.</figcaption>
+  </figure>
+</div>

@@ -1,0 +1,170 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const SRC = {
+  cra: 'https://legislature.mi.gov/documents/mcl/pdf/MCL-ACT-251-OF-1968.pdf',
+  lara: 'https://www.michigan.gov/lara/bureau-list/cscl/licensing/prof/cemeteries/michigan-guide-to-the-cemetery-regulation-act',
+  s537: 'https://www.legislature.mi.gov/documents/mcl/pdf/MCL-456-537.pdf',
+  s536: 'https://ombudsman.legislature.mi.gov/documents/mcl/pdf/MCL-456-536.pdf',
+  pa46: 'https://ombudsman.legislature.mi.gov/documents/mcl/pdf/MCL-ACT-46-OF-1931.pdf',
+  pa87: 'https://www.legislature.mi.gov/documents/mcl/pdf/mcl-Act-87-of-1855.pdf',
+  s112: 'https://capitol.legislature.mi.gov/documents/mcl/pdf/mcl-456-112.pdf',
+  portland: 'https://www.portland-michigan.org/DocumentCenter/View/5001/Cemetery-Rules-and-Regulations-7-24',
+  zeeland: 'https://www.cityofzeeland.com/wp-content/uploads/2026/07/Cemetery-Rules-and-Regulations-Revised-and-Effective-July-1-2026.pdf',
+  grayling: 'https://www.cityofgrayling.org/downloads/cemetery_rules_2024.pdf',
+  haven: 'https://grandhaven.org/downloads/depts/cemetery/cemetery-rules.pdf',
+};
+const who = [
+  ['Township, city or village', 'Exempt from the Cemetery Regulation Act. Your own ordinance and rules decide how rights are sold, transferred and bought back.', 'Unused spaces neglected for 7 years can be forfeited through circuit court under 1931 PA 46. Spaces with a burial in them can\'t be.', SRC.pa46, '1931 PA 46'],
+  ['Church or religious institution', 'Exempt from the Cemetery Regulation Act. The congregation\'s own rules decide.', 'Set by the church\'s rules and the terms it sold the rights on.', SRC.lara, 'LARA guide'],
+  ['Cemetery association or corporation', 'If organized under the 1855 cemetery corporations act, it keeps a numbered record of every right it grants and issues a certificate of right of burial. Under the 1869 rural cemetery act, rights pass like other personal property, on the board\'s conditions.', 'Under the 1855 act, unused rights with assessments unpaid for 7 years or more can be resold with a court order.', SRC.pa87, '1855 PA 87'],
+  ['Registered commercial cemetery', 'Regulated by the Cemetery Regulation Act. At least 15% of what it takes in from selling rights each month goes to its perpetual care trust.', 'A right can be presumed abandoned after 60 years with no contact, no memorial and no burial, after posted, mailed and published notice.', SRC.s537, 'MCL 456.537'],
+];
+const faq = [
+  ['Do I own the land with a cemetery deed?', 'Usually not. A cemetery deed or certificate gives you the right to be buried, or to bury someone, in a particular space under the cemetery\'s rules. Grayling\'s rules put it plainly: all land remains the property of the city.'],
+  ['Can I sell my cemetery plot to someone else?', 'Only if the cemetery\'s rules allow it, and always through the cemetery office. Many Michigan public cemeteries don\'t allow private resale. Portland will buy an unused right back at the original purchase price but won\'t let you sell it to another person, and Zeeland only allows transfers to close relatives.'],
+  ['What do I need to transfer a plot after a parent dies?', 'Ask the cemetery office. Expect to show who inherited the right: a will or probate court order naming the heirs, or, at some cemeteries, an heir\'s affidavit when there\'s no time for a court order. Bring the original certificate if you have it.'],
+  ['Can a cemetery take back a plot that was never used?', 'Sometimes, but not on its own say-so. Michigan sets a process for each kind of cemetery, from a 7-year court process for neglected spaces in public cemeteries to a 60-year presumption of abandonment for registered cemeteries. A space that has a burial in it is protected.'],
+  ['Is a cemetery deed recorded with the county?', 'Usually not. The cemetery\'s own records are what count. Grayling, for example, won\'t recognize anyone as owner who isn\'t shown in its cemetery records, so make sure the office has every transfer on file.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: 'Cemetery deeds, interment rights and transfers: a guide for cemetery offices', dateModified: '2026-12-08', author: { '@type': 'Organization', name: 'Yewkeep' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Cemetery Deeds and Interment Rights: Transfers, Heirs and Buy-Backs" description="What a cemetery deed gives you, how burial rights are transferred and inherited, when a cemetery can take back an unused plot, and what Michigan law says for each kind of cemetery." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/guides/')}>Guides for cemetery offices</a>
+    <h1 class="serif" style="margin-top:14px">Cemetery deeds, interment rights and transfers</h1>
+    <p class="sub">What a cemetery deed actually gives someone, how to handle a transfer or an inheritance at the counter, and when an unused right can come back to the cemetery. Written for clerks and sextons, with Michigan law and cemetery rules.</p>
+  </div>
+</section>
+<section class="band" style="padding-bottom:32px">
+  <div class="wrap prose" style="max-width:860px">
+    <div class="answer"><b>The short answer:</b> a cemetery deed, often called a certificate of burial rights, doesn't sell the land. It records <b>a right to be buried, or to bury someone, in one space</b>, under the cemetery's rules. Transfers go through the cemetery office, which updates its own records. Many Michigan public cemeteries don't allow private resale: they limit transfers to family, or buy the right back at the original price.</div>
+    <p class="meta">State law and cemetery rules checked December 8, 2026. This is a practical guide, not legal advice. Your cemetery's own ordinance and rules come first, and a dispute over who holds a right is a question for a lawyer.</p>
+  </div>
+</section>
+<section class="band" style="padding-top:16px">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">1. What a cemetery deed is, and isn't</h2>
+    <p>Families say they own a plot. What they hold is a right of interment: permission to use a particular space for burial, on the cemetery's terms. The cemetery keeps the land. <a href={SRC.grayling}>Grayling's rules</a> say all land remains the property of the city, and <a href={SRC.zeeland}>Zeeland's</a> say purchasers get burial rights but no ownership title to any part of the cemetery.</p>
+    <p>The paper goes by several names, often in the same cemetery. <a href={SRC.portland}>Portland</a> sells a "deed to burial rights" on its fee schedule and calls the same document a burial rights certificate in its rules. You'll also see right of burial, interment right and lot deed. Michigan's <a href={SRC.cra}>Cemetery Regulation Act</a> separates three kinds:</p>
+    <ul>
+      <li><b>Burial rights</b>, for burial in the ground</li>
+      <li><b>Entombment rights</b>, for a crypt in a mausoleum</li>
+      <li><b>Columbarium rights</b>, for a niche that holds an urn</li>
+    </ul>
+    <p>Whatever yours is called, the deed is only as good as the cemetery's record of it. <a href={SRC.grayling}>Grayling</a> won't recognize anyone as an owner who isn't shown in its cemetery records, and <a href={SRC.portland}>Portland</a> says a certificate alone isn't enough when the holder has died: the right to it has to be established.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">2. Which rules apply depends on who runs the cemetery</h2>
+    <p>Michigan doesn't have one law for burial rights. Municipal, church and religious cemeteries are <a href={SRC.lara}>exempt from the Cemetery Regulation Act</a>, so for most township and city cemeteries the ordinance and the cemetery's rules carry the weight. A small nonprofit cemetery, 10 acres or less, with a burial before September 15, 1968, is exempt from the act's fees and may be exempt from its perpetual care trust rules.</p>
+  </div>
+  <div class="wrap" style="margin-top:28px">
+    <div class="tbl"><table>
+      <thead><tr><th>Who runs it</th><th>Where the rules come from</th><th>Taking back unused rights</th><th>Source</th></tr></thead>
+      <tbody>{who.map((r) => <tr><td><b>{r[0]}</b></td><td>{r[1]}</td><td>{r[2]}</td><td><a href={r[3]}>{r[4]}</a></td></tr>)}</tbody>
+    </table></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">3. Transfers between living people</h2>
+    <p>A family moves away and wants to sell two graves they'll never use. Whether they can is up to your rules, and Michigan cemeteries differ widely:</p>
+    <ul>
+      <li><b>Buy-back only.</b> In <a href={SRC.portland}>Portland</a> an owner can sell an unused lot back to the city at any time, at the original purchase price, but can't sell or transfer it to anyone else. The rules say no speculative purpose will be allowed.</li>
+      <li><b>Family only.</b> <a href={SRC.zeeland}>Zeeland</a> allows a transfer only to a legal relative of the owner, such as a parent, child or grandchild, through a transfer form the city issues. The old certificate is surrendered and the fee is $25.</li>
+      <li><b>Through the corporation.</b> Under the <a href={SRC.pa87}>1855 cemetery corporations act</a>, a member who sells a burial right has to get the buyer a grant from the corporation and give up their own claim to it.</li>
+      <li><b>Like personal property.</b> Under the <a href={SRC.s112}>1869 rural cemetery corporations act</a>, rights can be transferred like other personal property, subject to the board's conditions and to the rights of a surviving spouse and next of kin in any grave that already has a burial.</li>
+    </ul>
+    <p>Whatever the rule, handle every transfer the same way at the counter:</p>
+    <ol>
+      <li>Take a written request signed by the current rights holder.</li>
+      <li>Check the request against your record of who holds the right, not just the certificate in their hand.</li>
+      <li>Collect the old certificate and the fee.</li>
+      <li>Record the new holder with the date, and end the old holder's right on the same date. Don't erase the old entry.</li>
+      <li>Issue the new certificate and keep a copy.</li>
+    </ol>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">4. When the rights holder has died</h2>
+    <p>This is the transfer offices see most, usually with a funeral in a few days. A burial right is personal property, so it passes to heirs like other belongings. <a href={SRC.portland}>Portland's rules</a> say exactly that, and set out what the city accepts:</p>
+    <ul>
+      <li>A written designation the owner made while alive, naming who may or may not be buried on the lot.</li>
+      <li>Without one, a court order naming the heirs, filed with the city clerk.</li>
+      <li>When there's no time for a court order, an heir's affidavit with a hold-harmless agreement, on the city's forms.</li>
+    </ul>
+    <p>Other cemeteries keep it shorter. <a href={SRC.zeeland}>Zeeland</a> may ask for written authorization from the owner or the owner's heirs, and when family members disagree, the person holding the certificate decides. <a href={SRC.haven}>Grand Haven</a> lets the lot owner or heirs choose where on the lot a burial goes.</p>
+    <p>Two habits save a lot of grief later. Ask buyers to name, in writing, who may be buried in their spaces. And when you record an inheritance, write down what you relied on: the will, the court order or the affidavit, and its date.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">5. Unused, forgotten and abandoned rights</h2>
+    <p>Every old cemetery has graves sold decades ago to people nobody can reach. Michigan lets a cemetery take some of them back, but only through the process its kind of cemetery is under.</p>
+    <h3>Township, city and village cemeteries</h3>
+    <p>Under <a href={SRC.pa46}>1931 PA 46</a>, when an owner has failed to care for a burial space for 7 years or more under the cemetery's rules, the cemetery board can act:</p>
+    <ol>
+      <li>The board adopts a resolution finding the neglect and serves it on the owner, in person or by first-class mail.</li>
+      <li>If the owner doesn't comply within 30 days, the board petitions the circuit court. The hearing is at least 40 days out, and notice is published once a week for 3 weeks.</li>
+      <li>If the court finds 7 years of neglect, it orders the rights forfeited. The owner then has 60 days to redeem, and 2 years to get the space back by paying costs.</li>
+      <li>After 2 years the board can sell the space under its rules. What's left after expenses goes to the perpetual care fund.</li>
+    </ol>
+    <p>A space that has been used for a burial can't be forfeited or resold under this act.</p>
+    <h3>Cemetery associations under the 1855 act</h3>
+    <p>A corporation can resell <a href={SRC.pa87}>unused rights whose assessments have gone unpaid for 7 years or more</a>, with an order from the circuit or district court. The owner then has 2 years to get the space back by paying costs.</p>
+    <h3>Registered cemeteries</h3>
+    <p>Under <a href={SRC.s537}>MCL 456.537</a>, a right is presumed abandoned only if, for the past 60 years, the holder hasn't given the cemetery an updated address or affirmed the right in any way, and nothing has been placed or buried under it. Before certifying it as abandoned, the cemetery posts a notice on the space for 120 days, sends one by certified mail when there's an address, and publishes it twice in a county newspaper when there's no address or no reply within 60 days. Spaces with an inscribed memorial, and some spaces next to family memorials and burials, are excluded.</p>
+    <p>If a former holder turns up later, they get the space back if it hasn't been resold. If it has, they choose a comparable space or compensation: whichever is greater of what they paid and 65% of the resale price.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">6. Keep a record you can defend</h2>
+    <p>The <a href={SRC.pa87}>1855 act</a> still describes a good record of a burial right: a number, who bought it, what they paid and who paid it, who it was granted to, where it is on the cemetery map, the date, and who signed. Add these, and you can answer almost any question at the counter:</p>
+    <ul>
+      <li>Every holder, past and present, with the date their right started and ended</li>
+      <li>What each change rests on: the sale, a transfer form, a will, a court order or an affidavit</li>
+      <li>Who in the office entered it</li>
+      <li>Any written designation of who may be buried in the space</li>
+      <li>Graves whose occupancy you don't know, kept apart so nobody sells them by mistake</li>
+    </ul>
+    <p>Registered cemeteries have one more job: at least 15% of each month's sales of rights goes to the <a href={SRC.s536}>perpetual care trust</a>, and never less than $20 for a single sale. That's easier when every sale is recorded the day it's made.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">How Yewkeep handles it</h2><span>Each grave keeps its rights holders with start and end dates. A transfer ends the old holder's right instead of erasing it, and records who entered it. A plot sale can record the buyer as rights holder when the invoice is paid. Yewkeep doesn't print deeds or certificates yet, so keep using your own form and note its number on the grave.</span><a href={L('/features/plot-sales-and-deeds/')} style="margin-top:6px;font-weight:600">Plot sales and interment rights</a></div>
+    <div><h2 class="serif" style="font-size:28px">Unknown graves stay apart</h2><span>A grave whose occupancy nobody knows is marked unknown, not available. It can't be sold or scheduled until someone in the office resolves it, and it shows hatched on the map.</span><a href={L('/features/cemetery-records/')} style="margin-top:6px;font-weight:600">Cemetery records</a></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Cemetery deed questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band" style="padding-top:40px">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0;font-size:24px">Sources</h2>
+    <ul class="src" style="font-size:14px">
+      <li><a href={SRC.cra}>Cemetery Regulation Act, 1968 PA 251 (MCL 456.521 to 456.543)</a></li>
+      <li><a href={SRC.lara}>Michigan LARA: guide to the Cemetery Regulation Act, including exemptions</a></li>
+      <li><a href={SRC.s537}>MCL 456.537: presumed abandonment of a right to a space</a></li>
+      <li><a href={SRC.s536}>MCL 456.536: endowment and perpetual care trust fund</a></li>
+      <li><a href={SRC.pa46}>1931 PA 46: forfeiture of neglected burial spaces in public cemeteries (MCL 128.11 to 128.16)</a></li>
+      <li><a href={SRC.pa87}>1855 PA 87: cemetery corporations, records and certificates of rights of burial</a></li>
+      <li><a href={SRC.s112}>MCL 456.112: transfer of burial rights in rural cemetery corporations</a></li>
+      <li>Cemetery rules: <a href={SRC.grayling}>Grayling</a>, <a href={SRC.haven}>Grand Haven</a>, <a href={SRC.portland}>Portland</a>, <a href={SRC.zeeland}>Zeeland</a></li>
+    </ul>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(30px,3.4vw,44px)">Keep every right on record</h2><p>Yewkeep is free for one cemetery up to 1,000 spaces, with every feature and unlimited staff.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+</Base>

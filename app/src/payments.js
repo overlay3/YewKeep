@@ -61,7 +61,7 @@ async function applyInvoice(db, sale, inv, log) {
     if (sale.add_holder && sale.space_id) {
       const has = await db.prepare('SELECT 1 FROM holders WHERE space_id = ? AND lower(name) = lower(?) AND ended IS NULL').bind(sale.space_id, sale.buyer_name).first();
       if (!has) await db.prepare('INSERT INTO holders (id, org_id, space_id, name, since, source) VALUES (?, ?, ?, ?, ?, ?)').bind(crypto.randomUUID(), sale.org_id, sale.space_id, sale.buyer_name, paidAt.slice(0, 10), `Plot sale ${inv.number || ''}`.trim()).run();
-      await db.prepare("UPDATE spaces SET status = 'rights', updated_at = datetime('now') WHERE id = ? AND status IN ('available', 'unknown')").bind(sale.space_id).run();
+      await db.prepare("UPDATE spaces SET status = 'rights', updated_at = datetime('now') WHERE id = ? AND status = 'available'").bind(sale.space_id).run();
       await log('space', sale.space_id, 'rights sold', `Rights recorded for ${sale.buyer_name} after ${inv.number || 'the invoice'} was paid`);
     }
   } else if (status !== sale.status && status !== 'open') await log('sale', sale.id, status, `${inv.number || 'Invoice'} for ${sale.buyer_name} marked ${status === 'void' ? 'void' : 'uncollectible'}`);
@@ -70,7 +70,7 @@ async function applyInvoice(db, sale, inv, log) {
 
 export async function paymentsApi(p, m, body, ctx) {
   if (!/^\/(payments|fees|sales)/.test(p)) return null;
-  const { db, env, u, org, J, err, log, origin } = ctx;
+  const { db, env, u, org, J, err, log, origin, findSpace } = ctx;
   if (u.role === 'crew') return err('Only the office can see payments.', 403);
   if (!env.STRIPE_SECRET_KEY) return err('Payments are not switched on yet.', 503);
   try {
@@ -112,7 +112,7 @@ export async function paymentsApi(p, m, body, ctx) {
     }
 
     if (p === '/sales' && m === 'GET') {
-      let rows = (await db.prepare(`SELECT s.*, sp.label AS space FROM sales s LEFT JOIN spaces sp ON sp.id = s.space_id WHERE s.org_id = ? ORDER BY s.created_at DESC LIMIT 200`).bind(u.org_id).all()).results;
+      let rows = (await db.prepare(`SELECT s.*, sp.label AS space, sp.cemetery_id, c.name AS cemetery FROM sales s LEFT JOIN spaces sp ON sp.id = s.space_id LEFT JOIN cemeteries c ON c.id = sp.cemetery_id WHERE s.org_id = ? ORDER BY s.created_at DESC LIMIT 200`).bind(u.org_id).all()).results;
       // Catch up on anything a webhook missed: refresh up to 8 open invoices.
       if (org.connect_account) for (const s of rows.filter((r) => r.status === 'open' && r.stripe_invoice).slice(0, 8)) {
         try { const inv = await s1(env, 'GET', '/invoices/' + s.stripe_invoice, null, org.connect_account); Object.assign(s, await applyInvoice(db, s, inv, log)); } catch (e) { /* keep showing the last known state */ }
@@ -134,11 +134,13 @@ export async function paymentsApi(p, m, body, ctx) {
       if (total < 100 || total > 10e6) return err('Invoices can be between $1 and $100,000.');
       let space = null;
       if (body.space) {
-        space = await db.prepare('SELECT id, label, status FROM spaces WHERE org_id = ? AND label = ?').bind(u.org_id, String(body.space).trim().toUpperCase()).first();
-        if (!space) return err(`There's no grave ${body.space} in the register.`);
+        // The grave is looked up in the cemetery the office is working in.
+        space = await findSpace(body.space);
+        if (!space) return err(`There's no grave ${body.space} in this cemetery's register.`);
       }
       const addHolder = !!body.add_holder && !!space;
       if (addHolder && space.status === 'interred') return err(`${space.label} is already occupied. Untick "record the buyer as rights holder" to bill for it anyway.`);
+      if (addHolder && space.status === 'unknown') return err(`Nobody knows yet what's in ${space.label}. Resolve it in the register before you sell it, or untick "record the buyer as rights holder" to bill for something else.`);
       const days = Math.max(1, Math.min(90, Math.round(+body.due_days || 30))), fee = feeOf(total), id = crypto.randomUUID(), acct = org.connect_account;
       const prior = await db.prepare('SELECT stripe_customer FROM sales WHERE org_id = ? AND buyer_email = ? AND stripe_customer IS NOT NULL LIMIT 1').bind(u.org_id, email).first();
       const customer = prior?.stripe_customer || (await s1(env, 'POST', '/customers', { name, email, metadata: { yewkeep_org: org.id } }, acct)).id;

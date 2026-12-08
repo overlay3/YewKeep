@@ -2,10 +2,12 @@
 // Stripe is called over plain fetch so the Worker needs no SDK. Set STRIPE_SECRET_KEY and
 // STRIPE_WEBHOOK_SECRET as Worker secrets; without them the billing page still shows plans.
 export const PLANS = {
-  volunteer: { name: 'Volunteer', year: 0, month: 0, limit: 1000 },
-  cemetery: { name: 'Cemetery', year: 46800, month: 4900, limit: null },
-  township: { name: 'Township', year: 94800, month: 9900, limit: null },
+  volunteer: { name: 'Volunteer', year: 0, month: 0, limit: 1000, cemeteries: 1 },
+  cemetery: { name: 'Cemetery', year: 46800, month: 4900, limit: null, cemeteries: 1 },
+  township: { name: 'Township', year: 94800, month: 9900, limit: null, cemeteries: 5 },
 };
+// How many cemeteries an account can hold. Quoted plans (city and multi-site) aren't in PLANS and get a high cap.
+export const cemeteryLimit = (org) => PLANS[org.plan]?.cemeteries ?? 50;
 export const VOLUNTEER_LIMIT = 1000;
 const PAID = ['active', 'trialing', 'past_due'];
 
@@ -71,6 +73,11 @@ export async function billingApi(p, m, body, ctx) {
   const { db, env, u, org, spaces, origin, J, err, log } = ctx;
   const ready = !!env.STRIPE_SECRET_KEY;
   const plan = PLANS[body.plan] && body.plan !== 'volunteer' ? body.plan : null, interval = body.interval === 'month' ? 'month' : 'year';
+  // Don't sell a plan that covers fewer cemeteries than the account already keeps.
+  if (plan && ['/billing/trial', '/billing/checkout', '/billing/invoice'].includes(p) && m === 'POST') {
+    const n = (await db.prepare('SELECT COUNT(*) AS n FROM cemeteries WHERE org_id = ? AND demo = 0').bind(org.id).first()).n;
+    if (n > PLANS[plan].cemeteries) return err(`You keep ${n} cemeteries in Yewkeep, and the ${PLANS[plan].name} plan covers ${PLANS[plan].cemeteries === 1 ? 'one' : PLANS[plan].cemeteries}. Choose the Township plan, or remove the cemeteries you don't need first.`, 409);
+  }
   if (p === '/billing' && m === 'GET') {
     let invoices = [];
     if (ready && org.stripe_customer) {

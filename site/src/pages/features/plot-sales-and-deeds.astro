@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const steps = [
+  ['Find a grave that\'s free', 'Filter the register to available graves, or pick one on the map, where they have their own color. A grave whose occupancy nobody knows is marked unknown, and it can\'t be sold until someone in the office resolves it.'],
+  ['Send the invoice', 'Pick charges from your price list: the grave, the opening, a foundation, perpetual care. Stripe emails the family an invoice with a link to pay by card.'],
+  ['The record updates when it\'s paid', 'When the family pays, the buyer is recorded as rights holder on that grave, dated the day they paid, and the grave changes to rights held. The invoice is listed on the grave\'s record.'],
+  ['Checks and cash work too', 'Mark the invoice paid by check or cash, and the rights are recorded the same way. Send reminders or void an invoice from the payments page.'],
+];
+const keeps = [
+  ['Rights holders, past and present', 'Every holder of a grave with the date their right started and, once it passed to someone else, the date it ended.'],
+  ['Where each right came from', 'A plot sale shows its invoice number. A transfer shows who in the office entered it. Imported holders show the spreadsheet they came from.'],
+  ['Transfers that keep the history', 'Enter the new holder and the old holder\'s right ends that day. Nothing is erased, so you can always answer who held a grave and when.'],
+  ['Invoices on the grave', 'Each grave lists its invoices with their status, next to its burials and work orders.'],
+];
+const faq = [
+  ['Can families pay online?', 'Yes. Each invoice goes out by email from Stripe with a link to pay by card. You can also mark an invoice paid when a family pays by check or cash.'],
+  ['Where does the money go?', 'To your own Stripe account, which you connect from the payments page. Stripe pays out to your bank. Yewkeep keeps 1.5% of online payments, and Stripe\'s own card fees apply. There\'s no Yewkeep fee on checks or cash.'],
+  ['Does Yewkeep print deeds or certificates of burial rights?', 'Not yet. Keep issuing your own deed or certificate, and note its number on the grave\'s record. Yewkeep keeps who holds the right, since when, and where that came from.'],
+  ['Can we take payment plans or pre-need contracts?', 'Not as a payment plan. An invoice can be due in up to 90 days, and you can send a separate invoice for each payment, but Yewkeep doesn\'t manage installment schedules or pre-need trust accounts.'],
+  ['What does it cost?', 'Plot sales and payments are included on every plan, including the free Volunteer plan for one cemetery up to 1,000 spaces. The only charge is the 1.5% on online payments.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep plot sales and interment rights', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Included on every plan. 1.5% of online payments.' }, description: 'Sell cemetery plots by invoice, take card payments to your own Stripe account, and record the buyer as rights holder when the invoice is paid.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Cemetery Plot Sales Software: Invoices, Payments and Interment Rights | Yewkeep" description="Sell a grave by invoice, let the family pay by card, and record them as rights holder when it's paid. Transfers keep the full history. Included free on every plan." schema={schema}>
+<section class="ph fh-hero">
+  <div class="wrap g2" style="align-items:center">
+    <div>
+      <a class="crumb" href={L('/')}>Cemetery management software</a>
+      <h1 class="serif" style="margin-top:14px">Plot sales and interment rights</h1>
+      <p class="sub">Sell a grave, bill for it and record the new rights holder in one place. The family pays by card, the money goes to your own account, and the grave's record updates when the invoice is paid.</p>
+      <div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try selling a space</a></div>
+    </div>
+    <figure class="bs-card rec-card" aria-label="Example of a paid plot sale in Yewkeep">
+      <div class="bs-h"><span><b>Invoice 0042</b></span><span class="bs-on">Paid online</span></div>
+      <dl class="rc-dl"><dt>Billed to</dt><dd>Dana Whitfield</dd><dt>Grave</dt><dd>C-03-07</dd></dl>
+      <ul class="rc-list"><li>Grave C-03-07<small>Plot · $650.00</small></li><li>Perpetual care<small>Care · $150.00</small></li><li>Total<small>$800.00, paid 2026-11-14</small></li></ul>
+      <p class="rc-h">C-03-07 rights holders</p>
+      <ul class="rc-list"><li>Dana Whitfield<small>Since 2026-11-14 · Plot sale 0042</small></li></ul>
+      <figcaption>An example. Names and prices are made up.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">How a sale works</h2>
+    <p class="lead">From the counter or the phone to a recorded right, without retyping anything.</p>
+    <ol class="gs-steps">{steps.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ol>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2 class="serif">Interment rights, with their history</h2>
+    <p class="lead">A grave can change hands several times over a century. The register keeps every step.</p>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{keeps.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">What it doesn't do yet</h2>
+      <p>Yewkeep doesn't print deeds or certificates of burial rights. Keep issuing your own, and note the certificate number on the grave so the two records match.</p>
+      <p>It doesn't run installment plans, pre-need contracts or perpetual care trust accounting. Your treasurer can see every payment and what it was for, which makes the trust deposit easier to work out.</p>
+    </div>
+    <div class="prose">
+      <h2 style="margin-top:0">Transfers and inheritances</h2>
+      <p>Who can transfer a right, to whom, and what you need when the holder has died depends on your rules and on Michigan law for your kind of cemetery. Our guide to <a href={L('/guides/interment-rights-and-deed-transfers/')}>cemetery deeds and interment rights</a> walks through transfers, heirs, buy-backs and unused rights, with the Michigan rules for each.</p>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">On the register</h2><span>Every grave with its status, rights holders, burials and invoices, and where each record came from.</span><a href={L('/features/cemetery-records/')} style="margin-top:6px;font-weight:600">Cemetery records</a></div>
+    <div><h2 class="serif" style="font-size:28px">On the map</h2><span>Available graves, graves with rights held and burials, each in its own color. Click one to open its record or start a sale.</span><a href={L('/features/cemetery-mapping-software/')} style="margin-top:6px;font-weight:600">Cemetery mapping</a></div>
+    <div><h2 class="serif" style="font-size:28px">Then the burial</h2><span>When the time comes, the funeral home's request is checked against the rights holder on file before you approve it.</span><a href={L('/features/burial-scheduling/')} style="margin-top:6px;font-weight:600">Burial scheduling</a></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Plot sales questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Sell your next grave in Yewkeep</h2><p>Plot sales are included on every plan, including the free one. The only charge is 1.5% of online payments.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/pricing/')}>See pricing</a></div></div></section>
+</Base>

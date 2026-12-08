@@ -407,3 +407,19 @@ h1.serif,h2.serif,.facts b,.plan .p,.guides b{font-variation-settings:'SOFT' 60,
 .best-why{font-size:14.5px;color:var(--mute)}
 .rec-card .rc-int{color:#4A4D47;background:#E7E8E4}.rc-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;font-size:14.5px}.rc-dl dt{color:var(--mute)}.rc-dl dd{margin:0;font-weight:600}
 .rc-h{margin-top:14px;font-weight:700;font-size:14px;color:var(--yew)}.rc-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px}.rc-list small{display:block;color:var(--mute);font-size:12.5px}
+/* exception list sample (mapping services) */
+.exl{margin:0;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(5,32,25,.12);overflow:hidden}
+.exl-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 24px;border-bottom:1px solid var(--line);background:var(--ground)}
+.exl-top b{display:block;font:600 22px/1.2 Fraunces,Georgia,serif;color:var(--yew)}.exl-top div span{color:var(--mute);font-size:14px}
+.exl-tag{font-size:12.5px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:4px 10px;white-space:nowrap}
+.exl-scroll{overflow-x:auto}.exl table{width:100%;min-width:720px;border-collapse:collapse;font-size:15px;line-height:1.45}
+.exl th,.exl td{text-align:left;vertical-align:top;padding:14px 18px;border-bottom:1px solid var(--line)}
+.exl thead th{font-size:12.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding-top:12px;padding-bottom:10px}
+.exl tbody th{font-weight:700;color:var(--ink);white-space:nowrap}.exl tbody tr:last-child th,.exl tbody tr:last-child td{border-bottom:0}
+.exl-src{color:var(--mute);font-size:14px}.exl td:last-child{width:30%}
+.exl-st{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-bottom:6px}.exl-st.done{background:#E6EEDB;color:#3F5A1E}.exl-st.open{background:#F6E1DC;color:var(--flag)}
+.exl-dec{display:block}.exl-who{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
+.exl figcaption{padding:14px 24px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);background:var(--ground)}
+@media(max-width:700px){.exl table{min-width:0}.exl thead{display:none}.exl tr{display:block;padding:14px 18px;border-bottom:1px solid var(--line)}.exl tbody tr:last-child{border-bottom:0}
+.exl th,.exl td{display:block;padding:0;border:0;width:auto!important}.exl tbody th{font-size:16px;margin-bottom:8px}.exl td+td{margin-top:10px}
+.exl td::before{content:attr(data-l);display:block;font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}.exl-top{padding:16px 18px}.exl figcaption{padding:12px 18px}}

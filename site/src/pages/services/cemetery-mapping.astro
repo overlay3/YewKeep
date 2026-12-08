@@ -1,13 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Console from '../../components/Console.astro';
+import ExceptionList from '../../components/ExceptionList.astro';
 import Fly from '../../components/Fly.astro';
 import { linker } from '../../lib/links.js';
 const L = linker(Astro.url.pathname);
 const faq = [
   ['Do we need new software to use the map?', 'No. You own the files and can use them in any mapping program. If you use Yewkeep, we use them to lay out your sections on its map, which is drawn from your register rather than from the imagery.'],
-  ['How accurate is a drone map?', 'Each location records its method and accuracy. Visible markers placed from imagery are typically within a few centimeters; locations taken from an old plat stay provisional until checked on the ground.'],
-  ['What if the ledger and the ground disagree?', 'Both are kept side by side on the exception list. Your records custodian decides, and the record shows who decided and why.'],
+  ['How accurate is a drone map?', 'In the files we deliver, each location notes its method and accuracy. Visible markers placed from imagery are typically within a few centimeters; locations taken from an old plat stay provisional until checked on the ground.'],
+  ['What if the ledger and the ground disagree?', 'We don\'t pick one. Both go on the exception list we hand you, each with the page, row or photo it came from. Your records custodian decides, and the list notes who decided and why.'],
   ['Can volunteers help lower the cost?', 'Yes. Volunteers can scan or type into our template, and we check and reconcile their work at a lower rate.'],
 ];
 const schema = [
@@ -19,10 +19,10 @@ const schema = [
 <section class="ph over">
   <div class="wrap g2" style="align-items:end">
     <h1 class="serif">Cemetery mapping and record digitization services</h1>
-    <div><p class="sub" style="margin-top:0">Ledgers, cards and paper plats become a register you can search and a map where every location shows how we know it. Drone mapping in Southern Michigan is flown by FAA Part 107 certified pilots.</p><div class="ctas"><a class="btn lite" href="#estimate">Estimate your project</a><a class="btn ghost" href={L('/signup/?plan=sample')}>Get a free 100-record sample</a></div></div>
+    <div><p class="sub" style="margin-top:0">Ledgers, cards and paper plats become a register you can search and map files where every location notes how we know it. Drone mapping in Southern Michigan is flown by FAA Part 107 certified pilots.</p><div class="ctas"><a class="btn lite" href="#estimate">Estimate your project</a><a class="btn ghost" href={L('/signup/?plan=sample')}>Get a free 100-record sample</a></div></div>
   </div>
 </section>
-<section class="lift" style="padding-bottom:88px"><Console mode="ev" /></section>
+<section class="lift" style="padding-bottom:88px"><ExceptionList /></section>
 
 <section class="band" style="background:#fff">
   <div class="wrap">

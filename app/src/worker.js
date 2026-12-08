@@ -1,5 +1,5 @@
 // Cemetery operations app: JSON API on Cloudflare Workers + D1. Static UI is served from ./public.
-import { billingApi, webhook, access, VOLUNTEER_LIMIT, PLANS } from './billing.js';
+import { billingApi, webhook, access, VOLUNTEER_LIMIT, PLANS, cemeteryLimit } from './billing.js';
 import { chatApi, notify } from './chat.js';
 import { paymentsApi, connectWebhook } from './payments.js';
 import { sendMail, makeToken, useToken } from './mail.js';
@@ -49,6 +49,13 @@ const namesDiffer = (given, onFile) => { if (!given) return false; const w = (x)
 
 async function firstCemetery(db, u) {
   return db.prepare('SELECT id, name FROM cemeteries WHERE org_id = ? ORDER BY created_at LIMIT 1').bind(u.org_id).first();
+}
+// Every cemetery in the account, oldest first, with what the office needs to pick between them.
+async function cemeteriesOf(db, orgId) {
+  return (await db.prepare(`SELECT c.id, c.name, c.city, c.state, c.public,
+      (SELECT COUNT(*) FROM spaces s WHERE s.cemetery_id = c.id) AS spaces,
+      (SELECT COUNT(*) FROM requests r WHERE r.cemetery_id = c.id AND r.status = 'new') AS new_requests
+    FROM cemeteries c WHERE c.org_id = ? AND c.demo = 0 ORDER BY c.created_at, c.rowid`).bind(orgId).all()).results;
 }
 // "b 5 10", "B/5/10" and "B-05-10" are the same space: split, pad numbers, join with dashes.
 function normLabel(v) {
@@ -117,6 +124,42 @@ async function checks(db, u, r) {
     { key: 'permit', ok: !!clean(r.permit), text: clean(r.permit) ? `Burial permit ${r.permit} recorded` : 'Burial permit not recorded yet' },
     { key: 'conflict', ok: clash.n === 0, text: clash.n === 0 ? 'Crew is free at that time' : 'Another approved burial is booked in the same hour' },
   ];
+}
+
+// List, add, rename and remove cemeteries in the account. Adding is limited by the plan: one cemetery on
+// Volunteer and Cemetery, five on Township. Removing is only for a cemetery with nothing in it.
+async function cemeteriesApi(p, m, body, { db, u, org, cems, J, err, log }) {
+  const limit = cemeteryLimit(org);
+  if (p === '/cemeteries' && m === 'GET') return J({ cemeteries: cems, limit });
+  if (u.role !== 'admin') return err('Only an admin can add or change cemeteries.', 403);
+  if (p === '/cemeteries' && m === 'POST') {
+    const name = clean(body.name, 120);
+    if (!name) return err('Enter the cemetery\'s name.');
+    if (cems.length >= limit) return err(limit === 1 ? `Your ${PLANS[org.plan]?.name || ''} plan covers one cemetery. The Township plan covers up to five.`.replace('  ', ' ') : `Your plan covers up to ${limit} cemeteries. For more, ask us about the City and multi-site plan.`, 402);
+    if (cems.some((c) => c.name.toLowerCase() === name.toLowerCase())) return err(`You already have a cemetery called ${name}.`, 409);
+    const id = uid();
+    await db.prepare('INSERT INTO cemeteries (id, org_id, name, city, state) VALUES (?, ?, ?, ?, ?)').bind(id, org.id, name, clean(body.city, 80) || null, clean(body.state, 2).toUpperCase() || null).run();
+    await log('cemetery', id, 'added', `${name} added to ${org.name}`);
+    return J({ cemetery: { id, name }, count: cems.length + 1, limit });
+  }
+  const mm = p.match(/^\/cemeteries\/([\w-]+)$/), c = mm && cems.find((x) => x.id === mm[1]);
+  if (!c) return err('That cemetery wasn\'t found.', 404);
+  if (m === 'PATCH') {
+    const name = clean(body.name, 120);
+    if (!name) return err('Enter the cemetery\'s name.');
+    await db.prepare('UPDATE cemeteries SET name = ? WHERE id = ? AND org_id = ?').bind(name, c.id, org.id).run();
+    await log('cemetery', c.id, 'renamed', `${c.name} renamed to ${name}`);
+    return J({ ok: true });
+  }
+  if (m === 'DELETE') {
+    if (cems.length < 2) return err('An account needs at least one cemetery.');
+    const used = await db.prepare('SELECT (SELECT COUNT(*) FROM spaces WHERE cemetery_id = ?) + (SELECT COUNT(*) FROM requests WHERE cemetery_id = ?) + (SELECT COUNT(*) FROM work_orders WHERE cemetery_id = ?) AS n').bind(c.id, c.id, c.id).first();
+    if (used.n) return err(`${c.name} has records in it, so it can\'t be removed. Export them first, or ask us to help.`, 409);
+    await db.batch([db.prepare('DELETE FROM sections WHERE cemetery_id = ?').bind(c.id), db.prepare('DELETE FROM cemeteries WHERE id = ? AND org_id = ?').bind(c.id, org.id)]);
+    await log('cemetery', c.id, 'removed', `${c.name} removed from ${org.name}`);
+    return J({ ok: true });
+  }
+  return err('Not found.', 404);
 }
 
 async function api(req, env, url) {
@@ -221,7 +264,9 @@ async function api(req, env, url) {
   if (!u) return err('Sign in to continue.', 401);
   const makeUser = (orgId, email, name, role) => makeInvitedUser(db, orgId, email, name, role);
   if (u.org_type === 'funeral_home') return partnerApi(p, m, body, { db, env, u, J, err, origin, makeUser });
-  const cem = await firstCemetery(db, u);
+  // The app sends the cemetery the user is working in; anything else falls back to the account's first cemetery.
+  const cems = await cemeteriesOf(db, u.org_id), want = req.headers.get('x-cemetery');
+  const cem = cems.find((c) => c.id === want) || cems[0] || await firstCemetery(db, u);
   const isCrew = u.role === 'crew';
   let org = await db.prepare('SELECT * FROM orgs WHERE id = ?').bind(u.org_id).first();
   const spaceCount = (await db.prepare('SELECT COUNT(*) AS n FROM spaces WHERE org_id = ?').bind(u.org_id).first()).n;
@@ -238,7 +283,7 @@ async function api(req, env, url) {
   const limitMsg = `The free Volunteer plan covers ${VOLUNTEER_LIMIT.toLocaleString('en-US')} spaces. Start the Cemetery plan (30 days free) to add more.`;
   const billing = await billingApi(p, m, body, { db, env, u, org, spaces: spaceCount, origin: url.origin, J, err, log: (e, id, a, d) => log(db, u, e, id, a, d) });
   if (billing) return billing;
-  const pay = await paymentsApi(p, m, body, { db, env, u, org, J, err, origin: url.origin, log: (e, id, a, d) => log(db, u, e, id, a, d) });
+  const pay = await paymentsApi(p, m, body, { db, env, u, org, J, err, origin: url.origin, log: (e, id, a, d) => log(db, u, e, id, a, d), findSpace: (label) => spaceByLabel(db, u, cem.id, label) });
   if (pay) return pay;
   const pub = await publicAdminApi(p, m, body, { db, u, J, err, log: (e, id, a, d) => log(db, u, e, id, a, d) });
   if (pub) return pub;
@@ -246,7 +291,10 @@ async function api(req, env, url) {
   if (partners) return partners;
 
   if (p === '/me') {
-    return J({ user: { name: u.name, email: u.email, role: u.role }, services: SERVICES, org: { type: 'cemetery', accept_requests: org.accept_requests, name: org.name, plan: org.plan, kind: org.kind, records: org.records_source, trial_days: acc.trial_days, access: acc, plan_name: PLANS[org.plan]?.name || org.plan }, cemetery: cem });
+    return J({ user: { name: u.name, email: u.email, role: u.role }, services: SERVICES, org: { type: 'cemetery', accept_requests: org.accept_requests, name: org.name, plan: org.plan, kind: org.kind, records: org.records_source, trial_days: acc.trial_days, access: acc, plan_name: PLANS[org.plan]?.name || org.plan, cemetery_limit: cemeteryLimit(org) }, cemetery: cem, cemeteries: cems });
+  }
+  if (p === '/cemeteries' || p.startsWith('/cemeteries/')) {
+    return cemeteriesApi(p, m, body, { db, u, org, cems, J, err, log: (e, id, a, d) => log(db, u, e, id, a, d) });
   }
   if (p === '/onboarding') {
     let ob = {}; try { ob = JSON.parse(org.onboarding || '{}'); } catch (e) { ob = {}; }
@@ -489,7 +537,7 @@ async function api(req, env, url) {
 
   // ---- burial requests ----
   if (p === '/requests' && m === 'GET' && !isCrew) {
-    const rows = await db.prepare(`SELECT r.*, s.label, po.phone AS partner_phone FROM requests r LEFT JOIN spaces s ON s.id = r.space_id LEFT JOIN orgs po ON po.id = r.partner_org_id WHERE r.org_id = ? ORDER BY CASE r.status WHEN 'new' THEN 0 ELSE 1 END, r.requested_for`).bind(u.org_id).all();
+    const rows = await db.prepare(`SELECT r.*, s.label, po.phone AS partner_phone FROM requests r LEFT JOIN spaces s ON s.id = r.space_id LEFT JOIN orgs po ON po.id = r.partner_org_id WHERE r.org_id = ? AND r.cemetery_id = ? ORDER BY CASE r.status WHEN 'new' THEN 0 ELSE 1 END, r.requested_for`).bind(u.org_id, cem.id).all();
     return J({ requests: rows.results });
   }
   if (p === '/requests' && m === 'POST' && !isCrew) {
@@ -529,7 +577,7 @@ async function api(req, env, url) {
       if (cs.some((c) => !c.ok)) return J({ error: 'Some checks have not passed.', checks: cs }, 409);
       const num = ((await db.prepare('SELECT MAX(number) AS n FROM work_orders WHERE org_id = ?').bind(u.org_id).first()).n || 1000) + 1, id = uid();
       await db.batch([
-        db.prepare('INSERT INTO work_orders (id, org_id, number, request_id, space_id, kind, scheduled_for, instructions) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, u.org_id, num, r.id, r.space_id, 'Grave opening', r.requested_for, clean(r.notes, 500)),
+        db.prepare('INSERT INTO work_orders (id, org_id, cemetery_id, number, request_id, space_id, kind, scheduled_for, instructions) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, u.org_id, r.cemetery_id, num, r.id, r.space_id, 'Grave opening', r.requested_for, clean(r.notes, 500)),
         db.prepare("UPDATE requests SET status = 'approved' WHERE id = ?").bind(r.id),
       ]);
       await log(db, u, 'request', r.id, 'approved', `Approved ${r.from_name} for ${r.label}; work order WO-${num} sent to the crew`);
@@ -544,14 +592,14 @@ async function api(req, env, url) {
   if (p === '/work-orders' && m === 'GET') {
     const rows = await db.prepare(`SELECT w.id, w.number, w.kind, w.status, w.scheduled_for, w.instructions, w.crew_note, s.label, s.id AS space_id, r.deceased, r.from_name
       FROM work_orders w LEFT JOIN spaces s ON s.id = w.space_id LEFT JOIN requests r ON r.id = w.request_id
-      WHERE w.org_id = ? ORDER BY CASE w.status WHEN 'scheduled' THEN 0 WHEN 'opened' THEN 0 WHEN 'flagged' THEN 1 WHEN 'closed' THEN 2 ELSE 3 END, w.scheduled_for LIMIT 300`).bind(u.org_id).all();
+      WHERE w.org_id = ? AND w.cemetery_id = ? ORDER BY CASE w.status WHEN 'scheduled' THEN 0 WHEN 'opened' THEN 0 WHEN 'flagged' THEN 1 WHEN 'closed' THEN 2 ELSE 3 END, w.scheduled_for LIMIT 300`).bind(u.org_id, cem.id).all();
     if (isCrew) rows.results.forEach((r) => { delete r.from_name; });
     return J({ work_orders: rows.results });
   }
   if (p === '/work-orders' && m === 'POST' && !isCrew) {
     const sp = await spaceByLabel(db, u, cem.id, body.space);
     const num = ((await db.prepare('SELECT MAX(number) AS n FROM work_orders WHERE org_id = ?').bind(u.org_id).first()).n || 1000) + 1, id = uid();
-    await db.prepare('INSERT INTO work_orders (id, org_id, number, space_id, kind, scheduled_for, instructions) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, u.org_id, num, sp ? sp.id : null, clean(body.kind, 60) || 'Grounds work', clean(body.scheduled_for, 20), clean(body.instructions, 500)).run();
+    await db.prepare('INSERT INTO work_orders (id, org_id, cemetery_id, number, space_id, kind, scheduled_for, instructions) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, u.org_id, cem.id, num, sp ? sp.id : null, clean(body.kind, 60) || 'Grounds work', clean(body.scheduled_for, 20), clean(body.instructions, 500)).run();
     await log(db, u, 'space', sp ? sp.id : id, 'work order', `WO-${num} ${clean(body.kind, 60) || 'Grounds work'}${sp ? ' at ' + sp.label : ''}`);
     return J({ id, number: num });
   }
@@ -618,11 +666,11 @@ async function api(req, env, url) {
     return J({ ok: true });
   }
   if (p === '/export.csv' && !isCrew) {
-    const rows = await db.prepare(`SELECT s.label, s.section, s.lot, s.space, s.status, s.capacity,
+    const rows = await db.prepare(`SELECT c.name AS cemetery, s.label, s.section, s.lot, s.space, s.status, s.capacity,
       (SELECT name FROM holders h WHERE h.space_id = s.id AND h.ended IS NULL ORDER BY since DESC LIMIT 1) AS holder,
       (SELECT group_concat(name || ' (' || COALESCE(interred_on, '') || ')', '; ') FROM interments i WHERE i.space_id = s.id) AS interments, s.notes, s.source
-      FROM spaces s WHERE s.org_id = ? ORDER BY s.label`).bind(u.org_id).all();
-    const cols = ['label', 'section', 'lot', 'space', 'status', 'capacity', 'holder', 'interments', 'notes', 'source'];
+      FROM spaces s JOIN cemeteries c ON c.id = s.cemetery_id WHERE s.org_id = ? ORDER BY c.created_at, s.label`).bind(u.org_id).all();
+    const cols = [...(cems.length > 1 ? ['cemetery'] : []), 'label', 'section', 'lot', 'space', 'status', 'capacity', 'holder', 'interments', 'notes', 'source'];
     const q = (v) => (v == null ? '' : /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v));
     const csv = [cols.join(','), ...rows.results.map((r) => cols.map((c) => q(r[c])).join(','))].join('\n');
     await log(db, u, 'export', null, 'exported', `Register exported, ${rows.results.length} spaces`);

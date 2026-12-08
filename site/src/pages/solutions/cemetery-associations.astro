@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const SRC = {
+  lara: 'https://www.michigan.gov/lara/bureau-list/cscl/licensing/prof/cemeteries/michigan-guide-to-the-cemetery-regulation-act',
+  pa87: 'https://www.legislature.mi.gov/documents/mcl/pdf/mcl-Act-87-of-1855.pdf',
+  s112: 'https://capitol.legislature.mi.gov/documents/mcl/pdf/mcl-456-112.pdf',
+};
+const jobs = [
+  ['One register for the whole board', 'Every grave, rights holder and burial in one place the president, secretary, treasurer and sexton can all open. No more asking who has the latest spreadsheet.'],
+  ['Records that outlast a term', 'Every change is signed and dated, and the register exports to a spreadsheet any time. When a secretary steps down, the records stay with the association.'],
+  ['Plot sales families pay online', 'Send an invoice for a grave or an opening. Families pay by card, the money goes to the association\'s own Stripe account, and the buyer is recorded as rights holder when it\'s paid.'],
+  ['Burial requests in writing', 'Funeral homes send requests from a free account. The register checks the grave, the rights holder, the permit and the crew\'s schedule before anyone says yes.'],
+  ['Work for the sexton', 'Openings, foundations and mowing go to the crew as work orders on a phone or a printed sheet. When an opening closes, the office posts the burial to the register in one click.'],
+  ['Fewer calls about where someone is buried', 'Publish your burial records in the free public grave search, so families can find a grave without calling a volunteer at home.'],
+];
+const roles = [
+  ['President', 'Admin', 'Everything, including the team, billing and the association\'s payment account'],
+  ['Secretary', 'Clerk', 'The register, burial requests, work orders and invoices'],
+  ['Treasurer', 'Clerk', 'Invoices and payments, and the register when a family calls'],
+  ['Sexton', 'Crew', 'Work orders and the map. No owner names, contact details or payments'],
+];
+const faq = [
+  ['How much does it cost a small association?', 'Nothing for one cemetery up to 1,000 spaces. The Volunteer plan has every feature and unlimited logins. Larger cemeteries are $39 a month billed yearly, and an association that looks after up to five cemeteries can use the Township plan at $79 a month billed yearly.'],
+  ['Our records are in a ledger and an old spreadsheet. Can we still start?', 'Yes. Drop in the spreadsheet and Yewkeep matches the columns. Send any other file and we load it free. We type paper ledgers at $0.50 a record, and the first 100 are free.'],
+  ['What happens to our records if we stop using Yewkeep?', 'They\'re yours. Export the whole register to a spreadsheet any time, on any plan, including the free one.'],
+  ['Does Yewkeep keep the perpetual care fund books?', 'No. It records each sale and payment, so the treasurer can see what was taken in and for what, but the trust fund itself stays with your bank and your treasurer.'],
+  ['Does it print deeds or certificates of burial rights?', 'Not yet. Keep using your own certificate form and note its number on the grave\'s record. Yewkeep keeps the rights holder, the dates and who entered each change.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep for cemetery associations', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free for one cemetery up to 1,000 spaces' }, description: 'Cemetery management software for volunteer cemetery associations: one register for the board, plot sales paid online, burial requests and work orders.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Cemetery Association Software: One Register for the Whole Board | Yewkeep" description="Cemetery management software for volunteer associations: one register the board can share, plot sales families pay online, burial requests and work orders. Free up to 1,000 spaces." schema={schema}>
+<section class="ph fh-hero">
+  <div class="wrap g2" style="align-items:center">
+    <div>
+      <a class="crumb" href={L('/')}>Cemetery management software</a>
+      <h1 class="serif" style="margin-top:14px">Software for cemetery associations</h1>
+      <p class="sub">For the volunteer boards that keep a cemetery going. One register the whole board can open, plot sales families pay online, and records that stay with the association when the secretary steps down.</p>
+      <div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div>
+    </div>
+    <figure class="bs-card rec-card" aria-label="Example of a cemetery association's team in Yewkeep">
+      <div class="bs-h"><span><b>Team</b></span><span class="bs-on">4 people</span></div>
+      <ul class="rc-list">{roles.map(([who, role, sees]) => <li>{who} · {role}<small>{sees}</small></li>)}</ul>
+      <figcaption>Logins are free and unlimited. Each person sees what their role needs.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">What changes for the board</h2>
+    <p class="lead">Association cemeteries tend to run on a few people's spare evenings and a ledger that lives at someone's house. Yewkeep puts the work in one place, so it doesn't depend on who's home.</p>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{jobs.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">Free for most associations</h2>
+      <p>The Volunteer plan is free for one cemetery up to 1,000 spaces, with every feature and as many logins as your board needs. There's no setup fee and no card to start.</p>
+      <p>Bigger cemeteries pay $39 a month, billed yearly. If your association looks after more than one cemetery, the Township plan covers up to five for $79 a month, billed yearly, each with its own register, map and burial requests, and one login to switch between them.</p>
+      <p><a href={L('/pricing/')} style="font-weight:600">See pricing</a></p>
+    </div>
+    <div class="prose">
+      <h2 style="margin-top:0">Plot sales without the cash box</h2>
+      <p>Set your prices once: graves, openings, foundations and care. Send a family an invoice by email, and they pay by card. The money goes to the association's own Stripe account. Yewkeep keeps 1.5% of online payments, and Stripe's own card fees apply.</p>
+      <p>Checks and cash still work. Mark the invoice paid, and the buyer is recorded as rights holder the same way.</p>
+      <p><a href={L('/features/plot-sales-and-deeds/')} style="font-weight:600">Plot sales and interment rights</a></p>
+    </div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">Michigan associations: which rules you're under</h2>
+    <p>Many association cemeteries aren't covered by every part of Michigan's Cemetery Regulation Act. A nonprofit cemetery of 10 acres or less, with a burial before September 15, 1968, is <a href={SRC.lara}>exempt from the act's fees and may be exempt from its perpetual care trust rules</a>. Associations organized under the older acts have rules of their own:</p>
+    <ul>
+      <li>Under the <a href={SRC.pa87}>1855 cemetery corporations act</a>, the association keeps a numbered record of every burial right it grants, with an index of buyers, and the clerk issues a certificate of right of burial.</li>
+      <li>Under the <a href={SRC.s112}>1869 rural cemetery corporations act</a>, burial rights can be transferred like other personal property, on the board's conditions.</li>
+    </ul>
+    <p>Our guide to <a href={L('/guides/interment-rights-and-deed-transfers/')}>cemetery deeds and interment rights</a> covers transfers, inheritances and taking back unused rights for each kind of cemetery.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">Bring your records</h2><span>Drop in a spreadsheet, send us any file to load free, or have your paper ledgers typed. The first 100 records are free.</span><a href={L('/features/cemetery-records/')} style="margin-top:6px;font-weight:600">Cemetery records</a></div>
+    <div><h2 class="serif" style="font-size:28px">Work with funeral homes</h2><span>Funeral homes request burials from a free account and get a confirmation with a calendar invite when you approve.</span><a href={L('/features/burial-scheduling/')} style="margin-top:6px;font-weight:600">Burial scheduling</a></div>
+    <div><h2 class="serif" style="font-size:28px">Let families search</h2><span>A public page for your cemetery and every burial in it, so families can find a grave on their phone.</span><a href={L('/features/public-grave-search/')} style="margin-top:6px;font-weight:600">Public grave search</a></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Cemetery association questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Give the board one place to look</h2><p>Free for one cemetery up to 1,000 spaces, with every feature and unlimited logins.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+</Base>

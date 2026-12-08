@@ -8,6 +8,9 @@ const when = (s) => (s ? esc(String(s).replace('T', ' at ').slice(0, 19)) : 'No 
 const money = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0 });
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let me = null, ob = null, view = {}, current = '', lastDone = -1;
+// The cemetery the user is working in. Sent with every API call; remembered on this device.
+const CEM_KEY = 'yk.cemetery';
+try { view.cem = localStorage.getItem(CEM_KEY) || ''; } catch (e) { view.cem = ''; }
 // Analytics: GA4 events (gtag loads only on app.yewkeep.com). Never sends names, emails or record details.
 const track = (event, p = {}) => { if (window.gtag) window.gtag('event', event, p); };
 const planItem = (plan, interval) => [{ item_id: `${plan}-${interval}`, item_name: `${plan === 'township' ? 'Township' : 'Cemetery'} plan, ${interval === 'month' ? 'monthly' : 'yearly'}`, price: PRICE_C[plan]?.[interval], quantity: 1 }];
@@ -42,7 +45,7 @@ function trackApi(path, method, body, data) {
 }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
 async function api(path, opts = {}) {
-  const r = await fetch('/api' + path, { method: opts.method || 'GET', headers: opts.body ? { 'content-type': 'application/json' } : {}, body: opts.body ? JSON.stringify(opts.body) : undefined, credentials: 'same-origin' });
+  const r = await fetch('/api' + path, { method: opts.method || 'GET', headers: { ...(opts.body ? { 'content-type': 'application/json' } : {}), ...(view.cem ? { 'x-cemetery': view.cem } : {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined, credentials: 'same-origin' });
   if (r.status === 401 && !path.match(/login|signup/)) { me = null; location.hash = '#login'; throw new Error('signed out'); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok && !data.checks) { track('app_error', { path: path.replace(/[0-9a-f-]{36}/g, ':id'), status: r.status }); throw Object.assign(new Error(data.error || 'Something went wrong. Try again.'), { status: r.status }); }
@@ -204,15 +207,52 @@ function shell(active, body) {
     .map(([k, t]) => `<a class="nv" href="#${k}" ${active === k ? 'aria-current="page"' : ''}>${t}${k === 'requests' && view.newReq ? `<span class="ct">${view.newReq}</span>` : ''}</a>`).join('');
   const done = ob ? ob.steps.filter((s) => s.done).length : 0, showSetup = ob && !crew && done < 6;
   const trial = a.state === 'trial' ? `<a class="trial" href="#billing">${a.trial_days} day${a.trial_days === 1 ? '' : 's'} left in your free trial</a>` : a.state === 'locked' ? '<a class="trial" href="#billing">Trial ended. Choose a plan</a>' : a.state === 'past_due' ? '<a class="trial" href="#billing">Payment failed. Update billing</a>' : '';
-  app.innerHTML = `<div class="shell"><nav class="side" aria-label="App"><img class="wm" src="/brand/wordmark-light.svg" alt="Yewkeep"><div class="org"><b>${esc(me.cemetery?.name || me.org.name)}</b><span>${esc(me.org.name)}</span></div>${nav}
+  app.innerHTML = `<div class="shell"><nav class="side" aria-label="App"><img class="wm" src="/brand/wordmark-light.svg" alt="Yewkeep"><div class="org">${cemPicker(admin)}<span>${esc(me.org.name)}</span></div>${nav}
     ${showSetup ? `<button type="button" class="setup" id="setupBtn">${sprig(fracAt(SETUP_Y[lastDone < 0 ? done : lastDone]), false, '', true)}<span><b>Setup: ${done} of 6 done</b><small id="setupNext">Next: ${esc(STEPS[ob.steps.find((s) => !s.done)?.key]?.[0] || '')}</small></span></button>` : ''}
     <div class="bot">${trial}<span>${esc(me.user.name)}, ${esc(me.user.role)}</span><button type="button" id="out">Sign out</button></div></nav>
     <main id="main">${a.read_only ? `<div class="banner"><span>Your free trial has ended, so ${esc(me.cemetery?.name || 'the register')} is read-only. Everything is still here, and export always works.</span>${admin ? '<a class="btn pri" href="#billing">Choose a plan</a>' : ''}</div>` : ''}${body}</main></div>`;
   $('#out').onclick = async () => { await post('/logout'); me = null; ob = null; location.hash = '#login'; };
+  const cs = $('#cemSel'); if (cs) cs.onchange = () => { if (cs.value === '__add') { cs.value = me.cemetery.id; addCemetery(); } else switchCemetery(cs.value); };
+  const ca = $('#cemAdd'); if (ca) ca.onclick = addCemetery;
   const sb = $('#setupBtn'); if (sb) sb.onclick = openChecklist;
   if (!crew) refreshOB();
 }
 const empty = (t) => `<div class="empty">${sprig(1, true)}${t}</div>`;
+
+/* ---------- cemeteries in this account ---------- */
+function cemPicker(admin) {
+  const list = me.cemeteries || [], cur = me.cemetery || {};
+  if (list.length < 2) return `<b>${esc(cur.name || me.org.name)}</b>${admin ? '<button type="button" class="cem-add" id="cemAdd">Add a cemetery</button>' : ''}`;
+  const opt = (c) => `<option value="${c.id}"${c.id === cur.id ? ' selected' : ''}>${esc(c.name)}${c.new_requests && c.id !== cur.id ? ` (${c.new_requests} new)` : ''}</option>`;
+  const others = list.filter((c) => c.id !== cur.id).reduce((a, c) => a + (c.new_requests || 0), 0);
+  return `<label class="cem-pick"><b>${esc(cur.name)}</b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="cemSel" aria-label="Cemetery you're working in">${list.map(opt).join('')}${admin && list.length < (me.org.cemetery_limit || 1) ? '<option value="__add">Add a cemetery…</option>' : ''}</select></label>${others ? `<small class="cem-note">${others} new request${others === 1 ? '' : 's'} at your other cemeteries</small>` : ''}`;
+}
+async function switchCemetery(id, to) {
+  view.cem = id; try { localStorage.setItem(CEM_KEY, id); } catch (e) { /* private mode */ }
+  me = await api('/me'); view.newReq = null; view.open = null; view.mapSel = null; view.q = ''; view.status = ''; view.pubIdx = null;
+  track('cemetery_switch', { cemeteries: me.cemeteries.length });
+  if (to && location.hash !== '#' + to) location.hash = '#' + to; else route();
+}
+function addCemetery() {
+  const list = me.cemeteries || [], limit = me.org.cemetery_limit || 1, full = list.length >= limit;
+  const m = document.createElement('div'); m.className = 'modal'; m.id = 'cemModal';
+  m.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="cemT"><h2 id="cemT">Add a cemetery</h2>
+    ${full ? `<p>Your ${esc(me.org.plan_name || '')} plan covers ${limit === 1 ? 'one cemetery' : `up to ${limit} cemeteries`}, and you have ${list.length}. ${limit === 1 ? 'The Township plan covers up to five, with one register, map and request list for each.' : 'For more, ask us about the City and multi-site plan.'}</p>
+      <div class="acts">${limit === 1 && me.user.role === 'admin' ? '<a class="btn pri" href="#billing" data-x>See the Township plan</a>' : '<a class="btn pri" href="mailto:hello@yewkeep.com" data-x>Email us</a>'}<button type="button" class="quiet" data-x>Close</button></div>`
+    : `<p>Each cemetery gets its own register, map, burial requests and work orders. Switch between them from the menu. Your plan covers up to ${limit}; you have ${list.length}.</p>
+      <form class="form" id="cemF"><label>Cemetery name<input name="name" required maxlength="120" placeholder="Maple Grove Cemetery"></label>
+      <div class="row2"><label>Town or city<input name="city" maxlength="80"></label><label>State<input name="state" maxlength="2" placeholder="MI"></label></div>
+      <div class="acts"><button class="pri" type="submit">Add the cemetery</button><button type="button" class="quiet" data-x>Cancel</button></div></form>`}</div>`;
+  document.body.append(m);
+  const close = () => m.remove();
+  m.addEventListener('click', (e) => { if (e.target === m || e.target.closest('[data-x]')) close(); });
+  const f = $('#cemF', m); if (!f) return;
+  f.name.focus();
+  f.addEventListener('submit', (e) => { e.preventDefault(); guard(e.submitter, async () => {
+    const r = await post('/cemeteries', formData(f)); close(); toast(`${r.cemetery.name} added. Import its records or draw its first section.`);
+    await switchCemetery(r.cemetery.id, 'register');
+  }); });
+}
 
 /* ---------- guided setup ---------- */
 const STEPS = {
@@ -843,13 +883,15 @@ async function paymentsView() {
   }
   const [s, f] = await Promise.all([api('/sales'), api('/fees')]);
   view.fees = f.fees;
-  const row = (x) => `<tr data-sale="${x.id}"><td><b>${esc(x.number || '')}</b><small class="muted">${esc(String(x.created_at).slice(0, 10))}</small></td><td>${esc(x.buyer_name)}<small class="muted">${esc(x.buyer_email)}</small></td><td>${x.space ? `<a href="#map?find=${encodeURIComponent(x.space)}">${esc(x.space)}</a>` : '<span class="muted">None</span>'}</td><td>${money(x.total)}</td><td>${saleChip(x.status)}${x.method && x.status === 'paid' ? `<small class="muted">${esc(x.method)}</small>` : ''}</td>
+  const row = (x) => `<tr data-sale="${x.id}"><td><b>${esc(x.number || '')}</b><small class="muted">${esc(String(x.created_at).slice(0, 10))}</small></td><td>${esc(x.buyer_name)}<small class="muted">${esc(x.buyer_email)}</small></td><td>${x.space ? `<a href="#map?find=${encodeURIComponent(x.space)}" data-cem="${esc(x.cemetery_id || '')}">${esc(x.space)}</a>${(me.cemeteries || []).length > 1 && x.cemetery ? `<small class="muted">${esc(x.cemetery)}</small>` : ''}` : '<span class="muted">None</span>'}</td><td>${money(x.total)}</td><td>${saleChip(x.status)}${x.method && x.status === 'paid' ? `<small class="muted">${esc(x.method)}</small>` : ''}</td>
     <td class="acts">${x.invoice_url ? `<a class="btn sm" href="${esc(x.invoice_url)}" target="_blank" rel="noopener">Invoice</a>` : ''}${x.status === 'open' ? '<button class="sm" data-act="remind" type="button">Resend</button><button class="sm" data-act="paid" type="button">Paid by check</button><button class="sm quiet" data-act="void" type="button">Void</button>' : ''}</td></tr>`;
   shell('payments', `<div class="head"><div><h1>Payments</h1><p>Invoices for graves, openings and other fees. Families pay online by card.</p></div><div class="acts"><a class="btn" href="https://dashboard.stripe.com/" target="_blank" rel="noopener">Stripe dashboard</a><button class="pri" type="button" id="ns">New invoice</button></div></div>
     <div class="sum"><div class="card"><span class="big">${money(p.collected)}</span><span class="muted">collected this year</span></div><div class="card"><span class="big">${money(p.open)}</span><span class="muted">unpaid on ${p.open_n} invoice${p.open_n === 1 ? '' : 's'}</span></div><div class="card"><span class="big">${money(p.fees)}</span><span class="muted">Yewkeep fees this year (1.5%)</span></div></div>
     <div class="split"><div class="tbl"><table><thead><tr><th>Invoice</th><th>Billed to</th><th>Grave</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${s.sales.map(row).join('') || `<tr><td colspan="6">${empty('No invoices yet. Send your first one with New invoice.')}</td></tr>`}</tbody></table></div>
     <div class="panel" id="detail"></div></div>`);
   $('#ns').onclick = () => saleForm();
+  // A grave in another cemetery: switch to that cemetery, then open the map there.
+  $$('a[data-cem]').forEach((a) => (a.onclick = (e) => { if (a.dataset.cem && a.dataset.cem !== me.cemetery?.id) { e.preventDefault(); switchCemetery(a.dataset.cem, a.getAttribute('href').slice(1)); } }));
   $$('[data-act]').forEach((b) => (b.onclick = () => {
     const id = b.closest('tr').dataset.sale, act = b.dataset.act, x = s.sales.find((y) => y.id === id);
     if (act === 'void' && !confirm(`Void ${x.number}? The family won't be able to pay it.`)) return;
@@ -872,7 +914,7 @@ function saleForm(space = '', kind = '') {
   const pre = fees.find((x) => x.kind === kind); if (pre) lines.push({ name: pre.name, amount: dollars(pre.amount), kind: pre.kind });
   if (!lines.length) lines.push({ name: '', amount: '', kind: 'other' });
   $('#detail').innerHTML = `<form class="card form" id="sf"><div class="head"><h2 class="serif" style="font-size:24px;color:var(--ever)">New invoice</h2><button type="button" class="sm quiet" id="sx">Cancel</button></div>
-    <label>Grave<input name="space" value="${esc(space)}" placeholder="Grave ID, like B-01-03 (optional)" autocomplete="off"></label>
+    <label>Grave${(me.cemeteries || []).length > 1 ? ` <span class="muted">in ${esc(me.cemetery?.name || '')}</span>` : ''}<input name="space" value="${esc(space)}" placeholder="Grave ID, like B-01-03 (optional)" autocomplete="off"></label>
     <div class="row2"><label>Billed to<input name="buyer_name" required autocomplete="off"></label><label>Their email<input name="buyer_email" type="email" required autocomplete="off"></label></div>
     <div class="charges"><b>Charges</b>${fees.length ? `<div class="pills">${fees.map((x, i) => `<button type="button" class="pill" data-fee="${i}">+ ${esc(x.name)} ${money(x.amount)}</button>`).join('')}</div>` : '<span class="muted">Tip: save your usual fees to a price list and they show up here.</span>'}<div id="lines"></div><button type="button" class="sm" id="al">Add a charge</button></div>
     <label class="chk"><input type="checkbox" name="add_holder" ${kind === 'plot' || lines.some((l) => l.kind === 'plot') ? 'checked' : ''}> When it's paid, record the buyer as rights holder for this grave</label>
@@ -904,11 +946,11 @@ function saleForm(space = '', kind = '') {
 /* ---------- public grave search settings ---------- */
 async function publicView() {
   const d = await api('/public'); if (!d.cemeteries.length) return shell('public', empty('Add a cemetery first.'));
-  const idx = Math.min(view.pubIdx || 0, d.cemeteries.length - 1), c = d.cemeteries[idx], live = !!c.public, n = c.counts || {};
+  const idx = Math.max(0, d.cemeteries.findIndex((x) => x.id === me.cemetery?.id)), c = d.cemeteries[idx], live = !!c.public, n = c.counts || {};
   const embed = c.slug ? `<iframe src="https://yewkeep.com/graves/${c.slug}/embed" title="Search ${esc(c.name)} burial records" style="width:100%;height:480px;border:0"></iframe>\n<p style="font-size:13px"><a href="https://yewkeep.com/graves/${c.slug}">${esc(c.name)} burial records and map</a></p>` : '';
   const opt = (v, t, cur) => `<option value="${v}"${String(cur) === String(v) ? ' selected' : ''}>${t}</option>`;
   shell('public', `<div class="head"><div><h1>Public grave search</h1><p>Put your burial records online so families can find a grave themselves, on any phone, without calling the office. Free on every plan.</p></div>${live ? `<div class="acts"><a class="btn" href="${esc(c.url)}" target="_blank" rel="noopener">View your public page</a></div>` : ''}</div>
-    ${d.cemeteries.length > 1 ? `<div class="pills" style="margin-bottom:14px">${d.cemeteries.map((x, i) => `<button type="button" class="pill${i === idx ? ' on' : ''}" data-ci="${i}">${esc(x.name)}${x.public ? ' · live' : ''}</button>`).join('')}</div>` : ''}
+    ${d.cemeteries.length > 1 ? `<p class="muted" style="margin:-4px 0 14px">Settings for ${esc(c.name)}. ${d.cemeteries.filter((x) => x.public).length} of your ${d.cemeteries.length} cemeteries are published. Switch cemeteries from the menu.</p>` : ''}
     ${live ? `<div class="sum"><div class="card"><span class="big">${(c.views || 0).toLocaleString()}</span><span class="muted">page views, last 30 days</span></div><div class="card"><span class="big">${(c.searches || 0).toLocaleString()}</span><span class="muted">searches, last 30 days</span></div><div class="card"><span class="big">${c.inquiries30 || 0}</span><span class="muted">messages from families, last 30 days</span></div></div>` : ''}
     <div class="split"><form class="card form" id="pubf">
       <div class="pub-state ${live ? 'on' : ''}"><b>${live ? 'Your records are live' : 'Not published yet'}</b><span>${live ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url.replace('https://', ''))}</a>` : 'Fill in where the cemetery is, then publish. You can take it offline any time.'}</span></div>
@@ -929,10 +971,9 @@ async function publicView() {
       <ul class="list"><li><b>${(n.visible || 0).toLocaleString()}</b> burials will be public</li><li><b>${(n.hidden || 0).toLocaleString()}</b> hidden by you<small>To hide one, open its grave in the Register and choose Hide from grave search.</small></li>${n.sample ? `<li><b>${n.sample}</b> sample records, never published</li>` : ''}</ul></div>
       ${live ? `<div class="card form"><h2 class="serif" style="font-size:22px;color:var(--ever)">Add search to your website</h2><p>Paste this into your township or church website and visitors can search right there.</p><textarea readonly rows="5" id="emb" style="font:12.5px ui-monospace,monospace">${esc(embed)}</textarea><div class="acts"><button type="button" id="cpe">Copy code</button></div></div>` : ''}
     </div></div>`);
-  $$('[data-ci]').forEach((b) => (b.onclick = () => { view.pubIdx = +b.dataset.ci; publicView(); }));
   const save = (publish, btn) => { const f = $('#pubf'), fd = formData(f); guard(btn, async () => {
     const r = await post('/public', { id: c.id, ...fd, show_map: !!f.show_map.checked, inquiries: !!f.inquiries.checked, public: publish });
-    if (r.turned_on) track('grave_search_published'); toast(publish ? (r.turned_on ? 'Published. Your records are live.' : 'Saved.') : live ? 'Taken offline.' : 'Saved. Publish when you\'re ready.'); publicView(); }); };
+    if (r.turned_on) track('grave_search_published'); toast(publish ? (r.turned_on ? 'Published. Your records are live.' : 'Saved.') : live ? 'Taken offline.' : 'Saved. Publish when you\'re ready.'); if (fd.name && fd.name !== c.name) me = await api('/me'); publicView(); }); };
   $('#pubf').addEventListener('submit', (e) => { e.preventDefault(); save(true, e.submitter); });
   const dx = $('#dirx'); if (dx) dx.onclick = () => { $('#dirfind').hidden = false; $('#dirq').focus(); };
   let dt; const dq = $('#dirq');
@@ -974,6 +1015,7 @@ async function route() {
   if (h === 'verify') return verifyView();
   if (h === 'funeral-home') return partnerSignupView();
   try { if (!me) me = await api('/me'); } catch { return; }
+  if (me.cemetery?.id && view.cem !== me.cemetery.id) { view.cem = me.cemetery.id; try { localStorage.setItem(CEM_KEY, view.cem); } catch (e) { /* private mode */ } }
   if (me.org.type === 'funeral_home') return partnerRoute(h);
   const crew = me.user.role === 'crew';
   const views = { register: registerView, map: cemMapView, requests: requestsView, work: workView, payments: paymentsView, public: publicView, import: importView, activity: activityView, team: teamView, billing: billingView };

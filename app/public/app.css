@@ -198,3 +198,10 @@ dd small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
 .preq>b{color:var(--ever);margin-top:6px}.picked{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 14px;border-radius:12px;background:var(--mossbg);border:1px solid #C9D8B0}.picked b{color:#3F5320}.picked span{color:var(--mute);font-size:14px}.dirres button.on{border-color:var(--ever)}
 .pstat{margin:0;padding:10px 12px;border-radius:10px;background:var(--sand);color:var(--sandink);font-weight:600}.pstat.approved{background:var(--mossbg);color:#3F5320}.pstat.declined{background:#F6D6CF;color:#7A1A10}
 .preq{max-width:880px}td.nw{white-space:nowrap}
+/* cemetery switcher */
+.cem-pick{position:relative;display:block;margin:0 -8px;padding:6px 30px 6px 8px;border-radius:10px;cursor:pointer;transition:background .15s}.cem-pick:hover{background:rgba(243,230,210,.08)}
+.cem-pick b{display:block;font:600 19px/1.2 var(--serif);color:var(--parch)}.cem-pick svg{position:absolute;right:9px;top:13px;width:12px;fill:none;stroke:var(--parch);stroke-width:1.6}
+.cem-pick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}.cem-pick:focus-within{outline:2px solid var(--parch);outline-offset:1px}.cem-pick option{color:#14241D}
+.cem-note{display:block;margin-top:6px;color:#F2B8AD;font-size:12.5px}
+.cem-add{display:block;margin-top:6px;background:none;border:0;padding:0;color:var(--soft);font-size:13px;text-decoration:underline;cursor:pointer}.cem-add:hover{color:var(--parch)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

@@ -6,6 +6,8 @@ let shellCache = null, shellAt = 0;
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    // The planned /search page is the grave search; send old and guessed links there.
+    if (/^\/search\/?$/.test(url.pathname)) return Response.redirect(new URL('/graves' + url.search, url), 301);
     if (url.pathname.startsWith('/graves-shell')) return env.ASSETS.fetch(new Request(new URL('/404', url), req));
     if (/^\/(graves|cemeteries)(\/|$)/.test(url.pathname)) {
       const inner = new URL(url.pathname + url.search, 'https://public.internal');
