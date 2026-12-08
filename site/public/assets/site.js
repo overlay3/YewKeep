@@ -197,6 +197,7 @@ if($('#bcOut')){const sel=$('#bcCem'),res=$('#bcRes'),typ=$('#bcType');function 
     else if (href.startsWith('tel:')) track('phone_click', L);
     else if (/\/compare\//.test(href) && where(a) !== 'footer') track('compare_click', L);
     else if (/\/pricing\/?$|pricing\.html$/.test(href) && where(a) !== 'header') track('pricing_click', L);
+    if (a.dataset.dl) track('template_download', { ...L, file_extension: a.dataset.dl.split('-')[0], file_name: (a.getAttribute('href') || '').split('/').pop() });
     if (a.matches('.bill button')) track('billing_toggle', { interval: a.dataset.b === 'm' ? 'month' : 'year' });
     if (a.matches('.tabs [data-mode]')) track('demo_tab', { tab: a.dataset.mode, tab_text: text });
     if (a.closest('.console') && a.matches('[data-a], .btn, button.pri')) first('demo_action:' + (a.dataset.a || text), () => track('demo_action', { action: a.dataset.a || text }));

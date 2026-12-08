@@ -1,0 +1,157 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+import { NOTICE } from '../../data/burial-rules.js';
+const L = linker(Astro.url.pathname);
+const SRC = {
+  p2848: 'https://www.michigan.gov/lara/bureau-list/cscl/licensing/prof/mortuary/spotlight/embalming-final-disposition-and-fe-inspections',
+  p2850: 'https://ombudsman.legislature.mi.gov/documents/mcl/pdf/MCL-333-2850.pdf',
+  p2852: 'https://zeus-milenia.legislature.mi.gov/documents/mcl/pdf/MCL-333-2852.pdf',
+  p2853: 'https://ombudsman.legislature.mi.gov/documents/mcl/pdf/MCL-333-2853.pdf',
+  r8053: 'https://www.law.cornell.edu/regulations/michigan/Mich-Admin-Code-R-325-8053',
+  epic: 'https://legislature.mi.gov/documents/mcl/pdf/mcl-700-3206.pdf',
+  portland: 'https://www.portland-michigan.org/DocumentCenter/View/5001/Cemetery-Rules-and-Regulations-7-24',
+  battle: 'https://codelibrary.amlegal.com/codes/battlecreek/latest/battlecreek_mi/0-0-0-37264',
+  zeeland: 'https://www.cityofzeeland.com/wp-content/uploads/2026/07/Cemetery-Rules-and-Regulations-Revised-and-Effective-July-1-2026.pdf',
+  grayling: 'https://www.cityofgrayling.org/downloads/cemetery_rules_2024.pdf',
+  gaylord: 'https://cityofgaylord.com/wp-content/uploads/2025/11/Cemetery-Ord-Updated-2024.pdf',
+  haven: 'https://grandhaven.org/downloads/depts/cemetery/cemetery-rules.pdf',
+  phtwp: 'https://codepublishing.com/MI/PortHuronTownship/html/PortHuronTownship09/PortHuronTownship09.html',
+};
+const faq = [
+  ['How much notice should a cemetery require before a burial?', 'Enough for your crew to locate, mark and open the grave. Among the Michigan cemeteries we checked, Portland asks for 8 regular working hours, Battle Creek for notice by noon the business day before, and Ann Arbor for 48 business hours. Grayling asks for 96 hours in winter.'],
+  ['Who has to give permission to open a grave?', 'The person who holds the right to the grave on the cemetery\'s records, or someone acting for them. That isn\'t always the person arranging the funeral. When the rights holder has died, your cemetery\'s rules decide who can sign for the family.'],
+  ['What is a burial permit in Michigan?', 'It\'s the authorization for final disposition. The funeral director who takes charge of the body gets it from the local registrar within 72 hours of the death and before the burial, and the cemetery can\'t bury anyone without it.'],
+  ['Can burials happen on a Sunday?', 'Many Michigan public cemeteries don\'t hold them. Ann Arbor offers no Sunday burials, and Battle Creek and Grayling allow them only when the health department orders it, or with the sexton\'s approval in Grayling.'],
+  ['What happens when the ground is frozen?', 'Michigan lets a cemetery store the body until the burial can happen. The cemetery gets written authorization for the delay, naming the approximate date of burial and where the body is kept, and it doesn\'t count as a disinterment.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: 'Scheduling burials with funeral homes: a guide for cemetery offices', dateModified: '2026-12-07', author: { '@type': 'Organization', name: 'Yewkeep' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="How to Schedule Burials With Funeral Homes: A Guide for Cemetery Offices" description="Publish your notice rules, take requests in writing, check the grave, the rights holder and the burial permit, then confirm in writing. With Michigan cemetery rules and state law." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/guides/')}>Guides for cemetery offices</a>
+    <h1 class="serif" style="margin-top:14px">Scheduling burials with funeral homes</h1>
+    <p class="sub">A guide for cemetery offices, and the funeral directors who call them: what to ask for, what to check before the crew digs, and how to confirm.</p>
+  </div>
+</section>
+<section class="band" style="padding-bottom:32px">
+  <div class="wrap prose" style="max-width:860px">
+    <div class="answer"><b>The short answer:</b> publish your notice period and hours, take every request in writing, and check four things before you book: <b>the grave, the rights holder's permission, the burial permit and the crew's schedule</b>. Then confirm the date, time and grave in writing. In Michigan the funeral director gets the burial permit, and the cemetery can't bury anyone without it.</div>
+    <p class="meta">Cemetery rules and state law checked December 7, 2026. This is a practical guide, not legal advice. Your cemetery's own ordinance and rules come first.</p>
+  </div>
+</section>
+<section class="band" style="padding-top:16px">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">1. Write down your rules and share them</h2>
+    <p>Most scheduling trouble starts with a rule the funeral home didn't know. Put yours in one place, send it to the funeral homes you work with, and post it on your website. Cover these:</p>
+    <ul>
+      <li><b>Notice.</b> How long before the service you need the request, and earlier deadlines for Monday and holiday burials.</li>
+      <li><b>Hours.</b> The latest time a burial can arrive on a weekday, and whether you hold Saturday, Sunday and holiday burials at all.</li>
+      <li><b>Extra fees.</b> Weekend, late-arrival and winter charges, and who pays them.</li>
+      <li><b>Vaults.</b> Whether a vault or liner is required. <a href={SRC.grayling}>Grayling</a>, <a href={SRC.battle}>Battle Creek</a> and <a href={SRC.portland}>Portland</a> all require one for every burial.</li>
+      <li><b>Permission.</b> Who has to sign for the grave, and what you need when the rights holder has died.</li>
+    </ul>
+  </div>
+  <div class="wrap" style="margin-top:36px">
+    <h3 class="serif" style="font-size:26px">What Michigan cemeteries publish</h3>
+    <div class="tbl" style="margin-top:18px"><table>
+      <thead><tr><th>Cemetery</th><th>Notice before a burial</th><th>Weekends and late arrivals</th><th>Source</th></tr></thead>
+      <tbody>{NOTICE.map((r) => <tr><td><b>{r[0]}</b><br><span class="src">{r[1]}</span></td><td>{r[2]}</td><td>{r[3]}</td><td><a href={r[5]}>{r[4]}</a></td></tr>)}</tbody>
+    </table></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">2. Take every request in writing</h2>
+    <p>A phone call leaves nothing to check later. <a href={SRC.portland}>Portland's rules</a> say the city won't take responsibility for mistakes in opening graves ordered by telephone. Once a funeral director names the grave, it's hard to change: in <a href={SRC.battle}>Battle Creek</a> moving it is at the lot owner's expense, and <a href={SRC.zeeland}>Zeeland</a> changes it only at the owner's request and expense.</p>
+    <p>A written request should give you:</p>
+    <ul>
+      <li>The name of the deceased, with the dates and place of death</li>
+      <li>The grave: section, lot and grave, or the family name on the lot if nobody knows</li>
+      <li>The date, and the time the burial arrives at the cemetery</li>
+      <li>The kind of service, casket or urn, and the vault</li>
+      <li>The burial permit number, or when it will arrive</li>
+      <li>The funeral home's contact, and the rights holder's signature</li>
+    </ul>
+    <p>Our free <a href={L('/resources/grave-opening-request-form/')}>grave opening request form</a> asks for all of it on one page, with a section for your office to sign off.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">3. Check four things before you book</h2>
+    <h3>The grave</h3>
+    <p>Find it in your register, and make sure you know what's already in it. A grave marked "unknown" isn't ready to book. If it already holds a burial, check that it has room: a double-depth grave takes a second casket, and some cemeteries allow cremated remains on top of a burial. Your rules decide how many.</p>
+    <h3>The rights holder's permission</h3>
+    <p>Two different people can be involved. Michigan law sets the order for who makes the funeral arrangements: a <a href={SRC.epic}>funeral representative</a> the person named while alive comes first (after a military designee, for service members), then a surviving spouse, then other relatives in order. Your records decide who holds the right to the grave. When they aren't the same person, get the rights holder's signature, or the signature of someone with the right to act for them.</p>
+    <p>Some cemeteries simply treat the funeral director's order as the owner's: <a href={SRC.portland}>Portland's rules</a> say an order from a funeral director to open a grave will be taken as an order from the lot owner. That makes it the funeral director's job to have the family's permission before calling.</p>
+    <h3>The burial permit</h3>
+    <p>In Michigan the permit is called the authorization for final disposition. The funeral director who first takes charge of the body has <a href={SRC.p2848}>72 hours after the death</a>, and must have it before the burial. A cemetery <a href={SRC.p2850}>can't bury anyone without it</a>, and has to keep a record of each burial with:</p>
+    <ul>
+      <li>the name of the deceased</li>
+      <li>the date and place of death</li>
+      <li>the date of the burial</li>
+      <li>the funeral director's name and address</li>
+    </ul>
+    <p>Many cemeteries ask the funeral director to hand over the permit on arrival, as <a href={SRC.gaylord}>Gaylord</a> and <a href={SRC.haven}>Grand Haven</a> do. Book the burial before the permit arrives if you like, but don't open the grave without it.</p>
+    <h3>The crew's schedule</h3>
+    <p>Check what else is booked: another burial in the same hour, a foundation pour, or a crew member out. Late arrivals cost overtime, which is why <a href={SRC.portland}>Portland</a> charges $200 more after 2:30 PM and <a href={SRC.grayling}>Grayling</a> charges a higher fee after 2:00 PM.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">4. Confirm in writing</h2>
+    <p>Send the funeral home a confirmation they can forward to the family. It should say:</p>
+    <ul>
+      <li>the name of the deceased, the date, and the time to arrive</li>
+      <li>the grave: section, lot and grave</li>
+      <li>what the cemetery provides at the grave, such as a tent or chairs</li>
+      <li>the fees, and who is billed</li>
+      <li>who to call on the day</li>
+    </ul>
+    <p>A calendar invite saves the funeral home a step and puts the burial on their schedule. When you can't take the time they asked for, say why and offer a time that works, so they can go back to the family with an answer instead of another phone call.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">Winter burials</h2>
+      <p>When the weather prevents a burial and the body has to be stored, Michigan has the cemetery get <a href={SRC.p2852}>written authorization for the delay</a>, naming the approximate date of the burial and where the body is kept. It isn't a disinterment, so no disinterment permit is needed. Ask for more notice in winter, as <a href={SRC.grayling}>Grayling</a> does with 96 hours.</p>
+    </div>
+    <div class="prose">
+      <h2 style="margin-top:0">Disinterments are different</h2>
+      <p>Moving a burial needs a <a href={SRC.p2853}>disinterment and reinterment permit</a> from the local health department where the cemetery is. The application includes the <a href={SRC.r8053}>written consent of the lot owner</a> when that's someone other than the person applying. Ask for more notice than for a burial: <a href={SRC.phtwp}>Port Huron Township</a> asks for a week.</p>
+    </div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">How Yewkeep handles it</h2><span>Funeral homes send requests from a free account, or your clerk logs the call. Yewkeep checks the grave, its occupancy and room, the rights holder, the permit and the crew's schedule against your register. Approving sends the crew a work order and the funeral home a confirmation with a calendar invite.</span><a href={L('/features/burial-scheduling/')} style="margin-top:6px;font-weight:600">See burial scheduling</a></div>
+    <div><h2 class="serif" style="font-size:28px">Start with the form</h2><span>Not ready for software? Download our one-page grave opening request form as a fillable PDF or a Word file, add your rules, and send it to the funeral homes you work with.</span><a href={L('/resources/grave-opening-request-form/')} style="margin-top:6px;font-weight:600">Get the free form</a></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Burial scheduling questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band" style="background:#fff;padding-top:40px">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0;font-size:24px">Sources</h2>
+    <ul class="src" style="font-size:14px">
+      <li><a href={SRC.p2848}>Michigan LARA: final disposition and the 72-hour rule (MCL 333.2848)</a></li>
+      <li><a href={SRC.p2850}>MCL 333.2850: authorization required for burial, and burial records</a></li>
+      <li><a href={SRC.p2852}>MCL 333.2852: storage when weather prevents burial</a></li>
+      <li><a href={SRC.p2853}>MCL 333.2853: disinterment and reinterment permits</a></li>
+      <li><a href={SRC.r8053}>Michigan Administrative Code R 325.8053: disinterment affidavit</a></li>
+      <li><a href={SRC.epic}>MCL 700.3206: who makes funeral arrangements</a></li>
+      <li>Cemetery rules: <a href={NOTICE[0][5]}>Ann Arbor</a>, <a href={SRC.battle}>Battle Creek</a>, <a href={SRC.gaylord}>Gaylord</a>, <a href={SRC.haven}>Grand Haven</a>, <a href={SRC.grayling}>Grayling</a>, <a href={SRC.phtwp}>Port Huron Township</a>, <a href={SRC.portland}>Portland</a>, <a href={SRC.zeeland}>Zeeland</a></li>
+    </ul>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(30px,3.4vw,44px)">Let the register check the request</h2><p>Yewkeep is free for one cemetery up to 1,000 spaces, and free for every funeral home.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/solutions/funeral-homes/')}>For funeral homes</a></div></div></section>
+</Base>

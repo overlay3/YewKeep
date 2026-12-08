@@ -1,0 +1,102 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE_URL, linker } from '../../lib/links.js';
+import { NOTICE } from '../../data/burial-rules.js';
+const L = linker(Astro.url.pathname);
+const pdf = L('/assets/resources/grave-opening-request-form.pdf');
+const docx = L('/assets/resources/grave-opening-request-form.docx');
+const parts = [
+  ['The person being buried', 'Name, dates of birth and death, place of death, and whether a veteran\'s marker will follow.'],
+  ['The grave', 'Section, lot and grave, the rights holder on the cemetery\'s records, and whether this is a first or second burial in the grave.'],
+  ['The service', 'Date, the time the burial arrives, the kind of service, casket or urn, the vault, and what the family needs at the grave.'],
+  ['Burial permit', 'The permit number and who issued it, or a box to say it will reach the office before the service.'],
+  ['Funeral home', 'Firm, director, phone and email, with the director\'s signature.'],
+  ['Rights holder\'s permission', 'The signature of the person who holds the right to the grave, or someone acting for them.'],
+  ['For the cemetery office', 'Six checks before booking, the fees, and the decision: confirmed, or not booked with the reason.'],
+];
+const faq = [
+  ['Who fills out a grave opening request?', 'The funeral director, usually while making arrangements with the family. The rights holder signs the permission section, and the cemetery office fills in its own section when it checks and books the burial.'],
+  ['Is this the same as a burial permit?', 'No. The burial permit comes from the registrar. In Michigan it\'s called the authorization for final disposition, and the funeral director gets it. This form is the cemetery\'s own request to open a grave, and it records the permit number.'],
+  ['Who has to sign it?', 'The funeral director and the person who holds the right to the grave, or someone acting for them. When the rights holder has died, each cemetery has its own rules about who can sign for the family, so the form tells families to ask the office.'],
+  ['Can we change the form?', 'Yes. Download the Word file and add your cemetery\'s name, notice period, hours, fees and vault rules. It\'s free to use, change and print.'],
+  ['How much notice should a cemetery ask for?', 'Michigan cemeteries we checked ask for anywhere from 8 working hours to 48 business hours, and more for Monday and winter burials. Put your own notice period in the blank at the top of the form.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'CreativeWork', name: 'Grave opening request form', description: 'A free one-page grave opening request form for cemeteries and funeral homes, as a fillable PDF and an editable Word file.', isAccessibleForFree: true, dateModified: '2026-12-07', author: { '@type': 'Organization', name: 'Yewkeep' },
+    associatedMedia: [
+      { '@type': 'MediaObject', name: 'Grave opening request form (PDF)', encodingFormat: 'application/pdf', contentUrl: (SITE_URL || '') + '/assets/resources/grave-opening-request-form.pdf' },
+      { '@type': 'MediaObject', name: 'Grave opening request form (Word)', encodingFormat: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', contentUrl: (SITE_URL || '') + '/assets/resources/grave-opening-request-form.docx' },
+    ] },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Grave Opening Request Form: Free Template (PDF and Word) | Yewkeep" description="A free one-page grave opening request form for cemeteries and funeral homes. Download it as a fillable PDF, or as a Word file you can change to fit your cemetery's rules." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/features/burial-scheduling/')}>Burial scheduling</a>
+    <h1 class="serif" style="margin-top:14px">Grave opening request form</h1>
+    <p class="sub">A free one-page form a funeral home fills in to book a burial, with a section for the cemetery office to check it before the crew digs. Download it as a fillable PDF, or as a Word file you can change to fit your cemetery's rules.</p>
+    <div class="ctas act"><a class="btn pri" href={pdf} download data-dl="pdf">Download the PDF</a><a class="btn ghost" href={docx} download data-dl="docx">Download the Word file</a></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <figure class="tpl-prev"><a href={pdf} data-dl="pdf-preview"><img src={L('/assets/resources/grave-opening-request-form.webp')} alt="The grave opening request form: seven numbered sections, from the person being buried to a section for the cemetery office" width="900" height="1165" loading="eager"></a><figcaption>One page, US letter. The PDF can be filled in on screen or printed.</figcaption></figure>
+    <div class="prose">
+      <h2 style="margin-top:0">What's on the form</h2>
+      <ol class="tpl-parts">{parts.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ol>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">For the cemetery office</h2>
+      <ol>
+        <li>Put your cemetery's name, phone and email at the top, and fill in how much notice you need.</li>
+        <li>In the Word file, add your own rules under the title: hours, Saturday and late fees, and vault rules.</li>
+        <li>Send it to the funeral homes you work with, and keep each completed form with the burial record.</li>
+      </ol>
+    </div>
+    <div class="prose">
+      <h2 style="margin-top:0">For the funeral director</h2>
+      <ol>
+        <li>Fill it in with the family while you make arrangements. If nobody knows the grave, write the family name on the lot in the notes.</li>
+        <li>Have the rights holder sign the permission section.</li>
+        <li>Send it to the office with the burial permit number, or tick the box to say the permit will follow before the service.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap prose" style="max-width:860px">
+    <h2 style="margin-top:0">Why the request should be in writing</h2>
+    <p>A phone call leaves nothing to check. Portland, Michigan, says in its cemetery rules that the city <a href="https://www.portland-michigan.org/DocumentCenter/View/5001/Cemetery-Rules-and-Regulations-7-24">won't take responsibility for errors when grave openings are ordered by telephone</a>. In Battle Creek, once a funeral director orders the location of a grave, <a href="https://codelibrary.amlegal.com/codes/battlecreek/latest/battlecreek_mi/0-0-0-37264">moving it later is at the lot owner's expense</a>. A written request means the grave, the date and the permission are settled before anyone digs.</p>
+    <p>It also covers what Michigan law asks of the cemetery. A cemetery can't bury anyone without the <a href="https://ombudsman.legislature.mi.gov/documents/mcl/pdf/MCL-333-2850.pdf">authorization for final disposition</a>, and it has to keep a record of each burial with the name of the deceased, the date and place of death, the date of burial, and the funeral director's name and address. The form collects every one of those.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2 class="serif">How much notice Michigan cemeteries ask for</h2>
+    <p class="lead">From the rules each cemetery publishes. Use them as a starting point for your own.</p>
+    <div class="tbl" style="margin-top:24px"><table>
+      <thead><tr><th>Cemetery</th><th>Notice before a burial</th><th>Weekends and late arrivals</th><th>Source</th></tr></thead>
+      <tbody>{NOTICE.map((r) => <tr><td><b>{r[0]}</b><br><span class="src">{r[1]}</span></td><td>{r[2]}</td><td>{r[3]}</td><td><a href={r[5]}>{r[4]}</a></td></tr>)}</tbody>
+    </table></div>
+    <p class="src" style="margin-top:12px">Checked December 7, 2026. For the whole process, from rules to confirmations, read <a href={L('/guides/burial-scheduling-with-funeral-homes/')}>scheduling burials with funeral homes</a>.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">Or take the same request online</h2><span>On Yewkeep, funeral homes send these details from a free account. The office sees the request with six checks already run against the register: the grave, its occupancy and room, the rights holder, the permit and the crew's schedule. Approving it sends the crew a work order and the funeral home a confirmation with a calendar invite.</span><a href={L('/features/burial-scheduling/')} style="margin-top:6px;font-weight:600">How burial scheduling works</a></div>
+    <div><h2 class="serif" style="font-size:28px">Free for funeral homes</h2><span>Directors don't pay for Yewkeep, and there's no fee per request. They can send requests to any cemetery on Yewkeep that takes them, and see every confirmation in one place.</span><a href={L('/solutions/funeral-homes/')} style="margin-top:6px;font-weight:600">Yewkeep for funeral homes</a></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Grave opening form questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(30px,3.4vw,44px)">Stop booking burials from sticky notes</h2><p>Yewkeep checks every request against your register before it reaches the crew. Free for one cemetery up to 1,000 spaces.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/features/burial-scheduling/')}>See burial scheduling</a></div></div></section>
+</Base>

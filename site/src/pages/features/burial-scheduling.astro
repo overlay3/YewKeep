@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+// Each check matches the app's own wording (checks() in app/src/worker.js).
+const checks = [
+  ['The grave is in the register', 'The request has to point at a real grave. When a funeral home types a grave that doesn\'t match, the office picks the right one before booking.'],
+  ['Occupancy is known', 'A grave marked unknown can\'t be booked until someone resolves what\'s in it.'],
+  ['There\'s room', 'Yewkeep counts the burials already in the grave against the levels it can hold, so a second burial in a double-depth grave is allowed and a third isn\'t.'],
+  ['A rights holder is on file', 'The office sees who holds the right to the grave. If the funeral home named someone else, Yewkeep flags it so you confirm the family has the holder\'s permission.'],
+  ['The burial permit is recorded', 'The request can arrive before the permit does. The funeral home adds the number when they have it, and the office sees it at once.'],
+  ['The crew is free', 'If another approved burial is already booked in the same hour, Yewkeep says so before you double-book the crew.'],
+];
+const steps = [
+  ['The request comes in', 'A funeral home sends it from a free Yewkeep account, or your clerk logs a phone call. Either way it lands on one list, and online requests are marked so you know where they came from.'],
+  ['Yewkeep checks it', 'Open the request and the six checks have already run against your register. Approval stays locked until every one passes.'],
+  ['You approve or decline', 'Approving creates one work order for the crew. For an online request, the funeral home gets a confirmation email with a calendar invite, and declining sends them your reason, such as a time that works instead.'],
+  ['The crew digs, the office posts', 'The crew opens and closes the job on a phone. When the clerk posts the burial, the register, the map and the activity log all update.'],
+];
+const faq = [
+  ['Can we still take requests by phone?', 'Yes. Your clerk logs a phone request on the same list, and it gets the same six checks as an online one. Funeral homes that use Yewkeep send theirs online, so there\'s less to type.'],
+  ['What if a check fails?', 'Fix it and the check reruns. Set the right grave or record the permit number on the request, or add the rights holder on the grave\'s record. You can also decline with a reason, which the funeral home gets by email.'],
+  ['Which funeral homes can send us requests?', 'You choose: any funeral home on Yewkeep, only the funeral homes on your list, or nobody. You can invite a funeral home by email, which sets up their free account, and remove one at any time.'],
+  ['What does the funeral home see?', 'Only the requests they sent and what you decided. Your register, rights holders and prices stay private to your office.'],
+  ['Can two burials get booked at the same time?', 'Yewkeep flags it when another approved burial is already in the same hour, and approving the same request twice still creates only one work order.'],
+  ['What does it cost?', 'Burial scheduling is on every plan: free for one cemetery up to 1,000 spaces, $39 a month billed yearly for one cemetery of any size, or $79 a month billed yearly for up to five. Funeral home accounts are always free.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep burial scheduling', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free for one cemetery up to 1,000 spaces' }, description: 'Burial requests from funeral homes, checked against the cemetery register before they are booked, with work orders for the crew and confirmations by email.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Burial Scheduling Software for Cemeteries, Checked Before It's Booked | Yewkeep" description="Take burial requests from funeral homes online or by phone. Yewkeep checks the grave, the rights holder, the permit and the crew's schedule before you book, then confirms by email." schema={schema}>
+<section class="ph fh-hero">
+  <div class="wrap g2" style="align-items:center">
+    <div>
+      <a class="crumb" href={L('/')}>Cemetery management software</a>
+      <h1 class="serif" style="margin-top:14px">Burial scheduling that checks before it books</h1>
+      <p class="sub">Funeral homes send requests online from a free account, or you log the phone call. Yewkeep checks each one against your register, and approving it sends the crew a work order and the funeral home a confirmation.</p>
+      <div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href="#how">How it works</a></div>
+    </div>
+    <figure class="bs-card" aria-label="Example burial request in Yewkeep with its six checks">
+      <div class="bs-h"><span><b>Hartwell Funeral Home</b></span><span class="bs-on">Online</span></div>
+      <p class="bs-what"><b>Walter J. Ellison</b><span>Saturday, December 12 at 11:00 AM. Graveside service, grave B-07-11.</span></p>
+      <ul class="bs-checks">
+        <li>B-07-11 found in the register</li>
+        <li>Occupancy is known</li>
+        <li>1 of 2 levels used</li>
+        <li>Rights holder on file: Margaret Ellison. The funeral home wrote “Ruth Ellison”, so confirm the family has the holder's permission</li>
+        <li>Burial permit 2026-0412 recorded</li>
+        <li>Crew is free at that time</li>
+      </ul>
+      <div class="bs-act"><span class="a">Approve and send to crew</span><span class="d">Decline</span></div>
+      <figcaption>An example. Names are made up.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="band" style="background:#fff" id="how">
+  <div class="wrap">
+    <h2 class="serif">From request to register</h2>
+    <ol class="gs-steps">{steps.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ol>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2 class="serif">Six checks before anything is booked</h2>
+    <p class="lead">These are the questions a sexton asks before a grave gets opened. Yewkeep answers them from your register in the time it takes to open the request.</p>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{checks.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">Funeral homes book without phone tag</h2><span>Directors send the deceased, the date and time, the service, the grave or the family's rights holder, the vault and notes for the crew. They get your answer by email, with a calendar invite when it's confirmed. Their accounts are free.</span><a href={L('/solutions/funeral-homes/')} style="margin-top:6px;font-weight:600">What funeral homes see</a></div>
+    <div><h2 class="serif" style="font-size:28px">You decide who can send requests</h2><span>Take requests from any funeral home on Yewkeep, only from the ones on your list, or turn online requests off. Invite a funeral home by email, or remove one, from the Funeral homes button on your requests page.</span></div>
+    <div><h2 class="serif" style="font-size:28px">Every step is on the record</h2><span>Who asked, who set the grave or recorded the permit, who approved, when the crew closed the job and when the burial was posted. The activity log keeps all of it, which is what an auditor or a board member will ask for.</span></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">Not on Yewkeep yet?</h2>
+      <p>Start with paper. Our free <a href={L('/resources/grave-opening-request-form/')}>grave opening request form</a> asks funeral homes for the same details Yewkeep checks, with a section for your office to sign off. It comes as a fillable PDF and a Word file you can change.</p>
+      <p>For notice periods, weekend rules and what Michigan law asks of a cemetery, read <a href={L('/guides/burial-scheduling-with-funeral-homes/')}>scheduling burials with funeral homes</a>.</p>
+    </div>
+    <div class="prose">
+      <h2 style="margin-top:0">What Yewkeep doesn't do</h2>
+      <p>It doesn't issue burial permits. Those come from the registrar through the funeral home, and Yewkeep records the number. It also doesn't replace your rules on notice, hours and fees: you set those, and decline a request that breaks them with a reason the funeral home can act on.</p>
+    </div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Burial scheduling questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Book your next burial on Yewkeep</h2><p>Free for one cemetery up to 1,000 spaces, with every feature. Import your register from a spreadsheet the same day.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+</Base>

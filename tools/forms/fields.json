@@ -1,0 +1,339 @@
+{
+ "title": "Grave opening request",
+ "subtitle": "For a funeral home booking a burial. Use one form for each burial.",
+ "intro": "Send this to the cemetery office at least ________ before the service. The office books the burial only after it confirms the grave, the rights holder's permission and the burial permit. It then confirms the date and time with you in writing.",
+ "sections": [
+  {
+   "title": "The person being buried",
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Full name",
+       3
+      ],
+      [
+       "Date of birth",
+       1.15
+      ],
+      [
+       "Date of death",
+       1.15
+      ],
+      [
+       "Place of death (city and state)",
+       2.2
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "",
+     [
+      "Veteran",
+      "A government headstone or marker will follow"
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "The grave",
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Section",
+       1
+      ],
+      [
+       "Lot or block",
+       1
+      ],
+      [
+       "Grave or space",
+       1
+      ],
+      [
+       "Rights holder named on the cemetery's records",
+       3
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "This burial is",
+     [
+      "The first in this grave",
+      "A second burial in this grave (upper level or cremation)",
+      "Not sure, see notes"
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "The service",
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Date of the service",
+       1.2
+      ],
+      [
+       "Time the burial arrives at the cemetery",
+       1.5
+      ],
+      [
+       "Coming from (church, chapel or funeral home)",
+       2.4
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "Service",
+     [
+      "Graveside",
+      "Chapel, then graveside",
+      "Burial only, no service",
+      "Cremation burial",
+      "Niche placement"
+     ]
+    ],
+    [
+     "checks",
+     "Remains in",
+     [
+      "Casket",
+      "Oversize casket",
+      "Urn",
+      "Other container"
+     ]
+    ],
+    [
+     "row",
+     [
+      [
+       "Oversize casket: length, width, height",
+       1.4
+      ],
+      [
+       "Outer container (vault, liner, urn vault or none)",
+       1.8
+      ],
+      [
+       "Vault company",
+       1.3
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "Asking the cemetery for",
+     [
+      "Tent",
+      "Chairs",
+      "Lowering device",
+      "Grass mats"
+     ]
+    ],
+    [
+     "row",
+     [
+      [
+       "Notes for the crew: expected crowd, access, customs, or how to find the grave if you're not sure",
+       1
+      ]
+     ],
+     20
+    ]
+   ]
+  },
+  {
+   "title": "Burial permit",
+   "note": "In Michigan, the authorization for final disposition. The cemetery can't bury without it.",
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Burial permit number",
+       1.3
+      ],
+      [
+       "Issued by (registrar, county or city)",
+       2.2
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "",
+     [
+      "Not issued yet. It will reach the office before the service."
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Funeral home",
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Funeral home",
+       2.4
+      ],
+      [
+       "Funeral director",
+       1.6
+      ],
+      [
+       "Phone",
+       1.2
+      ]
+     ]
+    ],
+    [
+     "row",
+     [
+      [
+       "Email",
+       2.4
+      ],
+      [
+       "Director's signature",
+       2
+      ],
+      [
+       "Date",
+       0.8
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Rights holder's permission",
+   "note": "If the rights holder has died, ask the office who can sign.",
+   "parts": [
+    [
+     "text",
+     "I hold the right to this grave, or I act for the person who does, and I give permission for this burial."
+    ],
+    [
+     "row",
+     [
+      [
+       "Name",
+       1.5
+      ],
+      [
+       "Relationship to the holder",
+       1.4
+      ],
+      [
+       "Phone",
+       1
+      ],
+      [
+       "Signature",
+       1.9
+      ],
+      [
+       "Date",
+       0.7
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "For the cemetery office",
+   "office": true,
+   "parts": [
+    [
+     "row",
+     [
+      [
+       "Received on (date and time)",
+       1.4
+      ],
+      [
+       "Received by",
+       1.2
+      ],
+      [
+       "Work order number",
+       1
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "Checked",
+     [
+      "Grave found in the register",
+      "Room for this burial",
+      "Rights holder's permission on file",
+      "Burial permit received",
+      "No other burial at that time",
+      "Fees paid or billed"
+     ]
+    ],
+    [
+     "row",
+     [
+      [
+       "Opening and closing ($)",
+       1
+      ],
+      [
+       "Extra charges: Saturday, late or winter ($)",
+       1.6
+      ],
+      [
+       "Total ($)",
+       0.8
+      ],
+      [
+       "Billed to",
+       1.6
+      ]
+     ]
+    ],
+    [
+     "checks",
+     "Decision",
+     [
+      "Confirmed",
+      "Not booked"
+     ]
+    ],
+    [
+     "row",
+     [
+      [
+       "If not booked: the reason, or a time that works instead",
+       2.6
+      ],
+      [
+       "Funeral home told by",
+       1.4
+      ],
+      [
+       "Date",
+       0.8
+      ]
+     ]
+    ]
+   ]
+  }
+ ],
+ "footer_left": "Free template from Yewkeep: yewkeep.com/resources/grave-opening-request-form",
+ "footer_right": "Edit it to fit your cemetery's rules."
+}
