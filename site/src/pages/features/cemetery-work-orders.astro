@@ -4,12 +4,11 @@ import Console from '../../components/Console.astro';
 import { linker } from '../../lib/links.js';
 const L = linker(Astro.url.pathname);
 const types = [
-  ['Openings and closings', 'Depth, vault, level and service time, approved by the clerk before the crew sees it.'],
-  ['Monument foundations', 'Dimensions and location from the monument company, the fee checked, a pour date set and the applicant told.'],
-  ['Marker setting and repair', 'Leveling, resetting and cleaning, with before and after photos on the space.'],
-  ['Disinterments', 'Held until the paperwork you require is attached and a second person approves.'],
-  ['Grounds maintenance', 'Sunken graves, trees, fences and roads, assigned by section and date.'],
-  ['Family care requests', 'Flags or seasonal decorations a family asks for, approved before they reach the crew.'],
+  ['Openings and closings', 'An approved burial request becomes a grave opening on its own, with the time, the grave and the funeral home\'s notes for the crew.'],
+  ['Monument foundations', 'Schedule a foundation pour against the grave, with the date and the dimensions in the instructions.'],
+  ['Marker setting and repair', 'Leveling, resetting and cleaning, tied to the grave so its history shows the work.'],
+  ['Grounds maintenance', 'Sunken graves, trees, fences and roads, scheduled by date and tied to a grave when there is one.'],
+  ['Family care requests', 'Flags or seasonal decorations a family asks the office for, sent to the crew as a job.'],
 ];
 const faq = [
   ['Can we run work orders if our register lives in another system?', 'Yes. Upload a CSV of your spaces and Yewkeep handles requests and crew tickets against it. The clerk exports completed burials back to the official register each day.'],
