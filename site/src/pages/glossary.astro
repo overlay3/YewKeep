@@ -1,0 +1,109 @@
+---
+import Base from '../layouts/Base.astro';
+import { linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+const a = (href, text) => `<a href="${href}">${text}</a>`;
+const MI = {
+  defs: 'https://ombudsman.legislature.mi.gov/documents/mcl/pdf/MCL-456-522.pdf',
+  aband: 'https://www.legislature.mi.gov/documents/mcl/pdf/MCL-456-537.pdf',
+  rec: 'https://ombudsman.legislature.mi.gov/documents/mcl/pdf/MCL-333-2850.pdf',
+  dis: 'https://ombudsman.legislature.mi.gov/documents/mcl/pdf/MCL-333-2853.pdf',
+  rep: 'https://legislature.mi.gov/documents/mcl/pdf/mcl-700-3206.pdf',
+  lara: 'https://www.michigan.gov/lara/bureau-list/cscl/licensing/prof/cemeteries/michigan-guide-to-the-cemetery-regulation-act',
+};
+const guide = L('/guides/burial-scheduling-with-funeral-homes/');
+// [term, definition (HTML), see-also note]
+const terms = [
+  ['Abandoned burial right', `A right to a grave that the cemetery treats as given up because nobody has used or claimed it for a long time. Michigan's Cemetery Regulation Act presumes a right abandoned only after ${a(MI.aband, '60 years')} with no contact from the holder and nothing placed in the grave, and only after the cemetery posts, mails and publishes notice. A city or township cemetery should check which law applies to it before reclaiming a grave.`],
+  ['Authorization for final disposition', `Michigan's name for the burial permit. The funeral director gets it from the local registrar within 72 hours of the death, and a cemetery can't bury anyone without it. Read more in our ${a(guide, 'guide to scheduling burials')}.`],
+  ['Block', 'A group of lots inside a section, used by some cemeteries as an extra level in a grave\'s address.', 'See also section and lot.'],
+  ['Burial permit', 'Government permission to bury, cremate or move a body, usually obtained by the funeral director. Also called a burial-transit permit.', 'See also authorization for final disposition.'],
+  ['Burial right', `The right to be buried in a particular grave. ${a(MI.defs, 'Michigan law')} defines it as a right of earth interment. Buying a grave usually buys this right, not the land under it. Also called a right of interment.`],
+  ['Casket', 'A container for the body, usually wood or metal. A coffin is the same idea, traditionally six-sided and narrower at the feet.'],
+  ['Cenotaph', 'A monument to someone who is buried somewhere else, or whose remains were never recovered.'],
+  ['Columbarium', 'A wall or building of niches for urns of cremated remains. Michigan law calls the right to a niche a columbarium right.', 'See also niche and inurnment.'],
+  ['Committal service', 'The short service at the grave or niche just before the burial. Also called a graveside service.'],
+  ['Cremated remains', 'What the family receives after a cremation, often called ashes or cremains. They can be buried in a grave, placed in a niche, or scattered where that\'s allowed.'],
+  ['Crypt', 'A space in a mausoleum that holds a casket.', 'See also entombment.'],
+  ['Deed', 'The document that records who holds the right to a grave. A cemetery deed usually grants the burial right, not ownership of the land, and the cemetery\'s rules still apply. Some cemeteries call it a certificate of interment rights.'],
+  ['Disinterment', `Removing remains from a grave, usually to move them. In Michigan it needs a ${a(MI.dis, 'permit from the local health department')} where the cemetery is. Also called exhumation.`],
+  ['Double-depth grave', `A grave dug deep enough for two caskets, one above the other. Also called a companion or stacked grave. In Yewkeep, a grave's capacity shows how many burials it can hold, such as 1 of 2 used.`],
+  ['Entombment', `Placing a casket in a crypt. ${a(MI.defs, 'Michigan law')} defines an entombment right as the right of crypt entombment in a mausoleum or an aboveground vault.`],
+  ['Final disposition', 'The burial, cremation or other legal disposition of a body.'],
+  ['Flat marker', 'A grave marker set level with the ground, so mowers pass over it. Lawn sections often allow only flat markers.'],
+  ['Foundation', 'The concrete base a monument sits on. Depending on the cemetery, its own crew or the monument company pours it, and many cemeteries charge a foundation fee.'],
+  ['Funeral representative', `In Michigan, a person someone names in writing to make their funeral arrangements. ${a(MI.rep, 'Michigan law')} puts a funeral representative ahead of a spouse or other relatives when deciding arrangements.`],
+  ['Grave', 'A single burial place in the ground. Also called a space or a plot.'],
+  ['Grave liner', 'A concrete or composite box around a casket that keeps the ground from sinking. Lighter than a vault and usually not sealed.', 'See also vault.'],
+  ['Green burial', 'Burial without embalming, in a shroud or a biodegradable container, often without a vault. Also called natural burial. Not every cemetery allows it.'],
+  ['Headstone', 'An upright stone marker at the head of a grave.', 'See also monument and marker.'],
+  ['Interment', `Burial. ${a(MI.defs, 'Michigan law')} uses the word for earth burial, entombment and inurnment alike.`],
+  ['Interment record', `The cemetery's record of a burial: who, where and when. Michigan cemeteries must record the ${a(MI.rec, 'name of the deceased, the date and place of death, the date of the burial, and the funeral director\'s name and address')}. Families can search the interment records of cemeteries that publish them in ${a(L('/graves'), 'Yewkeep\'s grave search')}.`],
+  ['Inurnment', 'Placing an urn of cremated remains in a niche or a columbarium.'],
+  ['Lawn section', 'A section that allows only flat markers, so it can be mowed in one pass.'],
+  ['Ledger', 'The book in which a cemetery wrote down its burials and lot owners. Often the oldest and most trusted record a cemetery has.', 'See also register.'],
+  ['Lot', 'A group of graves sold together, often to one family.', 'See also plot.'],
+  ['Lowering device', 'The frame and straps set over an open grave to lower the casket during the service.'],
+  ['Marker', 'Anything that marks a grave, flat or upright. Many people say marker for a flat one and monument for an upright one.'],
+  ['Mausoleum', 'A building or other aboveground structure with crypts for entombment.'],
+  ['Monument', 'An upright memorial, usually stone on a concrete foundation. Monument companies set them under the cemetery\'s rules.'],
+  ['Niche', 'A space in a columbarium for one or more urns.'],
+  ['Opening and closing', `Digging the grave and filling it again after the burial. Cemeteries usually charge for it separately from the grave, and more on weekends. See real prices in our ${a(L('/costs/burial-plot-cost/'), 'burial plot cost guide')}.`],
+  ['Outer burial container', 'A vault or a grave liner. Many cemeteries require one for every casket burial.'],
+  ['Perpetual care', `The ongoing upkeep of a cemetery, such as mowing, paid for by setting aside part of each sale in a fund. Michigan law calls it ${a(MI.defs, 'endowment and perpetual care')}. A cemetery covered by the state's Cemetery Regulation Act deposits at least ${a(MI.lara, '15% of each month\'s sales')} of burial, entombment and columbarium rights into a trust fund.`],
+  ['Plat', `The drawn map of a cemetery's sections, lots and graves. An old plat is often the only map a cemetery has. ${a(L('/features/cemetery-mapping-software/'), 'Yewkeep\'s map')} can be drawn to match it.`],
+  ['Plot', 'A grave, or a group of graves sold together. People use the word both ways.', 'See also lot.'],
+  ['Potter\'s field', 'A section for people buried at public expense, or whose families couldn\'t pay.'],
+  ['Pre-need', `Buying a grave, vault or other cemetery goods before a death. In Michigan, prepaid cemetery sales fall under the ${a(MI.lara, 'Prepaid Funeral and Cemetery Sales Act')}.`],
+  ['Register', `A cemetery's master list of its graves, rights holders and burials. In Yewkeep, the ${a(L('/features/cemetery-records/'), 'register')} drives the map, burial requests and the public grave search.`],
+  ['Right of interment', 'Another name for a burial right.'],
+  ['Rights holder', `The person who holds the right to a grave on the cemetery's records, often called the lot owner. Opening a grave usually needs their permission. Read more in our ${a(guide, 'guide to scheduling burials')}.`],
+  ['Section', 'A named or lettered area of a cemetery, made up of lots or rows. On Yewkeep\'s map, sections are what you draw.'],
+  ['Sexton', 'The person who looks after a cemetery\'s grounds and burials, and usually the one who locates and opens graves. In many townships it\'s a part-time or contracted job.'],
+  ['Space', 'One burial place: a grave, a crypt or a niche.'],
+  ['Unknown grave', 'A grave where the records don\'t say whether anyone is buried there. It shouldn\'t be sold or opened until someone checks on the ground. An unmarked grave is different: someone is buried there, but there\'s no marker.'],
+  ['Urn', 'A container for cremated remains. An urn vault is a small vault for burying an urn in a grave.'],
+  ['Vault', `A concrete, metal or composite box that holds a casket in the ground and keeps the grave from sinking. Also called a burial vault. Many cemeteries require one. In Michigan, ${a(guide, 'Grayling, Battle Creek and Portland')} all do.`],
+];
+terms.sort((x, y) => x[0].localeCompare(y[0]));
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const letters = [...new Set(terms.map((t) => t[0][0].toUpperCase()))];
+const plain = (h) => h.replace(/<[^>]+>/g, '');
+const faq = [
+  ['What is an interment record?', 'The cemetery\'s record of a burial: the name of the person, the grave, and the date. In Michigan a cemetery must record the name of the deceased, the date and place of death, the date of burial, and the funeral director\'s name and address.'],
+  ['What\'s the difference between interment, entombment and inurnment?', 'Interment is burial in general, and usually means burial in the ground. Entombment is placing a casket in a crypt in a mausoleum. Inurnment is placing cremated remains in a niche or columbarium.'],
+  ['Do you own the land when you buy a cemetery plot?', 'Usually not. You buy the right to be buried there, and the cemetery keeps the land and sets the rules for markers and care. The deed records that right.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'DefinedTermSet', name: 'Cemetery terms', hasDefinedTerm: terms.map(([t, d]) => ({ '@type': 'DefinedTerm', name: t, description: plain(d), url: `#${slug(t)}` })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, ans]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: ans } })) },
+];
+---
+<Base title="Cemetery Terms Glossary: Interment, Inurnment, Sexton, Perpetual Care and More" description="Plain definitions of 50 cemetery terms, from interment records and burial rights to perpetual care, vaults and sextons, with Michigan law where it applies." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/features/cemetery-records/')}>Cemetery records</a>
+    <h1 class="serif" style="margin-top:14px">Cemetery terms, in plain words</h1>
+    <p class="sub">The words that turn up in ledgers, deeds and rules: what a sexton does, what a burial right buys, and why interment, entombment and inurnment aren't the same thing. Where Michigan law defines a term, we link to it.</p>
+    <nav class="gl-jump" aria-label="Jump to a letter">{letters.map((l) => <a href={`#letter-${l}`}>{l}</a>)}</nav>
+  </div>
+</section>
+<section class="band gl" style="background:#fff">
+  <div class="wrap">
+    {letters.map((l) => (
+      <div>
+        <h2 class="gl-letter" id={`letter-${l}`}>{l}</h2>
+        <dl>{terms.filter((t) => t[0][0].toUpperCase() === l).map(([t, d, also]) => <Fragment><dt id={slug(t)}>{t}</dt><dd><Fragment set:html={d} />{also && <span class="also">{also}</span>}</dd></Fragment>)}</dl>
+      </div>
+    ))}
+    <p class="src" style="margin-top:40px">Michigan law checked December 8, 2026. These definitions explain common use; your cemetery's own rules and ordinance decide how a term applies there.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Common questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, ans], i) => <details open={i === 0}><summary>{q}</summary><p>{ans}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(30px,3.4vw,44px)">Keep every one of these in one register</h2><p>Graves, rights holders, burials and their history, free for one cemetery up to 1,000 spaces.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/features/cemetery-records/')}>Cemetery records</a></div></div></section>
+</Base>

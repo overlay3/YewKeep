@@ -1,0 +1,54 @@
+---
+// A static picture of the app's map: sections drawn as rows of graves, colored by status, one search hit.
+// Matches the app's own colors and cell sizes (CELL in app/public/app.js).
+const { hit = 'B-03-07' } = Astro.props;
+const C = { w: 13, h: 17, g: 4, pad: 14, top: 40 };
+const secs = [
+  { code: 'A', name: 'Old Section', x: 24, y: 24, rows: 6, cols: 14 },
+  { code: 'B', name: 'North Lawn', x: 316, y: 24, rows: 5, cols: 12 },
+  { code: 'C', name: 'Cremation Garden', x: 316, y: 196, rows: 3, cols: 12 },
+];
+let seed = 7;
+const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const pick = (age) => { const r = rnd(); return r < age ? 'interred' : r < age + 0.14 ? 'rights' : r < age + 0.2 ? 'unknown' : 'available'; };
+const fill = { interred: '#8E918A', rights: '#4F6B84', available: '#8FA65A', unknown: 'url(#mfHatch)' };
+const pad2 = (n) => String(n).padStart(2, '0');
+for (const s of secs) {
+  s.w = C.pad * 2 + s.cols * (C.w + C.g) - C.g;
+  s.h = C.top + s.rows * (C.h + C.g) - C.g + C.pad;
+  const age = s.code === 'A' ? 0.7 : s.code === 'B' ? 0.38 : 0.2;
+  s.cells = [];
+  for (let r = 0; r < s.rows; r++) for (let c = 0; c < s.cols; c++) {
+    const id = `${s.code}-${pad2(r + 1)}-${pad2(c + 1)}`;
+    s.cells.push({ id, x: C.pad + c * (C.w + C.g), y: C.top + r * (C.h + C.g), st: id === hit ? 'interred' : pick(age) });
+  }
+}
+const target = secs.flatMap((s) => s.cells.map((c) => ({ ...c, sx: s.x, sy: s.y }))).find((c) => c.id === hit);
+---
+<svg class="mapfig" viewBox="0 0 600 340" role="img" aria-label="Example of the Yewkeep cemetery map: three sections drawn as rows of graves, colored by status, with one grave found by a name search">
+  <defs>
+    <pattern id="mfHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#EFE6D6"/><line x1="0" y1="0" x2="0" y2="5" stroke="#CDBFA6" stroke-width="2"/></pattern>
+    <pattern id="mfDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#D2DABB"/></pattern>
+  </defs>
+  <rect width="600" height="340" fill="#EDF0DD"/><rect width="600" height="340" fill="url(#mfDots)"/>
+  {secs.map((s) => (
+    <g transform={`translate(${s.x},${s.y})`}>
+      <rect width={s.w} height={s.h} rx="10" fill="#FBF7F0" stroke="#D9CDB6" stroke-width="1.5"/>
+      <rect width={s.w} height="34" rx="10" fill="rgba(11,58,44,.05)"/>
+      <text x={C.pad} y="24" font-family="Fraunces, Georgia, serif" font-weight="600" font-size="15" fill="#0B3A2C">{s.name}</text>
+      <text x={s.w - C.pad} y="23" text-anchor="end" font-family="'Public Sans', system-ui, sans-serif" font-size="11" fill="#56635A">{s.code}</text>
+      {s.cells.map((c) => <rect x={c.x} y={c.y} width={C.w} height={C.h} rx="2.5" fill={fill[c.st]} />)}
+    </g>
+  ))}
+  {target && <g>
+    <rect x={target.sx + target.x - 3} y={target.sy + target.y - 3} width={C.w + 6} height={C.h + 6} rx="4" fill="none" stroke="#A43A30" stroke-width="2.5"/>
+    <g transform={`translate(${target.sx + target.x + C.w / 2},${target.sy + target.y + C.h + 16})`}>
+      <rect x="-86" y="0" width="172" height="40" rx="8" fill="#fff" stroke="#D9CDB6"/>
+      <text x="0" y="16" text-anchor="middle" font-family="'Public Sans', system-ui, sans-serif" font-size="12" font-weight="700" fill="#14241D">{hit}</text>
+      <text x="0" y="31" text-anchor="middle" font-family="'Public Sans', system-ui, sans-serif" font-size="11" fill="#56635A">Ruth A. Ellison, 1938 to 2011</text>
+    </g>
+  </g>}
+</svg>
+<ul class="mapfig-key" aria-label="Map colors">
+  <li><i style="background:#8E918A"></i>Interred</li><li><i style="background:#4F6B84"></i>Rights held</li><li><i style="background:#8FA65A"></i>Available</li><li><i style="background:repeating-linear-gradient(45deg,#EFE6D6 0 3px,#CDBFA6 3px 5px)"></i>Unknown</li>
+</ul>

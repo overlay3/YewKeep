@@ -13,10 +13,10 @@ const nav = [
 const cur = (u) => (u.replace(/\/$/, '') === here ? 'page' : undefined);
 // Footer: short, and only pages that are finished (BUILT), so placeholders never get footer links.
 const foot = [
-  ['Product', [['/features/cemetery-work-orders/', 'Work orders'], ['/features/burial-scheduling/', 'Burial scheduling'], ['/features/public-grave-search/', 'Public grave search'], ['/services/cemetery-mapping/', 'Cemetery mapping'], ['/demo/', 'See a demo'], ['/pricing/', 'Pricing'], ['/security/', 'Security']]],
-  ['Compare', [['/compare/', 'All comparisons'], ['/compare/chronicle-alternative/', 'Chronicle'], ['/compare/plotbox-alternative/', 'PlotBox'], ['/compare/cemeterybase-alternative/', 'CemeteryBase']]],
-  ['Families', [['/graves', 'Find a grave'], ['/cemeteries/michigan', 'Michigan cemeteries'], ['/costs/burial-plot-cost/', 'Burial plot costs']]],
-  ['Company', [['/solutions/funeral-homes/', 'For funeral homes'], ['/resources/grave-opening-request-form/', 'Grave opening form'], ['/about/', 'About'], ['/contact/', 'Contact']]],
+  ['Product', [['/features/cemetery-work-orders/', 'Work orders'], ['/features/burial-scheduling/', 'Burial scheduling'], ['/features/cemetery-records/', 'Cemetery records'], ['/features/cemetery-mapping-software/', 'Mapping software'], ['/features/public-grave-search/', 'Public grave search'], ['/pricing/', 'Pricing'], ['/security/', 'Security']]],
+  ['Compare', [['/compare/', 'All comparisons'], ['/compare/best-cemetery-software/', 'Best cemetery software'], ['/compare/free-cemetery-software/', 'Free cemetery software'], ['/compare/chronicle-alternative/', 'Chronicle'], ['/compare/plotbox-alternative/', 'PlotBox'], ['/compare/cemeterybase-alternative/', 'CemeteryBase']]],
+  ['Families', [['/graves', 'Find a grave'], ['/cemeteries/michigan', 'Michigan cemeteries'], ['/costs/burial-plot-cost/', 'Burial plot costs'], ['/glossary/', 'Cemetery terms']]],
+  ['Company', [['/solutions/funeral-homes/', 'For funeral homes'], ['/resources/grave-opening-request-form/', 'Grave opening form'], ['/services/cemetery-mapping/', 'Mapping services'], ['/demo/', 'See a demo'], ['/about/', 'About'], ['/contact/', 'Contact']]],
 ].map(([h, links]) => [h, links.filter(([u]) => BUILT.has(u))]).filter(([, links]) => links.length);
 const canonical = SITE_URL ? SITE_URL + (here === '/' ? '/' : here) : '';
 ---

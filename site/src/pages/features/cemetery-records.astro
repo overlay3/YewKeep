@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const keeps = [
+  ['Every grave, with its status', 'Each space has an ID like B-05-10, a status (available, rights held, interred or unknown) and how many burials it can hold, so a double-depth grave shows 1 of 2 used.'],
+  ['Rights holders, with history', 'Transfer the rights and the old holder is kept with an end date, so you can always see who held a grave and when.'],
+  ['Burials, with dates', 'Name, born, died and the date of burial, and which level of the grave it\'s in.'],
+  ['Where each record came from', 'Every space, rights holder and burial notes its source: the spreadsheet and row it was imported from, the work order that posted it, or who added it.'],
+  ['Every change, signed and dated', 'Status changes, transfers, burials posted and exports are logged with the person and the time, on the grave\'s own history and in the activity log.'],
+  ['Search across all of it', 'Type part of a name, a rights holder or a grave ID and the register narrows as you type. Filter by status to see what\'s for sale or what still needs checking.'],
+];
+const inn = [
+  ['Instant import, free', 'Drop in an Excel or CSV file. Yewkeep matches your columns, shows every change before anything is saved, and flags rows it isn\'t sure about.'],
+  ['Custom import, free', 'Send any file, however messy, and we clean it up and load it within two business days.'],
+  ['Paper ledgers, typed', 'Photograph or scan the pages and we type them up at $0.50 a record. The first 100 are free.'],
+];
+const faq = [
+  ['Can we get our records back out?', 'Yes, any time. Export the whole register as a CSV file from the register page, with every space, its status, capacity, rights holder, burials, notes and source. Exports are logged too.'],
+  ['Who can see the records?', 'Office staff see everything. Crew accounts see graves, the map and their work orders, but not owner names, contact details or payments. Families see only what you publish in the public grave search.'],
+  ['What if our ledger and our spreadsheet disagree?', 'Import shows each row\'s outcome before anything is saved, and flags rows that conflict with what\'s already there, such as a grave that already lists as many burials as it can hold.'],
+  ['Is it secure?', 'Records are encrypted, backed up with 30-day point-in-time recovery, and every change is logged. Read the details on our security page.'],
+  ['What does it cost?', 'The register is on every plan: free for one cemetery up to 1,000 spaces, or $39 a month billed yearly for a cemetery of any size. Staff accounts are unlimited.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep cemetery records', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free for one cemetery up to 1,000 spaces' }, description: 'A cemetery register of every grave, rights holder and burial, with the source of each record, a dated history of every change, free import and CSV export.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Cemetery Records Software: Every Grave, Rights Holder and Burial | Yewkeep" description="Keep every grave, rights holder and burial in one register, with where each record came from and a dated history of every change. Free import and CSV export, free to start." schema={schema}>
+<section class="ph fh-hero">
+  <div class="wrap g2" style="align-items:center">
+    <div>
+      <a class="crumb" href={L('/')}>Cemetery management software</a>
+      <h1 class="serif" style="margin-top:14px">Cemetery records that survive the next clerk</h1>
+      <p class="sub">One register for every grave, rights holder and burial. Each record says where it came from, every change says who made it, and the whole thing exports to a spreadsheet whenever you want it.</p>
+      <div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href="#import">Bring your records</a></div>
+    </div>
+    <figure class="bs-card rec-card" aria-label="Example grave record in Yewkeep">
+      <div class="bs-h"><span><b>B-05-10</b></span><span class="bs-on rc-int">Interred</span></div>
+      <dl class="rc-dl"><dt>Capacity</dt><dd>1 of 2 used</dd><dt>Source</dt><dd>1987 ledger, page 41</dd></dl>
+      <p class="rc-h">Rights holders</p>
+      <ul class="rc-list"><li>Margaret Ellison<small>Since 2011-03-02 · Entered by J. Moreno</small></li><li>Harold Ellison<small>Since 1962-05-14, ended 2011-03-02 · 1987 ledger</small></li></ul>
+      <p class="rc-h">Interments</p>
+      <ul class="rc-list"><li>Ruth A. Ellison<small>1938 to 2011 · buried 2011-03-09 · level 1</small></li></ul>
+      <p class="rc-h">History</p>
+      <ul class="rc-list"><li>Rights transferred to Margaret Ellison<small>J. Moreno, 2011-03-02</small></li></ul>
+      <figcaption>An example. Names are made up.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">What the register keeps</h2>
+    <p class="lead">The questions a cemetery gets asked come down to three: who's buried here, who has the right to this grave, and how do you know. The register answers all three for every space.</p>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{keeps.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band" id="import">
+  <div class="wrap">
+    <h2 class="serif">Bring your records the way they are</h2>
+    <p class="lead">A spreadsheet, a database export, a stack of index cards or a 1920s ledger. Pick the way in that fits.</p>
+    <ol class="gs-steps">{inn.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}</ol>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">On the map</h2><span>Every grave in the register is on your cemetery map, colored by its status. Click one to open its record.</span><a href={L('/features/cemetery-mapping-software/')} style="margin-top:6px;font-weight:600">Cemetery mapping</a></div>
+    <div><h2 class="serif" style="font-size:28px">Burials post from the work order</h2><span>When the crew closes a grave opening, the office posts the burial in one click, and the register, the map and the history update together, with the work order as the source.</span><a href={L('/features/burial-scheduling/')} style="margin-top:6px;font-weight:600">Burial scheduling</a></div>
+    <div><h2 class="serif" style="font-size:28px">Families can search it</h2><span>Publish your burial records in the free public grave search, and hide any record you'd rather keep private.</span><a href={L('/features/public-grave-search/')} style="margin-top:6px;font-weight:600">Public grave search</a></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">Starting from paper?</h2>
+      <p>Read our guide to <a href={L('/guides/burial-scheduling-with-funeral-homes/')}>scheduling burials with funeral homes</a> for what a burial record has to include under Michigan law, and the <a href={L('/glossary/')}>cemetery terms glossary</a> for the words that turn up in old ledgers, from interment to perpetual care.</p>
+    </div>
+    <div class="prose">
+      <h2 style="margin-top:0">Your records stay yours</h2>
+      <p>There's no export fee and no lock-in. Download the whole register as a CSV file any time, from any plan, including the free one.</p>
+    </div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Cemetery records questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Put your register online today</h2><p>Free for one cemetery up to 1,000 spaces, with every feature and unlimited staff.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+</Base>

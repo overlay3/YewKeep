@@ -35,7 +35,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
       <thead><tr><th style="width:16%"></th><th>Software price</th><th>Setup</th><th>Staff accounts</th></tr></thead>
       <tbody>{rows.map(([n, u, p, s, a], i) => <tr><th scope="row"><a href={L(u)}>{n}</a></th><td class={i ? '' : 'us'}>{i ? p : <b>{p}</b>}</td><td class={i ? '' : 'us'}>{s}</td><td class={i ? '' : 'us'}>{a}</td></tr>)}</tbody>
     </table></div>
-    <div class="guides" style="margin-top:40px">{rows.slice(1).map(([n, u]) => <a href={L(u)}><em>Comparison</em><b>Yewkeep and {n}</b><span>Prices, setup costs and switching, line by line.</span></a>)}</div>
+    <div class="guides" style="margin-top:40px"><a href={L('/compare/best-cemetery-software/')}><em>Roundup</em><b>The best cemetery software in 2027</b><span>Nine products on price, logins and mapping, with sources.</span></a><a href={L('/compare/free-cemetery-software/')}><em>Roundup</em><b>Free cemetery software, compared</b><span>What each free plan covers and what it leaves out.</span></a>{rows.slice(1).map(([n, u]) => <a href={L(u)}><em>Comparison</em><b>Yewkeep and {n}</b><span>Prices, setup costs and switching, line by line.</span></a>)}</div>
   </div>
 </section>
 <section class="band" style="background:#fff">

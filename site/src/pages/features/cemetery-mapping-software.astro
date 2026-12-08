@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import MapFigure from '../../components/MapFigure.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const does = [
+  ['Draw a section in a minute', 'Drag a box on the map to set the rows and the graves in each, then name it. Yewkeep makes every grave with its ID, like B-03-07.'],
+  ['Color comes from the records', 'Each grave shows what the register says: interred, rights held, available or unknown. Change a record and the map changes with it.'],
+  ['Find anyone on the map', 'Type a name, a rights holder or a grave ID. Every match lights up and the map scrolls to the first one.'],
+  ['Click a grave, see its record', 'Rights holders and their history, burials with dates, work orders, invoices and every change, with who made it and when.'],
+  ['Change the layout as you learn', 'Rename a section, drag it into place, or add and remove rows. Shrinking a section only removes empty graves, so nothing with a record is lost.'],
+  ['The crew has it too', 'Crews see the map on a phone, and every work order has a link that opens the grave on the map. Owner names and payments stay with the office.'],
+];
+const costs = [
+  ['Cemify', 'Mapping typically runs $1,000 to $1,500 an acre', 'https://blog.cemify.com/how-much-does-it-cost-to-set-up-cemify/', 'Cemify setup cost article'],
+  ['Chronicle', 'Howell, Michigan paid $41,690 for survey, mapping and records work in 2025, on top of a $3,805 license', 'https://cms4files.revize.com/howellmi/04.14.2025%20Council%20Packet.pdf#page=43', 'Howell council packet'],
+  ['PlotBox', 'Mapping and data migration are billed by the day, on top of a setup fee from £4,500', 'https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/702569/762511737682905-pricing-document-2026-01-30-1015.pdf', 'PlotBox G-Cloud 15 price list'],
+];
+const faq = [
+  ['Is the Yewkeep map an aerial photo?', 'No. It\'s a layout of your sections, rows and graves, drawn from your register, so it\'s always in step with your records. It doesn\'t show aerial imagery or GPS coordinates. If you want an aerial map of the grounds, our drone service can fly one, and you get the image files to keep.'],
+  ['Do we need GIS skills or a survey to start?', 'No. Anyone in the office can draw a section with the mouse. If you already have a paper plat, draw each section to match it, or import your register first and Yewkeep lays out the sections it finds.'],
+  ['What if a grave\'s status is unknown?', 'It shows hatched on the map, and it can\'t be booked for a burial until someone checks it on the ground and updates the record.'],
+  ['Can families see the map?', 'If you publish your records in Yewkeep\'s free public grave search, each burial gets its own page with the grave marked on the cemetery map. You choose which records to show.'],
+  ['What does it cost?', 'The map is on every plan: free for one cemetery up to 1,000 spaces, or $39 a month billed yearly for a cemetery of any size. There\'s no per-acre charge to draw your own map.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Yewkeep cemetery map', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', description: 'Free for one cemetery up to 1,000 spaces' }, description: 'A cemetery map drawn from the register: sections, rows and graves colored by status, searchable by name, with every grave linked to its record.' },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Cemetery Mapping Software Linked to Your Records, No Per-Acre Fee | Yewkeep" description="Draw your cemetery's sections in minutes and every grave links to its record: rights holders, burials and work orders. Colored by status, searchable by name, free to start." schema={schema}>
+<section class="ph fh-hero">
+  <div class="wrap g2" style="align-items:center">
+    <div>
+      <a class="crumb" href={L('/')}>Cemetery management software</a>
+      <h1 class="serif" style="margin-top:14px">Cemetery mapping software that starts with your records</h1>
+      <p class="sub">Draw your sections, and every grave on the map is linked to its record in the register. The map shows who's buried where, what's sold and what's open, and it changes the moment a record does.</p>
+      <div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href="#what">What the map does</a></div>
+    </div>
+    <figure class="mapfig-card"><MapFigure /><figcaption>An example of the Yewkeep map after a search for "Ellison". Names are made up.</figcaption></figure>
+  </div>
+</section>
+<section class="band" style="background:#fff" id="what">
+  <div class="wrap">
+    <h2 class="serif">A map and a register that can't disagree</h2>
+    <p class="lead">In most offices the map is a drawing on the wall and the records are in a book or a spreadsheet, and the two drift apart. In Yewkeep they're the same thing.</p>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{does.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">Two kinds of cemetery map</h2>
+      <p><b>An aerial map</b> starts with a drone flight or a survey. It shows the real ground, trees and markers, and it's what most cemetery mapping companies sell. It's also where the cost is: the mapping project usually costs more than the software.</p>
+      <p><b>A records map</b>, which is what Yewkeep draws, starts with your register. It shows every grave as part of a section and row, colored by what the records say. It's free to draw, anyone in the office can keep it up to date, and it answers the everyday questions: where is this person, what's still for sale, and which graves need checking.</p>
+      <p>You can have both. Start with the records map, and if you want aerial imagery of the grounds, our <a href={L('/services/cemetery-mapping/')}>drone mapping service</a> flies it in Southern Michigan from $750 a site.</p>
+    </div>
+    <div>
+      <h3 class="serif" style="font-size:24px">What aerial mapping projects cost</h3>
+      <div class="tbl" style="margin-top:16px"><table style="min-width:0">
+        <thead><tr><th>Vendor</th><th>Mapping cost</th></tr></thead>
+        <tbody>{costs.map(([n, c, u, s]) => <tr><td><b>{n}</b></td><td>{c}. <a href={u} class="src">{s}</a></td></tr>)}</tbody>
+      </table></div>
+      <p class="src" style="margin-top:10px">Checked December 8, 2026. Drawing your own map in Yewkeep has no per-acre charge.</p>
+    </div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap vs" style="margin-top:0">
+    <div><h2 class="serif" style="font-size:28px">Families find the grave</h2><span>Publish your records in the free public grave search, and each burial gets a page with the grave marked on your cemetery's map. Hide any record you don't want shown.</span><a href={L('/features/public-grave-search/')} style="margin-top:6px;font-weight:600">Public grave search</a></div>
+    <div><h2 class="serif" style="font-size:28px">The crew finds it too</h2><span>Each work order opens its grave on the map, so the crew digs in the right place. Burials the crew closes are posted to the register by the office, and the map updates.</span><a href={L('/features/cemetery-work-orders/')} style="margin-top:6px;font-weight:600">Work orders</a></div>
+    <div><h2 class="serif" style="font-size:28px">Built from your spreadsheet</h2><span>Import your register from Excel or CSV and Yewkeep lays out the sections it finds. Then drag them into place to match the ground.</span><a href={L('/features/cemetery-records/')} style="margin-top:6px;font-weight:600">Cemetery records</a></div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Cemetery map questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Map your cemetery this afternoon</h2><p>Free for one cemetery up to 1,000 spaces. Import your spreadsheet and draw your sections.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+</Base>

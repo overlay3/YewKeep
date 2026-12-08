@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const S = {
+  cemeterra: ['CEMETERRA pricing', 'https://cemeterra.com/pricing'],
+  everspot: ['Everspot pricing', 'https://everspot.io/pricing'],
+  chronicleCap: ['Chronicle on Capterra', 'https://www.capterra.com/p/187388/Chronicle/pricing/'],
+  chronicle: ['Chronicle pricing', 'https://chronicle.rip/pricing'],
+};
+// [name, plan, size limit, logins, not in the free plan, sources]
+const rows = [
+  ['Yewkeep', 'Volunteer', 'One cemetery, up to 1,000 spaces', 'Unlimited', 'Nothing. Every feature is included, from burial requests to online payments.', []],
+  ['CEMETERRA', 'Free', '500 plots and 250 MB of documents', '2 staff', 'Work orders, the crew app, burial rights and plot sales are on Standard, at $49 a month.', [S.cemeterra]],
+  ['Everspot', 'Free', 'No record limit', '2 users', 'Digital mapping, payment plans, trusts and commissions are on the paid plans, which are priced by a calculator.', [S.everspot]],
+  ['Chronicle', 'Basic, as listed on Capterra', 'Not published', 'Not published', 'Capterra lists work orders and the activity log on Lite, at $20 a month. Chronicle\'s own site quotes each cemetery.', [S.chronicleCap, S.chronicle]],
+  ['A spreadsheet', 'Free', 'None', 'Anyone with the file', 'A map, burial request checks and a public grave search.', []],
+];
+const should = [
+  ['Room to grow', 'A free plan that stops at a few hundred graves pushes a growing cemetery onto a paid plan in its first year.'],
+  ['Everyone on it', 'Two logins means the clerk and the sexton share, and the board member who asks for a report doesn\'t get one.'],
+  ['Burials and work orders', 'Recording who\'s buried where is only half the job. Booking the next burial and sending the crew is the other half.'],
+  ['A way out', 'Export to a spreadsheet, any time, so free never means stuck.'],
+];
+const faq = [
+  ['Is there really free cemetery software?', 'Yes. Yewkeep\'s Volunteer plan is free for one cemetery up to 1,000 spaces, with every feature and unlimited logins. CEMETERRA and Everspot also have free plans, with the limits shown in the table.'],
+  ['What\'s the catch with Yewkeep\'s free plan?', 'There isn\'t a hidden one. Cemeteries above 1,000 spaces pay $39 a month billed yearly, and when a cemetery takes online payments for plots or fees through Yewkeep, Yewkeep keeps 1.5% of each payment. That\'s how the free plan pays for itself.'],
+  ['What happens when we outgrow the free plan?', 'Your records stay as they are. You move to the Cemetery plan, $39 a month billed yearly for one cemetery of any size.'],
+  ['Can we move from free software to something else later?', 'If it exports your records as a spreadsheet, yes. Yewkeep exports the whole register as a CSV file from every plan, and imports spreadsheets for free.'],
+  ['Is a spreadsheet enough?', 'For a small cemetery with one careful record keeper, it can be. It gets harder when several people edit it, when you need to see the graves on a map, or when families and funeral homes start asking questions.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: 'Free cemetery software, compared', dateModified: '2026-12-08', author: { '@type': 'Organization', name: 'Yewkeep' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Free Cemetery Software, Compared: What Each Free Plan Covers | Yewkeep" description="Yewkeep, CEMETERRA, Everspot and Chronicle's free plans side by side: how many graves, how many logins, and what each leaves out, with a source for every limit." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/compare/')}>Cemetery software compared</a>
+    <h1 class="serif" style="margin-top:14px">Free cemetery software, compared</h1>
+    <p class="sub">Several cemetery programs have a free plan. Here's how many graves and logins each one covers, and what it leaves for the paid plans, with a source for every limit.</p>
+  </div>
+</section>
+<section class="band" style="padding-bottom:40px">
+  <div class="wrap prose" style="max-width:860px">
+    <div class="answer"><b>The short answer:</b> <b>Yewkeep's</b> free plan covers one cemetery up to 1,000 spaces, with unlimited logins and every feature. CEMETERRA's covers 500 plots and 2 staff. Everspot's has no record limit but allows 2 users and leaves mapping to its paid plans.</div>
+    <p class="meta">Checked December 8, 2026. Free plans change, so confirm the limits before you load your records.</p>
+  </div>
+</section>
+<section class="band" style="padding-top:24px">
+  <div class="wrap">
+    <div class="tbl"><table>
+      <thead><tr><th style="width:13%"></th><th style="width:14%">Free plan</th><th>Covers</th><th>Logins</th><th style="width:34%">Not in the free plan</th></tr></thead>
+      <tbody>{rows.map(([n, plan, size, logins, not, src], i) => <tr>
+        <th scope="row">{n}</th>
+        <td class={i ? '' : 'us'}>{plan}</td>
+        <td class={i ? '' : 'us'}>{i ? size : <b>{size}</b>}</td>
+        <td class={i ? '' : 'us'}>{i ? logins : <b>{logins}</b>}</td>
+        <td class={i ? '' : 'us'}>{not}{src.length > 0 && <span class="src" style="display:block;margin-top:4px">{src.map(([t, h], j) => <Fragment>{j > 0 && ', '}<a href={h}>{t}</a></Fragment>)}</span>}</td>
+      </tr>)}</tbody>
+    </table></div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">What a free plan should cover</h2>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:28px 40px">{should.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap g2" style="align-items:start">
+    <div class="prose">
+      <h2 style="margin-top:0">What's in Yewkeep's free plan</h2>
+      <ul>
+        <li>The <a href={L('/features/cemetery-records/')}>register</a>: every grave, rights holder and burial, with history</li>
+        <li>A <a href={L('/features/cemetery-mapping-software/')}>cemetery map</a> drawn from the register</li>
+        <li><a href={L('/features/burial-scheduling/')}>Burial requests</a> from funeral homes, checked six ways</li>
+        <li><a href={L('/features/cemetery-work-orders/')}>Work orders</a> the crew opens on a phone</li>
+        <li><a href={L('/features/public-grave-search/')}>Public grave search</a> for families</li>
+        <li>Free import, CSV export, unlimited logins</li>
+      </ul>
+    </div>
+    <div class="prose">
+      <h2 style="margin-top:0">How it stays free</h2>
+      <p>Cemeteries above 1,000 spaces pay $39 a month, billed yearly. When any cemetery takes online payments for plots or burial fees through Yewkeep, Yewkeep keeps 1.5% of each payment. Small cemeteries that never take a payment online pay nothing.</p>
+      <p>Still comparing paid software too? Read <a href={L('/compare/best-cemetery-software/')}>the best cemetery software in 2027</a>.</p>
+    </div>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Free cemetery software questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Start free, with every feature</h2><p>One cemetery up to 1,000 spaces, unlimited logins, and your spreadsheet imported free.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+</Base>

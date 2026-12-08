@@ -1,0 +1,108 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.js';
+const L = linker(Astro.url.pathname);
+const S = {
+  plotbox: ['PlotBox G-Cloud 15 price list', 'https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/702569/762511737682905-pricing-document-2026-01-30-1015.pdf'],
+  plotboxMap: ['PlotBox mapping', 'https://www.plotbox.io/en-au/cemetery-mapping-services-software'],
+  chronicle: ['Chronicle pricing', 'https://chronicle.rip/pricing'],
+  howell: ['Howell council packet', 'https://cms4files.revize.com/howellmi/04.14.2025%20Council%20Packet.pdf#page=43'],
+  cims: ['CIMS on SourceForge', 'https://www.sourceforge.net/software/product/CIMS'],
+  cemify: ['Cemify pricing', 'https://www.cemify.com/learn/pricing-detail'],
+  cemifySetup: ['Cemify setup costs', 'https://blog.cemify.com/how-much-does-it-cost-to-set-up-cemify/'],
+  cbase: ['CemeteryBase', 'https://cemeterybase.com/'],
+  cemeterra: ['CEMETERRA pricing', 'https://cemeterra.com/pricing'],
+  everspot: ['Everspot pricing', 'https://everspot.io/pricing'],
+  cemsites: ['CemSites on Software Advice', 'https://www.softwareadvice.com/cemetery/cemsites-profile/'],
+};
+// [name, our comparison page or null, best for, price, logins, map, sources]
+const rows = [
+  ['Yewkeep', '/pricing/', 'Township, church and association cemeteries that want published prices and free import', 'Free for one cemetery up to 1,000 spaces; $39 a month billed yearly for a cemetery of any size', 'Unlimited on every plan', 'A section map drawn from the register. Drone mapping is a separate service, from $750 a site.', []],
+  ['PlotBox', '/compare/plotbox-alternative/', 'Large cemetery groups and councils that want drone maps and finance in one system', 'Not published in the US. UK public-sector list: £150 a month per office user, £50 per grounds user, setup from £4,500', 'Charged per user', 'Drone imagery with 1 to 3 inch accuracy', [S.plotbox, S.plotboxMap]],
+  ['Chronicle', '/compare/chronicle-alternative/', 'Cemeteries that want an aerial map and a done-for-you records project', 'Quoted. Howell, Michigan paid $45,495 in 2025, including $41,690 for survey, mapping and records work', 'Not published', 'Aerial imagery and a grave survey', [S.chronicle, S.howell]],
+  ['CIMS', null, 'Cemeteries that want a GIS map of the grounds', 'Quoted', 'Not published', 'GIS mapping', [S.cims]],
+  ['Cemify', '/compare/cemify-alternative/', 'Mid-size cemeteries that want set yearly prices', '$799 to $1,899 a year, plus mapping at typically $1,000 to $1,500 an acre', '3 to 8 included, then $100 a year each', 'A drone or satellite basemap', [S.cemify, S.cemifySetup]],
+  ['CemeteryBase', '/compare/cemeterybase-alternative/', 'Small cemeteries with five or fewer staff', '$899 a year or $99 a month; $499 to import records, up to $2,499 for full setup', '5 at most', 'Not part of our check', [S.cbase]],
+  ['CEMETERRA', '/compare/cemeterra-alternative/', 'Very small cemeteries with one or two people', 'Free to 500 plots; $49 a month for Standard, $99 for Pro. No yearly prices.', '2 free, 5 on Standard, unlimited on Pro', 'Plot mapping, with automatic plot detection and GPS capture on paid plans', [S.cemeterra]],
+  ['Everspot', null, 'Private cemeteries that sell pre-need and track trusts and commissions', 'Free plan; paid plans priced by a calculator, plus a one-time setup and migration fee', '2 free, 5 on Plus, unlimited on Pro', 'Digital mapping on paid plans', [S.everspot]],
+  ['CemSites', null, 'Organizations that run cemeteries alongside funeral homes or crematories', 'Quoted', 'Not published', 'Not part of our check', [S.cemsites]],
+];
+const choose = [
+  ['What does it cost in year two?', 'Add the software, the setup, the mapping and every login you\'ll need. Mapping and records projects often cost more than years of software.'],
+  ['Do you pay for each login?', 'Per-user pricing punishes the township that wants its clerk, sexton, deputy and crew all on the system.'],
+  ['Who loads your records, and for how much?', 'Your register is the hard part. Ask whether import is self-serve, done for you, or a billed project.'],
+  ['What kind of map do you need?', 'An aerial map shows the real ground and costs a mapping project. A records map shows every grave by section and row from your register, and costs nothing to draw.'],
+  ['Can funeral homes book online?', 'Burial requests that arrive with the grave, permit and rights holder already checked save the office the most phone time.'],
+  ['Can you get everything out?', 'You should be able to export your whole register, any time, without asking.'],
+];
+const wins = [
+  ['Published prices', 'Free up to 1,000 spaces, $39 a month billed yearly above that. No quote, no sales call.'],
+  ['Unlimited logins', 'Clerks, sextons, board members and crews, on every plan, for no extra charge.'],
+  ['Free import', 'Instant import from a spreadsheet, or send any file and we load it within two business days.'],
+  ['Burial requests, checked', 'Funeral homes send requests from free accounts, and six checks run against your register before you book.'],
+  ['Public grave search', 'Families search your published burial records and see the grave on your map, free on every plan.'],
+  ['Your data, any time', 'Export the whole register as a CSV file from any plan, including the free one.'],
+];
+const faq = [
+  ['What is the best cemetery software for a small cemetery?', 'For a township, church or association cemetery, Yewkeep is free up to 1,000 spaces with every feature and unlimited logins, and $39 a month billed yearly above that. CEMETERRA\'s free plan covers 500 plots and 2 staff, and Everspot\'s covers 2 users.'],
+  ['How much does cemetery software cost?', 'Published prices for one cemetery run from free to about $1,900 a year for the software. PlotBox and Chronicle quote each cemetery, and their mapping and records work can cost far more than the software: Howell, Michigan paid $45,495 for Chronicle in 2025, mostly for survey, mapping and records.'],
+  ['Is there free cemetery software?', 'Yes. Yewkeep, CEMETERRA and Everspot all have free plans, each with different limits. Our free cemetery software comparison lays them out side by side.'],
+  ['Do we need a drone map?', 'Not to run the office. A records map drawn from your register answers where people are buried and what\'s for sale. An aerial map helps when you need to see the real ground, such as unmarked graves or rows that don\'t match the plat.'],
+  ['Can we switch later?', 'If your software exports your records as a spreadsheet, yes. Yewkeep imports spreadsheets for free and exports the whole register any time.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: 'The best cemetery software in 2027, with real prices', dateModified: '2026-12-08', author: { '@type': 'Organization', name: 'Yewkeep' } },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Cemetery software', itemListElement: rows.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r[0] })) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="The Best Cemetery Software in 2027, With Real Prices | Yewkeep" description="Nine cemetery software products compared on price, logins and mapping, with a source for every number: Yewkeep, PlotBox, Chronicle, CIMS, Cemify, CemeteryBase, CEMETERRA, Everspot and CemSites." schema={schema}>
+<section class="ph">
+  <div class="wrap">
+    <a class="crumb" href={L('/compare/')}>Cemetery software compared</a>
+    <h1 class="serif" style="margin-top:14px">The best cemetery software in 2027, with real prices</h1>
+    <p class="sub">We make Yewkeep, so read our pick with that in mind. Every price below links to where we found it, and we say who each product suits.</p>
+  </div>
+</section>
+<section class="band" style="padding-bottom:40px">
+  <div class="wrap prose" style="max-width:860px">
+    <div class="answer"><b>The short answer:</b> for most township, church and association cemeteries, we'd pick <b>Yewkeep</b>: free up to 1,000 spaces, $39 a month billed yearly above that, with unlimited logins and free import. If you want an aerial map made for you, PlotBox, Chronicle, CIMS and Cemify build theirs from drone imagery or GIS, and price that work separately.</div>
+    <p class="meta">Checked December 8, 2026. Prices change, so confirm with each company before you buy.</p>
+  </div>
+</section>
+<section class="band" style="padding-top:24px">
+  <div class="wrap">
+    <div class="tbl"><table>
+      <thead><tr><th style="width:12%">Software</th><th style="width:22%">Best for</th><th style="width:26%">Price</th><th>Logins</th><th>Map</th></tr></thead>
+      <tbody>{rows.map(([n, u, best, price, logins, map, src], i) => <tr>
+        <th scope="row">{u ? <a href={L(u)}>{n}</a> : n}</th>
+        <td class={i ? '' : 'us'}>{best}</td>
+        <td class={i ? '' : 'us'}>{price}{src.length > 0 && <span class="src" style="display:block;margin-top:4px">{src.map(([t, h], j) => <Fragment>{j > 0 && ', '}<a href={h}>{t}</a></Fragment>)}</span>}</td>
+        <td class={i ? '' : 'us'}>{logins}</td>
+        <td class={i ? '' : 'us'}>{map}</td>
+      </tr>)}</tbody>
+    </table></div>
+    <p class="src" style="margin-top:12px">Linked names open our line-by-line comparison with that product.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap">
+    <h2 class="serif">Six questions to ask before you buy</h2>
+    <div class="ways" style="margin-top:32px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px">{choose.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2 class="serif">Why we'd pick Yewkeep</h2>
+    <div class="vs">{wins.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
+    <p class="lead" style="margin-top:28px">See it for yourself: the <a href={L('/demo/')}>demo</a> runs on a sample cemetery, and the free plan has every feature.</p>
+  </div>
+</section>
+<section class="band" style="background:#fff">
+  <div class="wrap g2" style="align-items:start">
+    <h2 class="serif">Cemetery software questions</h2>
+    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{i === 2 ? <Fragment>Yes. Yewkeep, CEMETERRA and Everspot all have free plans, each with different limits. Our <a href={L('/compare/free-cemetery-software/')}>free cemetery software comparison</a> lays them out side by side.</Fragment> : a}</p></details>)}</div>
+  </div>
+</section>
+<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Try the one with the published price</h2><p>Free for one cemetery up to 1,000 spaces, with every feature and unlimited logins.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/compare/')}>All comparisons</a></div></div></section>
+</Base>

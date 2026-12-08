@@ -397,3 +397,13 @@ h1.serif,h2.serif,.facts b,.plan .p,.guides b{font-variation-settings:'SOFT' 60,
 .bs-act{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}.bs-act span{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:8px;font-weight:600;font-size:14.5px}.bs-act .a{background:var(--yew);color:#fff}.bs-act .d{border:1.5px solid var(--line);color:var(--ink)}
 .bs-card figcaption{margin-top:12px;font-size:12.5px;color:var(--granite)}
 @media (max-width:860px){.bs-card{justify-self:start;margin-top:32px}}
+.mapfig-card{margin:0;justify-self:end;width:min(100%,560px);background:#fff;border-radius:14px;padding:14px 14px 12px;box-shadow:0 30px 70px rgba(2,16,12,.45)}.mapfig{display:block;width:100%;height:auto;border-radius:8px}
+.mapfig-key{list-style:none;margin:10px 2px 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute)}.mapfig-key li{display:flex;align-items:center;gap:6px}.mapfig-key i{width:11px;height:14px;border-radius:2px;display:inline-block}
+.mapfig-card figcaption{margin-top:8px;font-size:12.5px;color:var(--granite)}
+@media (max-width:860px){.mapfig-card{justify-self:start;margin-top:32px}}
+.gl-jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}.gl-jump a{display:grid;place-items:center;min-width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700;text-decoration:none;color:var(--yew)}
+.gl-letter{font:500 34px Fraunces,Georgia,serif;color:var(--yew);margin:44px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line);scroll-margin-top:100px}
+.gl dl{margin:0}.gl dt{font-weight:700;font-size:18px;color:var(--ink);margin-top:22px;scroll-margin-top:100px}.gl dd{margin:4px 0 0;color:#2E3A33;max-width:760px}.gl dd .also{display:block;margin-top:4px;font-size:14px;color:var(--mute)}
+.best-why{font-size:14.5px;color:var(--mute)}
+.rec-card .rc-int{color:#4A4D47;background:#E7E8E4}.rc-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0 0;font-size:14.5px}.rc-dl dt{color:var(--mute)}.rc-dl dd{margin:0;font-weight:600}
+.rc-h{margin-top:14px;font-weight:700;font-size:14px;color:var(--yew)}.rc-list{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14.5px}.rc-list small{display:block;color:var(--mute);font-size:12.5px}
