@@ -72,6 +72,22 @@ function labelOf(r) {
 }
 const KINDS = ['church', 'township', 'city', 'association', 'private', 'other'];
 const SOURCES = ['spreadsheet', 'paper', 'software', 'fresh'];
+const KIND_LABEL = { church: 'Church cemetery', township: 'Township or village', city: 'City or county', association: 'Cemetery association', private: 'Family or private', other: 'Something else' };
+const SOURCE_LABEL = { spreadsheet: 'A spreadsheet', paper: 'Paper ledgers or cards', software: 'Another program', fresh: 'Starting from scratch' };
+
+// Tells the Yewkeep team about every new account, with reply-to set to the new user.
+async function notifySignup(env, s) {
+  const lines = s.funeralHome
+    ? [`${s.name} <${s.email}> just created a free funeral home account.`, '',
+      `Funeral home: ${s.firm}`, `Where: ${[s.city, s.state].filter(Boolean).join(', ') || '(not given)'}`, `Phone: ${s.phone || '(not given)'}`]
+    : [`${s.name} <${s.email}> just created a Yewkeep account.`, '',
+      `Organization: ${s.org}`, `Cemetery: ${s.cemetery}`, `Kind: ${KIND_LABEL[s.kind] || '(not given)'}`,
+      `Plan: ${PLANS[s.plan].name}${s.trial ? `, 30-day free trial to ${longDate(s.trial)}, ${s.interval === 'month' ? 'monthly' : 'yearly'} billing picked` : ' (free)'}`,
+      `Size: ${s.size ? `about ${s.size.toLocaleString('en-US')} spaces` : '(not given)'}`, `Records today: ${SOURCE_LABEL[s.records] || '(not given)'}`,
+      `Sample data: ${s.sample ? 'added' : 'not added'}`];
+  const subject = s.funeralHome ? `New funeral home sign-up: ${s.firm}` : `New sign-up: ${s.org} (${PLANS[s.plan].name}${s.trial ? ' trial' : ', free'})`;
+  return notify(env, subject, [...lines, '', 'Reply to this email to write to them directly.'].join('\n'), s.email);
+}
 
 async function seedSample(db, u, cem) {
   const first = ['Ruth', 'Walter', 'Harold', 'Edna', 'Frank', 'Marion', 'Lloyd', 'Irene', 'Clarence', 'Doris', 'Arthur', 'Hazel'];
@@ -258,6 +274,8 @@ async function api(req, env, url) {
       button: { label: 'Confirm my email', url: `${origin}/#verify?t=${vt}` }, image: 'banner', preheader: 'Confirm your email, then three steps to get your cemetery set up.',
       steps: [{ title: 'Bring in your records', text: 'Drop in a spreadsheet and Yewkeep matches the columns, or send us any file and we\'ll load it free.' }, { title: 'Draw your sections on the map', text: 'Drag out each section and every grave gets an ID you can find in seconds.' }, { title: 'Invite your crew', text: 'Crew accounts are free and show work orders on their phones.' }],
       small: ['Need a hand moving your records over? Reply to this email and a person will help, usually within a few hours.'], reason: 'You\'re getting this because you created a Yewkeep account.' });
+    await notifySignup(env, { email, name: clean(body.name), org: clean(body.org), cemetery: clean(body.cemetery) || clean(body.org), plan, trial,
+      kind: body.kind, records: body.records, size: Math.max(0, Math.min(1e6, Math.round(+body.size || 0))), interval: body.interval, sample: body.sample !== false });
     return J({ ok: true }, 200, { 'set-cookie': cookie(await newSession(db, user)) });
   }
   if (p === '/partner/signup' && m === 'POST') {
@@ -278,6 +296,7 @@ async function api(req, env, url) {
       button: { label: 'Confirm my email', url: `${origin}/#verify?t=${vt}` }, image: 'banner', preheader: 'Send a burial request in two minutes and get the confirmation by email.',
       steps: [{ title: 'Find the cemetery', text: 'Search by name or town. Cemeteries you\'ve worked with stay at the top.' }, { title: 'Send the request', text: 'The deceased, the date and time, the grave or the family\'s rights holder, and the permit if you have it.' }, { title: 'Get the confirmation', text: 'When the office books it, you get an email with the grave and a calendar invite.' }],
       reason: 'You\'re getting this because you created a Yewkeep funeral home account.' });
+    await notifySignup(env, { funeralHome: true, email, name, firm, phone: clean(body.phone, 30), city: clean(body.city, 80), state: clean(body.state, 2).toUpperCase() });
     return J({ ok: true }, 200, { 'set-cookie': cookie(await newSession(db, user)) });
   }
   if (p === '/login' && m === 'POST') {
