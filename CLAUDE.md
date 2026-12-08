@@ -1,6 +1,6 @@
 # Working on Yewkeep
 
-Read README.md for the layout. The project's status, decisions and to-do list are in the "Yewkeep project overview" doc in the Claude project. Read it before starting a pass, and hand Erik an updated copy at the end of each pass.
+Read README.md for the layout. The project's status, decisions and to-do list are in the "Yewkeep project overview" doc in the Claude project. Read it before starting a pass, and update it in the project with the Projects tool at the end of each pass.
 
 ## How Erik works
 
@@ -21,5 +21,6 @@ Read README.md for the layout. The project's status, decisions and to-do list ar
 
 - In the app, the API routes are in `app/src/worker.js`. Feature modules sit beside it: billing, payments, mail, public (grave search), directory, partners (funeral homes) and chat. The front end is plain JS in `app/public/app.js`.
 - Emails go through `sendMail` in `app/src/mail.js`, using the branded template.
+- Downloadable forms are built from `tools/forms/fields.json`: `grave_opening_form.py` makes the fillable PDF and `grave_opening_form_docx.js` the Word file, both into `site/public/assets/resources/`.
 - Site pages are Astro files in `site/src/pages/`. A page shows up in the footer and nav only once its path is added to `BUILT` in `site/src/data/pages.js`.
 - Write copy in plain words for clerks, sextons and funeral directors. Use sentence case, and no exclamation marks.
