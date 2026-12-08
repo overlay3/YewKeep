@@ -11,8 +11,9 @@ Read README.md for the layout. The project's status, decisions and to-do list ar
 
 ## Deploying
 
-- Push to `main`, and GitHub Actions deploys what changed. The Cloudflare token lives only in the repo's Actions secret.
-- Don't put the token or any other secret in a file, a commit, memory or the project doc.
+- Deploy from the chat with `scripts/deploy.sh app|site|all`. Use the Cloudflare token from the Claude project's instructions, set as `CLOUDFLARE_API_TOKEN` for that one command. Erik has authorized this.
+- GitHub Actions also deploys on every push to `main`, but only if the repo secret `CLOUDFLARE_API_TOKEN` is set. It isn't set yet, so the workflow skips the deploy.
+- Never write the token or any other secret into a file, a commit, memory or the project doc.
 - Test locally first (`wrangler dev --local`, plus screenshots for UI changes). After a deploy, check the live site.
 - Database changes ship as new files in `app/migrations/`. The deploy applies them before the new code goes out.
 

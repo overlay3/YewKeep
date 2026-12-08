@@ -14,15 +14,13 @@ Cemetery management software. The marketing site is https://yewkeep.com and the 
 
 ## Deploying
 
-Pushing to `main` deploys automatically through GitHub Actions (`.github/workflows/deploy.yml`):
+Run `scripts/deploy.sh app|site|all` with `CLOUDFLARE_API_TOKEN` set in the environment for that command only.
+
+Pushing to `main` also deploys through GitHub Actions (`.github/workflows/deploy.yml`), once the repository secret `CLOUDFLARE_API_TOKEN` is set under Settings, Secrets and variables, Actions:
 
 - a change in `app/` deploys the app, applying any new database migrations first
 - a change in `site/` or `site-prod/` rebuilds and deploys the site
 - to redeploy everything by hand, open **Actions**, then **Deploy**, then **Run workflow**
-
-The workflow needs one repository secret, `CLOUDFLARE_API_TOKEN`, under Settings, Secrets and variables, Actions.
-
-To deploy from a terminal, set `CLOUDFLARE_API_TOKEN` in the environment for that command only and run `scripts/deploy.sh app|site|all`.
 
 App secrets such as the Stripe key are stored as Worker secrets on Cloudflare, set with `wrangler secret put`. They're never kept in this repo.
 
