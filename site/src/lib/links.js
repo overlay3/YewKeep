@@ -3,6 +3,9 @@
 export const MODE = process.env.SITE_MODE || 'artifact';
 export const SITE_URL = process.env.SITE_URL || '';
 export const GA_ID = process.env.GA_ID || 'G-CG4ZRH3JV0';
+// Google Ads tag and the conversion that counts a lead (sign-up or contact form).
+export const ADS_ID = process.env.ADS_ID || 'AW-18603097007';
+export const ADS_LEAD = process.env.ADS_LEAD || 'AW-18603097007/NU74CJSupMgdEK_30qZF';
 export const APP_URL = process.env.APP_URL || 'https://yewkeep-app.cool-morning-7213.workers.dev';
 export function linker(pathname = '/') {
   const segs = pathname.replace(/\.html$/, '').split('/').filter(Boolean);

@@ -41,7 +41,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'ContactPage', name
       const r = await fetch(f.dataset.api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...d, source: 'contact', page: location.href }) });
       const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'That didn\'t send.');
       f.reset(); out.textContent = `Thanks. We'll reply to ${d.email} within a few hours.`; out.className = 'con-out ok'; out.hidden = false;
-      window.gtag?.('event', 'generate_lead', { method: 'contact form', topic: d.topic });
+      window.gtag?.('event', 'generate_lead', { method: 'contact form', topic: d.topic }); window.ykLead?.();
     } catch (x) { out.textContent = `${x.message} You can also email hello@yewkeep.com.`; out.className = 'con-out bad'; out.hidden = false; }
     b.disabled = false;
   });
