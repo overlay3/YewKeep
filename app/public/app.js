@@ -13,12 +13,15 @@ const CEM_KEY = 'yk.cemetery';
 try { view.cem = localStorage.getItem(CEM_KEY) || ''; } catch (e) { view.cem = ''; }
 // Analytics: GA4 events (gtag loads only on app.yewkeep.com). Never sends names, emails or record details.
 const track = (event, p = {}) => { if (window.gtag) window.gtag('event', event, p); };
+// Google Ads conversion for a new lead (a cemetery account). Funeral home accounts are free and don't count.
+const ADS_LEAD = 'AW-18603097007/NU74CJSupMgdEK_30qZF';
+const adsLead = () => { if (window.gtag) window.gtag('event', 'conversion', { send_to: ADS_LEAD }); };
 const planItem = (plan, interval) => [{ item_id: `${plan}-${interval}`, item_name: `${plan === 'township' ? 'Township' : 'Cemetery'} plan, ${interval === 'month' ? 'monthly' : 'yearly'}`, price: PRICE_C[plan]?.[interval], quantity: 1 }];
 const sizeBand = (n) => (!n ? 'unknown' : n < 1000 ? 'under 1,000' : n < 5000 ? '1,000 to 5,000' : n < 20000 ? '5,000 to 20,000' : '20,000+');
 const PRICE_C = { cemetery: { year: 468, month: 49 }, township: { year: 948, month: 99 } };
 function trackApi(path, method, body, data) {
   const plan = body?.plan, interval = body?.interval;
-  if (path === '/signup') return track('sign_up', { method: 'email', plan: plan || 'volunteer', interval, cemetery_kind: body.kind, size_band: sizeBand(+body.size), records_source: body.records, sample: body.sample !== false });
+  if (path === '/signup') { adsLead(); return track('sign_up', { method: 'email', plan: plan || 'volunteer', interval, cemetery_kind: body.kind, size_band: sizeBand(+body.size), records_source: body.records, sample: body.sample !== false }); }
   if (path === '/login') return track('login', { method: 'email' });
   if (path === '/billing/trial') return track('trial_start', { plan });
   if (path === '/billing/checkout') return track('begin_checkout', { plan, interval, value: PRICE_C[plan]?.[interval], currency: 'USD', payment_type: 'card', items: planItem(plan, interval) });

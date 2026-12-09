@@ -1,5 +1,5 @@
 ---
-import { APP_URL, GA_ID, linker, MODE, SITE_URL } from '../lib/links.js';
+import { ADS_ID, ADS_LEAD, APP_URL, GA_ID, linker, MODE, SITE_URL } from '../lib/links.js';
 import { BUILT } from '../data/pages.js';
 const { title, description, schema = [], noindex = false, search = '', tone = 'dark' } = Astro.props;
 const L = linker(Astro.url.pathname);
@@ -38,7 +38,7 @@ const canonical = SITE_URL ? SITE_URL + (here === '/' ? '/' : here) : '';
 <meta name="theme-color" content="#072A20"><meta property="og:image" content={(SITE_URL || '') + '/assets/brand/og.jpg'}><meta property="og:site_name" content="Yewkeep">
 {[{ '@context': 'https://schema.org', '@type': 'Organization', name: 'Yewkeep', logo: (SITE_URL || '') + '/assets/brand/icon-512.png', address: { '@type': 'PostalAddress', addressLocality: 'Chelsea', addressRegion: 'MI', addressCountry: 'US' } }, ...schema].map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
 {GA_ID && MODE === 'prod' && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>}
-{GA_ID && MODE === 'prod' && <script is:inline define:vars={{ GA_ID }}>window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', GA_ID);</script>}
+{GA_ID && MODE === 'prod' && <script is:inline define:vars={{ GA_ID, ADS_ID, ADS_LEAD }}>window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', GA_ID); if (ADS_ID) gtag('config', ADS_ID); window.ykLead = function () { if (ADS_LEAD) gtag('event', 'conversion', { send_to: ADS_LEAD }); };</script>}
 </head>
 <body>
 {MODE !== 'prod' && <div class="review">Prototype for review. Every record and name in the demos is invented sample data. <a href={L('/sitemap/')}>Open the sitemap and content plan</a></div>}
