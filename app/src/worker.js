@@ -2,7 +2,7 @@
 import { billingApi, webhook, access, VOLUNTEER_LIMIT, PLANS, cemeteryLimit } from './billing.js';
 import { chatApi, notify } from './chat.js';
 import { paymentsApi, connectWebhook } from './payments.js';
-import { sendMail, makeToken, useToken } from './mail.js';
+import { sendMail, makeToken, useToken, tokenHash } from './mail.js';
 import { startChallenge, finishChallenge, twoStepApi } from './twostep.js';
 import { publicSite, publicAdminApi } from './public.js';
 import { directorySite } from './directory.js';
@@ -31,7 +31,7 @@ async function newSession(db, userId) {
 async function currentUser(req, db) {
   const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)sid=([a-f0-9]{64})/);
   if (!m) return null;
-  return db.prepare(`SELECT u.id, u.org_id, u.name, u.email, u.role, s.token AS sid, (u.totp_secret IS NOT NULL) AS two_step, o.name AS org_name, o.plan, o.trial_ends, o.type AS org_type
+  return db.prepare(`SELECT u.id, u.org_id, u.name, u.email, u.role, u.pw_set, s.token AS sid, (u.totp_secret IS NOT NULL) AS two_step, o.name AS org_name, o.plan, o.trial_ends, o.type AS org_type
     FROM sessions s JOIN users u ON u.id = s.user_id JOIN orgs o ON o.id = u.org_id
     WHERE s.token = ? AND s.expires_at > ?`).bind(m[1], new Date().toISOString()).first();
 }
@@ -41,7 +41,7 @@ const log = (db, u, entity, id, action, detail = '') =>
 // A new user who sets their own password from an emailed link. Returns the link token.
 async function makeInvitedUser(db, orgId, email, name, role) {
   const id = uid(), salt = uid();
-  await db.prepare('INSERT INTO users (id, org_id, email, name, role, pw_hash, pw_salt, invite_pending) VALUES (?, ?, ?, ?, ?, ?, ?, 1)').bind(id, orgId, email, name, role, await hashPw(uid() + uid(), salt), salt).run();
+  await db.prepare('INSERT INTO users (id, org_id, email, name, role, pw_hash, pw_salt, invite_pending, pw_set) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0)').bind(id, orgId, email, name, role, await hashPw(uid() + uid(), salt), salt).run();
   return makeToken(db, id, 'invite', 24 * 7);
 }
 
@@ -77,6 +77,10 @@ const SOURCE_LABEL = { spreadsheet: 'A spreadsheet', paper: 'Paper ledgers or ca
 
 // Tells the Yewkeep team about every new account, with reply-to set to the new user.
 async function notifySignup(env, s) {
+  if (s.stage === 'started') return notify(env, `New sign-up: ${s.email} (${PLANS[s.plan].name}${s.trial ? ' trial' : ', free'})`,
+    [`${s.email} just started a Yewkeep account with their email.`, '',
+      `Plan: ${PLANS[s.plan].name}${s.trial ? `, 30-day free trial to ${longDate(s.trial)}` : ' (free)'}`, 'They\'re answering the setup questions next. A second email follows when they finish or skip them.',
+      '', 'Reply to this email to write to them directly.'].join('\n'), s.email);
   const lines = s.funeralHome
     ? [`${s.name} <${s.email}> just created a free funeral home account.`, '',
       `Funeral home: ${s.firm}`, `Where: ${[s.city, s.state].filter(Boolean).join(', ') || '(not given)'}`, `Phone: ${s.phone || '(not given)'}`]
@@ -85,8 +89,40 @@ async function notifySignup(env, s) {
       `Plan: ${PLANS[s.plan].name}${s.trial ? `, 30-day free trial to ${longDate(s.trial)}, ${s.interval === 'month' ? 'monthly' : 'yearly'} billing picked` : ' (free)'}`,
       `Size: ${s.size ? `about ${s.size.toLocaleString('en-US')} spaces` : '(not given)'}`, `Records today: ${SOURCE_LABEL[s.records] || '(not given)'}`,
       `Sample data: ${s.sample ? 'added' : 'not added'}`];
-  const subject = s.funeralHome ? `New funeral home sign-up: ${s.firm}` : `New sign-up: ${s.org} (${PLANS[s.plan].name}${s.trial ? ' trial' : ', free'})`;
+  if (s.stage === 'setup') lines[0] = `${s.name} <${s.email}> ${s.skipped ? `skipped the setup questions at "${s.skippedAt || 'start'}"` : 'finished the setup questions'}.`;
+  const subject = s.funeralHome ? `New funeral home sign-up: ${s.firm}` : `${s.stage === 'setup' ? 'Set up' : 'New sign-up'}: ${s.org} (${PLANS[s.plan].name}${s.trial ? ' trial' : ', free'})`;
   return notify(env, subject, [...lines, '', 'Reply to this email to write to them directly.'].join('\n'), s.email);
+}
+
+const codeHash = (userId, code) => tokenHash(`${userId}:${String(code ?? '').replace(/\D/g, '')}`);
+async function sendSignInLink(env, db, origin, user, { welcome = false } = {}) {
+  const recent = (await db.prepare("SELECT COUNT(*) AS n FROM tokens WHERE user_id = ? AND kind = 'login' AND created_at > datetime('now', '-1 hour')").bind(user.id).first()).n;
+  if (recent >= 5) return { ok: false, limited: true };
+  const t = await makeToken(db, user.id, 'login', welcome ? 72 : 0.25);
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0');
+  await db.prepare('UPDATE tokens SET code_hash = ? WHERE token_hash = ?').bind(await codeHash(user.id, code), await tokenHash(t)).run();
+  const url = `${origin}/#signin?t=${t}`;
+  if (welcome) return sendMail(env, { to: { email: user.email, name: user.name }, subject: 'Welcome to Yewkeep: your sign-in link',
+    heading: 'Welcome to Yewkeep', image: 'banner', preheader: 'Your account is ready. Here is how to get back in.',
+    paras: ['Your account is ready, with a sample cemetery so you can try everything first.', 'There\'s no password to remember. The button below signs you back in once, any time in the next three days. After that, enter your email on the sign-in page and we\'ll send you a code.'],
+    button: { label: 'Open Yewkeep', url },
+    steps: [{ title: 'Bring in your records', text: 'Drop in a spreadsheet and Yewkeep matches the columns, or send us any file and we\'ll load it for you.' }, { title: 'Draw your sections on the map', text: 'Drag out each section and every grave gets an ID you can find in seconds.' }, { title: 'Invite your crew', text: 'Crew accounts are free and work on any phone.' }],
+    small: ['Need a hand moving your records over? Reply to this email and a person will help, usually within a few hours.'], reason: 'You\'re getting this because you created a Yewkeep account with this email.' });
+  return sendMail(env, { to: { email: user.email, name: user.name }, subject: `Your Yewkeep sign-in code: ${code}`, heading: 'Sign in to Yewkeep',
+    paras: [`Your sign-in code is ${code.slice(0, 3)} ${code.slice(3)}. Enter it on the sign-in page, or use the button. Both work once, for 15 minutes.`],
+    button: { label: 'Sign in to Yewkeep', url }, preheader: `Your code is ${code}`,
+    small: ["If you didn't ask to sign in, you can ignore this email. Nobody can get in without it."], reason: 'Sent because someone asked to sign in to Yewkeep with this email.' });
+}
+// Spends a sign-in link, or a code typed with an email address. Returns the user id, or an error.
+async function useSignIn(db, body) {
+  if (body.token) { const t = await useToken(db, body.token, ['login']); return t ? { userId: t.user_id } : { error: 'That link has expired or was already used. Ask for a new one.', status: 410 }; }
+  const user = await db.prepare('SELECT id FROM users WHERE email = ?').bind(clean(body.email, 120).toLowerCase()).first();
+  const row = user && await db.prepare("SELECT token_hash, code_hash, tries FROM tokens WHERE user_id = ? AND kind = 'login' AND used_at IS NULL AND expires_at > datetime('now') AND code_hash IS NOT NULL ORDER BY created_at DESC LIMIT 1").bind(user.id).first();
+  if (!row) return { error: 'That code has expired. Ask for a new one.', status: 410 };
+  if (row.tries >= 5) return { error: 'Too many tries. Ask for a new code.', status: 429 };
+  if (row.code_hash !== await codeHash(user.id, body.code)) { await db.prepare('UPDATE tokens SET tries = tries + 1 WHERE token_hash = ?').bind(row.token_hash).run(); return { error: 'That code isn\'t right. Check the latest email from Yewkeep.', status: 401 }; }
+  await db.prepare("UPDATE tokens SET used_at = datetime('now') WHERE token_hash = ?").bind(row.token_hash).run();
+  return { userId: user.id };
 }
 
 async function seedSample(db, u, cem) {
@@ -250,33 +286,32 @@ async function api(req, env, url) {
   const body = m === 'GET' ? {} : await req.json().catch(() => ({}));
 
   if (p === '/signup' && m === 'POST') {
+    // Email first: the account exists as soon as there's an email. Name, cemetery and plan come in the setup questions.
     const email = clean(body.email, 120).toLowerCase(), pw = String(body.password || '');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('Enter a valid email address.');
-    if (pw.length < 8) return err('Use a password of at least 8 characters.');
-    if (!clean(body.org) || !clean(body.name)) return err('Enter your name and your cemetery or organization.');
-    if (await db.prepare('SELECT 1 FROM users WHERE email = ?').bind(email).first()) return err('That email already has an account. Sign in instead.', 409);
+    if (pw && pw.length < 8) return err('Use a password of at least 8 characters.');
+    const existing = await db.prepare('SELECT id, email, name FROM users WHERE email = ?').bind(email).first();
+    // Someone who already has an account gets a sign-in link, never a session from this form.
+    if (existing) { await sendSignInLink(env, db, origin, existing); return J({ exists: true }); }
     const org = uid(), user = uid(), cem = uid(), salt = uid();
     const plan = ['volunteer', 'cemetery', 'township'].includes(body.plan) ? body.plan : 'volunteer';
     const trial = plan === 'volunteer' ? null : new Date(Date.now() + 30 * 864e5).toISOString();
+    const local = email.split('@')[0].split(/[._+-]/)[0] || 'there', name = clean(body.name, 80) || local.charAt(0).toUpperCase() + local.slice(1);
+    const full = !!(clean(body.org) && clean(body.name)); // the older all-in-one form still works while cached copies age out
+    const size = Math.max(0, Math.min(1e6, Math.round(+body.size || 0))) || null;
     await db.batch([
-      db.prepare('INSERT INTO orgs (id, name, plan, trial_ends, had_trial, kind, size_estimate, records_source, billing_interval) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(org, clean(body.org), plan, trial, trial ? 1 : 0,
-        KINDS.includes(body.kind) ? body.kind : null, Math.max(0, Math.min(1e6, Math.round(+body.size || 0))) || null, SOURCES.includes(body.records) ? body.records : null, body.interval === 'month' ? 'month' : 'year'),
-      db.prepare('INSERT INTO users (id, org_id, email, name, role, pw_hash, pw_salt) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(user, org, email, clean(body.name), 'admin', await hashPw(pw, salt), salt),
-      db.prepare('INSERT INTO cemeteries (id, org_id, name) VALUES (?, ?, ?)').bind(cem, org, clean(body.cemetery) || clean(body.org)),
+      db.prepare('INSERT INTO orgs (id, name, plan, trial_ends, had_trial, kind, size_estimate, records_source, billing_interval, onboarding) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(org, clean(body.org, 120) || 'New account', plan, trial, trial ? 1 : 0,
+        KINDS.includes(body.kind) ? body.kind : null, size, SOURCES.includes(body.records) ? body.records : null, body.interval === 'month' ? 'month' : 'year', JSON.stringify(full ? {} : { setup: 'pending' })),
+      db.prepare('INSERT INTO users (id, org_id, email, name, role, pw_hash, pw_salt, pw_set) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(user, org, email, name, 'admin', await hashPw(pw || uid() + uid(), salt), salt, pw ? 1 : 0),
+      db.prepare('INSERT INTO cemeteries (id, org_id, name) VALUES (?, ?, ?)').bind(cem, org, clean(body.cemetery, 120) || clean(body.org, 120) || 'My cemetery'),
     ]);
-    const u = { org_id: org, name: clean(body.name) };
+    const u = { org_id: org, name };
     if (body.sample !== false) await seedSample(db, u, cem);
     await log(db, u, 'org', org, 'created', `Account created on the ${plan} plan`);
-    const vt = await makeToken(db, user, 'verify', 24 * 7);
-    await sendMail(env, { to: { email, name: clean(body.name) }, subject: 'Welcome to Yewkeep: confirm your email',
-      heading: `Welcome, ${clean(body.name).split(' ')[0]}`,
-      paras: [`${clean(body.org)} is set up on Yewkeep${trial ? ', with 30 days free on the ' + (plan === 'township' ? 'Township' : 'Cemetery') + ' plan. No card needed until you choose a plan.' : ' on the free Volunteer plan.'}`, 'Confirm this email address so we can reach you about your account and you can always reset your password.'],
-      button: { label: 'Confirm my email', url: `${origin}/#verify?t=${vt}` }, image: 'banner', preheader: 'Confirm your email, then three steps to get your cemetery set up.',
-      steps: [{ title: 'Bring in your records', text: 'Drop in a spreadsheet and Yewkeep matches the columns, or send us any file and we\'ll load it free.' }, { title: 'Draw your sections on the map', text: 'Drag out each section and every grave gets an ID you can find in seconds.' }, { title: 'Invite your crew', text: 'Crew accounts are free and show work orders on their phones.' }],
-      small: ['Need a hand moving your records over? Reply to this email and a person will help, usually within a few hours.'], reason: 'You\'re getting this because you created a Yewkeep account.' });
-    await notifySignup(env, { email, name: clean(body.name), org: clean(body.org), cemetery: clean(body.cemetery) || clean(body.org), plan, trial,
-      kind: body.kind, records: body.records, size: Math.max(0, Math.min(1e6, Math.round(+body.size || 0))), interval: body.interval, sample: body.sample !== false });
-    return J({ ok: true }, 200, { 'set-cookie': cookie(await newSession(db, user)) });
+    await sendSignInLink(env, db, origin, { id: user, email, name }, { welcome: true });
+    await notifySignup(env, full ? { email, name, org: clean(body.org, 120), cemetery: clean(body.cemetery, 120) || clean(body.org, 120), plan, trial, kind: body.kind, records: body.records, size: size || 0, interval: body.interval, sample: body.sample !== false }
+      : { stage: 'started', email, plan, trial });
+    return J({ ok: true, setup: !full }, 200, { 'set-cookie': cookie(await newSession(db, user)) });
   }
   if (p === '/partner/signup' && m === 'POST') {
     const email = clean(body.email, 120).toLowerCase(), pw = String(body.password || ''), firm = clean(body.firm, 120), name = clean(body.name, 80);
@@ -300,7 +335,8 @@ async function api(req, env, url) {
     return J({ ok: true }, 200, { 'set-cookie': cookie(await newSession(db, user)) });
   }
   if (p === '/login' && m === 'POST') {
-    const row = await db.prepare('SELECT id, pw_hash, pw_salt, totp_secret FROM users WHERE email = ?').bind(clean(body.email, 120).toLowerCase()).first();
+    const row = await db.prepare('SELECT id, email, name, pw_hash, pw_salt, pw_set, totp_secret FROM users WHERE email = ?').bind(clean(body.email, 120).toLowerCase()).first();
+    if (row && !row.pw_set) { await sendSignInLink(env, db, origin, row); return J({ link_sent: true }); }
     if (!row || (await hashPw(String(body.password || ''), row.pw_salt)) !== row.pw_hash) return err('That email and password don\'t match.', 401);
     // With two-step sign-in on, the password only earns a challenge; the session comes after the code.
     if (row.totp_secret) return J({ two_step: true, challenge: await startChallenge(db, row.id) });
@@ -311,6 +347,28 @@ async function api(req, env, url) {
     if (r.error) return err(r.error, r.status);
     if (r.usedRecovery) await log(db, await db.prepare('SELECT id, org_id, name FROM users WHERE id = ?').bind(r.userId).first(), 'user', r.userId, 'recovery code used', `Signed in with a recovery code; ${r.recoveryLeft} left`);
     return J({ ok: true, recovery_left: r.recoveryLeft }, 200, { 'set-cookie': cookie(await newSession(db, r.userId)) });
+  }
+  if (p === '/login/link' && m === 'POST') {
+    const email = clean(body.email, 120).toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err('Enter a valid email address.');
+    const row = await db.prepare('SELECT id, email, name FROM users WHERE email = ?').bind(email).first();
+    if (row) await sendSignInLink(env, db, origin, row);
+    return J({ ok: true }); // Same answer either way, so the form can't be used to find out who has an account.
+  }
+  if (p === '/login/link/verify' && m === 'POST') {
+    const r = await useSignIn(db, body);
+    if (r.error) return err(r.error, r.status);
+    const urow = await db.prepare('SELECT id, org_id, name, totp_secret, invite_pending FROM users WHERE id = ?').bind(r.userId).first();
+    if (!urow) return err('That account no longer exists.', 404);
+    // The email is proven now: confirm it, retire other open links, and finish a pending invite.
+    await db.batch([
+      db.prepare("UPDATE users SET email_verified_at = COALESCE(email_verified_at, datetime('now')), invite_pending = 0 WHERE id = ?").bind(urow.id),
+      db.prepare("UPDATE tokens SET used_at = datetime('now') WHERE user_id = ? AND kind IN ('login', 'invite') AND used_at IS NULL").bind(urow.id),
+    ]);
+    if (urow.invite_pending) await log(db, urow, 'user', urow.id, 'joined', `${urow.name} joined with an emailed sign-in link`);
+    // An emailed link doesn't skip the second step.
+    if (urow.totp_secret) return J({ two_step: true, challenge: await startChallenge(db, urow.id) });
+    return J({ ok: true }, 200, { 'set-cookie': cookie(await newSession(db, urow.id)) });
   }
   if (p === '/logout' && m === 'POST') {
     const sid = (req.headers.get('cookie') || '').match(/sid=([a-f0-9]+)/)?.[1];
@@ -340,7 +398,7 @@ async function api(req, env, url) {
     const salt = uid(), urow = await db.prepare('SELECT id, org_id, name, totp_secret FROM users WHERE id = ?').bind(tok.user_id).first();
     if (!urow) return err('That account no longer exists.', 404);
     await db.batch([
-      db.prepare("UPDATE users SET pw_hash = ?, pw_salt = ?, invite_pending = 0, email_verified_at = COALESCE(email_verified_at, datetime('now')) WHERE id = ?").bind(await hashPw(pw, salt), salt, urow.id),
+      db.prepare("UPDATE users SET pw_hash = ?, pw_salt = ?, pw_set = 1, invite_pending = 0, email_verified_at = COALESCE(email_verified_at, datetime('now')) WHERE id = ?").bind(await hashPw(pw, salt), salt, urow.id),
       db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(urow.id),
       db.prepare("UPDATE tokens SET used_at = datetime('now') WHERE user_id = ? AND kind IN ('reset', 'invite') AND used_at IS NULL").bind(urow.id),
     ]);
@@ -362,6 +420,19 @@ async function api(req, env, url) {
   if (p.startsWith('/account/two-step')) {
     return twoStepApi(p, m, body, { db, u, J, err, org: await db.prepare('SELECT id, require_two_step FROM orgs WHERE id = ?').bind(u.org_id).first(), log: (e, id, a, d) => log(db, u, e, id, a, d),
       checkPassword: async (pw) => { const r = await db.prepare('SELECT pw_hash, pw_salt FROM users WHERE id = ?').bind(u.id).first(); return (await hashPw(String(pw || ''), r.pw_salt)) === r.pw_hash; } });
+  }
+  if (p === '/account/password' && m === 'POST') {
+    const pw = String(body.password || '');
+    if (pw.length < 8) return err('Use a password of at least 8 characters.');
+    const r = await db.prepare('SELECT pw_hash, pw_salt, pw_set FROM users WHERE id = ?').bind(u.id).first();
+    if (r.pw_set && (await hashPw(String(body.current || ''), r.pw_salt)) !== r.pw_hash) return err('Your current password isn\'t right.', 401);
+    const salt = uid();
+    await db.batch([
+      db.prepare('UPDATE users SET pw_hash = ?, pw_salt = ?, pw_set = 1 WHERE id = ?').bind(await hashPw(pw, salt), salt, u.id),
+      db.prepare('DELETE FROM sessions WHERE user_id = ? AND token != ?').bind(u.id, u.sid),
+    ]);
+    await log(db, u, 'user', u.id, r.pw_set ? 'password changed' : 'password set', `${u.name} ${r.pw_set ? 'changed their password' : 'set a password'}`);
+    return J({ ok: true });
   }
   if (u.org_type === 'funeral_home') return partnerApi(p, m, body, { db, env, u, J, err, origin, makeUser });
   // The app sends the cemetery the user is working in; anything else falls back to the account's first cemetery.
@@ -394,7 +465,30 @@ async function api(req, env, url) {
   if (partners) return partners;
 
   if (p === '/me') {
-    return J({ user: { name: u.name, email: u.email, role: u.role, two_step: !!u.two_step, two_step_required: mustSetUp }, services: SERVICES, org: { type: 'cemetery', accept_requests: org.accept_requests, name: org.name, plan: org.plan, kind: org.kind, records: org.records_source, trial_days: acc.trial_days, access: acc, plan_name: PLANS[org.plan]?.name || org.plan, cemetery_limit: cemeteryLimit(org) }, cemetery: cem, cemeteries: cems });
+    let obm = {}; try { obm = JSON.parse(org.onboarding || '{}'); } catch (e) { obm = {}; }
+    return J({ setup_pending: obm.setup === 'pending' && u.role === 'admin', user: { name: u.name, email: u.email, role: u.role, pw_set: u.pw_set, two_step: !!u.two_step, two_step_required: mustSetUp }, services: SERVICES, org: { type: 'cemetery', accept_requests: org.accept_requests, name: org.name, plan: org.plan, kind: org.kind, records: org.records_source, trial_days: acc.trial_days, access: acc, plan_name: PLANS[org.plan]?.name || org.plan, cemetery_limit: cemeteryLimit(org) }, cemetery: cem, cemeteries: cems });
+  }
+  if (p === '/setup' && m === 'POST') {
+    if (u.role !== 'admin') return err('Only an admin can set up the account.', 403);
+    let ob = {}; try { ob = JSON.parse(org.onboarding || '{}'); } catch (e) { ob = {}; }
+    if (ob.setup !== 'pending') return J({ ok: true, already: true });
+    const name = clean(body.name, 80), orgName = clean(body.org, 120), cemName = clean(body.cemetery, 120), first = cems[0];
+    const plan = ['volunteer', 'cemetery', 'township'].includes(body.plan) ? body.plan : org.plan;
+    const paid = plan !== 'volunteer', trial = paid ? org.trial_ends || new Date(Date.now() + 30 * 864e5).toISOString() : null;
+    const size = Math.max(0, Math.min(1e6, Math.round(+body.size || 0))) || null;
+    ob.setup = body.skip ? 'skipped' : 'done';
+    await db.batch([
+      db.prepare('UPDATE orgs SET name = ?, kind = COALESCE(?, kind), size_estimate = COALESCE(?, size_estimate), records_source = COALESCE(?, records_source), plan = ?, trial_ends = ?, had_trial = ?, billing_interval = ?, onboarding = ? WHERE id = ?')
+        .bind(orgName || (org.name === 'New account' && cemName) || org.name, KINDS.includes(body.kind) ? body.kind : null, size, SOURCES.includes(body.records) ? body.records : null, plan, trial, paid ? 1 : 0,
+          body.interval === 'month' ? 'month' : body.interval === 'year' ? 'year' : org.billing_interval || 'year', JSON.stringify(ob), org.id),
+      ...(first && cemName ? [db.prepare('UPDATE cemeteries SET name = ? WHERE id = ? AND org_id = ?').bind(cemName, first.id, org.id)] : []),
+      ...(name ? [db.prepare('UPDATE users SET name = ? WHERE id = ?').bind(name, u.id)] : []),
+    ]);
+    const who = { org_id: org.id, name: name || u.name };
+    await log(db, who, 'org', org.id, body.skip ? 'setup skipped' : 'set up', `Setup ${body.skip ? 'skipped' : 'finished'} on the ${PLANS[plan].name} plan`);
+    await notifySignup(env, { stage: 'setup', skipped: !!body.skip, email: u.email, name: who.name, org: orgName || cemName || org.name, cemetery: cemName || first?.name, plan, trial,
+      kind: body.kind, records: body.records, size: size || 0, interval: body.interval, sample: true, skippedAt: clean(body.skipped_at, 20) });
+    return J({ ok: true });
   }
   if (p === '/cemeteries' || p.startsWith('/cemeteries/')) {
     return cemeteriesApi(p, m, body, { db, u, org, cems, J, err, log: (e, id, a, d) => log(db, u, e, id, a, d) });
@@ -743,7 +837,7 @@ async function api(req, env, url) {
       if (await db.prepare('SELECT 1 FROM users WHERE email = ?').bind(email).first()) return err('That email already has an account.', 409);
       const salt = uid(), id = uid(), role = ['admin', 'clerk', 'crew'].includes(body.role) ? body.role : 'crew';
       // No password yet: an unguessable placeholder until they set their own from the invite email.
-      await db.prepare('INSERT INTO users (id, org_id, email, name, role, pw_hash, pw_salt, invite_pending) VALUES (?, ?, ?, ?, ?, ?, ?, 1)').bind(id, u.org_id, email, clean(body.name), role, await hashPw(uid() + uid(), salt), salt).run();
+      await db.prepare('INSERT INTO users (id, org_id, email, name, role, pw_hash, pw_salt, invite_pending, pw_set) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0)').bind(id, u.org_id, email, clean(body.name), role, await hashPw(uid() + uid(), salt), salt).run();
       const t = await makeToken(db, id, 'invite', 24 * 7), orgRow = await db.prepare('SELECT name FROM orgs WHERE id = ?').bind(u.org_id).first();
       const what = role === 'crew' ? 'see work orders and the cemetery map on your phone' : role === 'clerk' ? 'keep the cemetery register, burial requests and work orders' : 'manage the cemetery register, team and billing';
       const sent = await sendMail(env, { to: { email, name: clean(body.name) }, replyTo: { email: u.email, name: u.name }, fromName: `${u.name} via Yewkeep`,

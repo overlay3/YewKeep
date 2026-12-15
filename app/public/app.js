@@ -21,8 +21,12 @@ const sizeBand = (n) => (!n ? 'unknown' : n < 1000 ? 'under 1,000' : n < 5000 ? 
 const PRICE_C = { cemetery: { year: 468, month: 49 }, township: { year: 948, month: 99 } };
 function trackApi(path, method, body, data) {
   const plan = body?.plan, interval = body?.interval;
-  if (path === '/signup') { adsLead(); return track('sign_up', { method: 'email', plan: plan || 'volunteer', interval, cemetery_kind: body.kind, size_band: sizeBand(+body.size), records_source: body.records, sample: body.sample !== false }); }
-  if (path === '/login') return track('login', { method: 'email' });
+  if (path === '/signup') { if (data?.exists) return track('sign_up_existing'); adsLead(); return track('sign_up', { method: 'email', plan: plan || 'volunteer' }); }
+  if (path === '/login') return track(data?.link_sent ? 'login_link_requested' : 'login', { method: 'password' });
+  if (path === '/login/link') return track('login_link_requested');
+  if (path === '/login/link/verify') return track('login', { method: body?.token ? 'email_link' : 'email_code' });
+  if (path === '/setup') return track(body?.skip ? 'setup_skipped' : 'setup_done', { plan: body?.plan || 'unchanged', cemetery_kind: body?.kind || 'none', size_band: sizeBand(+body?.size), records_source: body?.records || 'none' });
+  if (path === '/account/password') return track('password_set');
   if (path === '/billing/trial') return track('trial_start', { plan });
   if (path === '/billing/checkout') return track('begin_checkout', { plan, interval, value: PRICE_C[plan]?.[interval], currency: 'USD', payment_type: 'card', items: planItem(plan, interval) });
   if (path === '/billing/invoice') return track('begin_checkout', { plan: body.plan, interval: body.interval, value: PRICE_C[body.plan]?.[body.interval], currency: 'USD', payment_type: 'invoice', items: planItem(body.plan, body.interval) });
@@ -71,7 +75,8 @@ function sprig(frac, full = false, cls = '', light = false) {
 }
 function grow(el, frac, full) { if (!el) return; const r = el.querySelector('.grow-r'); requestAnimationFrame(() => { r.style.transform = `translateY(${((1 - frac) * H).toFixed(0)}px)`; el.classList.toggle('full', !!full); }); }
 
-/* ---------- sign up: five short steps ---------- */
+/* ---------- sign up: an email, then five questions you can skip ---------- */
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const ICON = {
   church: 'M12 2v4M10 4h4M6 21V12l6-5 6 5v9M3 21h18M10 21v-4h4v4', township: 'M3 21h18M4 10h16M12 3l8 5H4l8-5zM6 10v8M10 10v8M14 10v8M18 10v8', city: 'M3 21h18M5 21V7l6-3v17M11 21V9h8v12M14 12h2M14 16h2M7 9h2M7 13h2M7 17h2',
   association: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M13 15.5c1-.4 2-.5 3-.5 3 0 6 2 6 5', private: 'M6 21V9a6 6 0 0 1 12 0v12M4 21h16M10 12h4M12 10v5', other: 'M5 12h.01M12 12h.01M19 12h.01M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0',
@@ -99,7 +104,7 @@ function planCards(sel, rec, iv) {
       <span class="pc-t">${k === 'volunteer' ? 'Free plan' : '30 days free, no card'}</span><i class="pc-c" aria-hidden="true"></i></button>`; }).join('')}</div>`;
 }
 const sizeAt = (v) => { const n = 25 * Math.pow(2000, v / 100); return n < 200 ? Math.round(n / 10) * 10 : n < 2000 ? Math.round(n / 50) * 50 : n < 20000 ? Math.round(n / 250) * 250 : Math.round(n / 1000) * 1000; };
-const W = { step: 0, dir: 1, kind: '', v: 52, records: '', org: '', cemetery: '', plan: '', locked: false, iv: 'year' };
+const W = { step: 0, dir: 1, kind: '', v: 52, sized: false, records: '', org: '', cemetery: '', name: '', plan: '', locked: false, iv: 'year' };
 const suggest = () => (W.locked ? W.plan : sizeAt(W.v) < 1000 ? 'volunteer' : ['township', 'city'].includes(W.kind) ? 'township' : 'cemetery');
 
 function stage(capB, capS, frac, full) {
@@ -107,18 +112,39 @@ function stage(capB, capS, frac, full) {
     <div class="grow">${sprig(frac, full, 'sway')}<div class="cap"><b id="capB">${capB}</b><span id="capS">${capS}</span></div></div></aside>`;
 }
 function signupView() {
-  const qp = new URLSearchParams(location.hash.split('?')[1] || '').get('plan');
+  const qp = hashParam('plan');
   if (qp && PLAN_LINE[qp] && !W.locked) { W.plan = qp; W.locked = true; }
-  app.innerHTML = `<div class="auth">${stage('Let\'s set up your cemetery', 'Five short questions. Each one grows the sprig.', fracAt(WIZ_Y[W.step]))}<section class="panelR"><div class="wiz" id="wiz"></div></section></div>`;
+  const planNote = W.locked && W.plan !== 'volunteer' ? `<p class="muted">${PLAN_LINE[W.plan][0]} plan: ${PLAN_LINE[W.plan][1].charAt(0).toLowerCase() + PLAN_LINE[W.plan][1].slice(1)}. No card today.</p>` : '';
+  app.innerHTML = `<div class="auth">${stage('Start for $0', 'Just your email. No card, no password.', fracAt(WIZ_Y[0]))}<section class="panelR"><div class="wiz"><form id="f" class="enter" novalidate>
+    <h1>Start your free account</h1><p class="sub">Enter your work email and you're in, with a sample cemetery to try. A few quick questions come next, and you can skip them.</p>
+    <label>Work email<input name="email" type="email" autocomplete="email" inputmode="email" required></label>${planNote}
+    <p class="terms">By starting you agree to the <a href="https://yewkeep.com/terms/" target="_blank" rel="noopener">terms</a> and <a href="https://yewkeep.com/privacy/" target="_blank" rel="noopener">privacy policy</a>.</p>
+    <p class="err" id="e" hidden></p><div class="nav"><a href="#login" class="muted">I already have an account</a><button class="pri" type="submit">Start for $0</button></div></form></div></section></div>`;
+  const f = $('#f'); f.email.focus();
+  f.addEventListener('submit', async (e) => { e.preventDefault(); const em = f.email.value.trim(), b = e.submitter, say = (m) => { $('#e').hidden = false; $('#e').textContent = m; };
+    if (!EMAIL_RE.test(em)) return say('Enter a valid email address.');
+    b.disabled = true;
+    try { const r = await post('/signup', { email: em, plan: W.locked ? W.plan : undefined, interval: W.iv });
+      if (r.exists) return linkSent(em, 'You already have an account, so we emailed you a sign-in code instead.');
+      me = null; W.step = 0; W.dir = 1; location.hash = '#setup'; }
+    catch (x) { say(x.message); b.disabled = false; } });
+}
+// The setup questions, asked once the account exists. Every answer is optional; skipping keeps what's set so far.
+function setupView() {
+  if (!W.plan && me.org.plan !== 'volunteer') { W.plan = me.org.plan; W.locked = true; }
+  app.innerHTML = `<div class="auth">${stage('You\'re in', 'Five quick questions set things up. Skip any time.', fracAt(WIZ_Y[W.step]))}<section class="panelR"><div class="wiz" id="wiz"></div></section></div>`;
   wizStep();
 }
+const STEP_NAMES = ['kind', 'size', 'records', 'names', 'plan'];
+const goHome = () => { me = null; W.step = 0; if (location.hash === '#register') route(); else location.hash = '#register'; };
+const setupAnswers = () => ({ kind: W.kind || undefined, size: W.sized ? sizeAt(W.v) : undefined, records: W.records || undefined, cemetery: W.cemetery || undefined, org: W.org || undefined, name: W.name || undefined, interval: W.iv });
 function wizStep() {
   const s = W.step, box = $('#wiz'), cls = reduce ? '' : W.dir > 0 ? 'enter' : 'back enter';
   grow($('.stage .sprig'), fracAt(WIZ_Y[s]));
-  const caps = [['Let\'s set up your cemetery', 'Five short questions. Each one grows the sprig.'], ['Every cemetery is different', 'Size sets your plan. You can change it any time.'], ['Your records, your way', 'Bring a file, a ledger or nothing at all.'], ['Name the gate', 'This is what your staff and families will see.'], ['Last step', 'Your account, then you\'re in.']][s];
+  const caps = [['You\'re in', 'Five quick questions set things up. Skip any time.'], ['Every cemetery is different', 'Size sets your plan. You can change it any time.'], ['Your records, your way', 'Bring a file, a ledger or nothing at all.'], ['Name the gate', 'This is what your staff and families will see.'], ['Last step', 'Pick a plan. Nothing is charged today.']][s];
   $('#capB').textContent = caps[0]; $('#capS').textContent = caps[1];
   const bar = `<div class="steps" aria-label="Step ${s + 1} of 5">${[0, 1, 2, 3, 4].map((i) => `<i class="${i < s ? 'on' : i === s ? 'now' : ''}"></i>`).join('')}</div>`;
-  const nav = (next = 'Continue', disabled = false) => `<div class="nav">${s ? '<button type="button" class="quiet" id="bk">Back</button>' : '<a href="#login" class="muted">I already have an account</a>'}<button class="pri" type="submit" ${disabled ? 'disabled' : ''}>${next}</button></div>`;
+  const nav = (next = 'Continue', disabled = false) => `<p class="forgot"><a href="#register" id="skip">Skip the questions for now</a></p><div class="nav">${s ? '<button type="button" class="quiet" id="bk">Back</button>' : '<span></span>'}<button class="pri" type="submit" ${disabled ? 'disabled' : ''}>${next}</button></div>`;
   let body = '';
   if (s === 0) body = `<h1>What do you look after?</h1><p class="sub">We'll set things up the way your kind of cemetery usually works.</p>
     <div class="choices">${KINDS.map(([k, t, d]) => `<button type="button" class="choice" data-k="${k}" aria-pressed="${W.kind === k}">${icon(k)}<span>${t}<small>${d}</small></span></button>`).join('')}</div>`;
@@ -133,46 +159,76 @@ function wizStep() {
       <text font-size="25" text-anchor="middle"><textPath href="#arc" startOffset="50%" id="gN">${esc(W.cemetery || 'Oak Hill Cemetery')}</textPath></text><text x="210" y="168" font-size="15" text-anchor="middle" style="font-family:var(--sans);font-weight:600;fill:#56635A" id="gO">${esc(W.org || 'Lima Township')}</text>
       <use href="/brand/sprites.svg#sprig" x="186" y="2" width="48" height="48" fill="#0B3A2C" style="--b:#A43A30"/></svg>
     <label>Cemetery name<input name="cemetery" id="iC" value="${esc(W.cemetery)}" placeholder="Oak Hill Cemetery" required autocomplete="off"></label>
-    <label>Township, church or organization<input name="org" id="iO" value="${esc(W.org)}" placeholder="Lima Township" required autocomplete="organization"></label>`;
-  if (s === 4) { const pl = W.plan || suggest(); W.plan = pl; body = `<h1>Pick a plan, then you're in</h1><p class="sub">Nothing is charged today. Paid plans start with 30 days free, and you can switch any time.</p>
-    <div id="pc">${planCards(pl, suggest(), W.iv)}</div>
-    <div class="row2"><label>Your name<input name="name" autocomplete="name" required></label><label>Work email<input name="email" type="email" autocomplete="email" required></label></div>
-    <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
-    <label class="chk"><input type="checkbox" name="sample" checked> Add a sample cemetery so I can try everything first</label><p class="terms">By creating an account you agree to the <a href="https://yewkeep.com/terms/" target="_blank" rel="noopener">terms</a> and <a href="https://yewkeep.com/privacy/" target="_blank" rel="noopener">privacy policy</a>.</p><p class="err" id="e" hidden></p>`; }
-  box.innerHTML = `${bar}<form id="wf" class="${cls}" novalidate>${body}${nav(s === 4 ? `Create ${esc(W.cemetery || 'my cemetery')}` : 'Continue', (s === 0 && !W.kind) || (s === 2 && !W.records))}</form>`;
-  const f = $('#wf'), go = (d) => { W.dir = d; W.step = Math.max(0, Math.min(4, W.step + d)); wizStep(); };
+    <label>Township, church or organization<input name="org" id="iO" value="${esc(W.org)}" placeholder="Lima Township" required autocomplete="organization"></label>
+    <label>Your name<input name="name" id="iN" value="${esc(W.name)}" autocomplete="name"></label>`;
+  if (s === 4) { const pl = W.plan || suggest(); W.plan = pl; body = `<h1>Pick a plan</h1><p class="sub">Nothing is charged today. Paid plans start with 30 days free, and you can switch any time.</p>
+    <div id="pc">${planCards(pl, suggest(), W.iv)}</div><p class="err" id="e" hidden></p>`; }
+  box.innerHTML = `${bar}<form id="wf" class="${cls}" novalidate>${body}${nav(s === 4 ? 'Finish setup' : 'Continue', (s === 0 && !W.kind) || (s === 2 && !W.records))}</form>`;
+  const f = $('#wf'), go = (d) => { if (d > 0) { track('signup_step', { step: s + 1, step_name: STEP_NAMES[s] }); if (s === 1) W.sized = true; } W.dir = d; W.step = Math.max(0, Math.min(4, W.step + d)); wizStep(); };
   const bk = $('#bk'); if (bk) bk.onclick = () => go(-1);
+  $('#skip').onclick = (e) => { e.preventDefault(); guard(null, async () => { await post('/setup', { ...setupAnswers(), plan: W.locked ? W.plan : undefined, skip: true, skipped_at: STEP_NAMES[s] }); goHome(); }); };
   if (s === 0) $$('[data-k]').forEach((b) => (b.onclick = () => { W.kind = b.dataset.k; $$('[data-k]').forEach((x) => x.setAttribute('aria-pressed', x === b)); setTimeout(() => go(1), reduce ? 0 : 220); }));
   if (s === 2) $$('[data-r]').forEach((b) => (b.onclick = () => { W.records = b.dataset.r; $$('[data-r]').forEach((x) => x.setAttribute('aria-pressed', x === b)); const nn = $('#nn'); nn.hidden = false; nn.textContent = NEXT[W.records]; f.querySelector('[type=submit]').disabled = false; }));
   if (s === 1) {
     const paint = () => { const n = sizeAt(W.v), cells = $$('#plots i'), lit = Math.max(1, Math.round((W.v / 100) * cells.length));
       $('#szN').innerHTML = `${n.toLocaleString('en-US')}<small>spaces</small>`; cells.forEach((c, i) => { c.classList.toggle('f', i < lit); c.classList.toggle('r', i < lit && i % 3 === 1); });
       const pl = suggest(); $('#sgB').textContent = `${PLAN_LINE[pl][0]} plan`; $('#sgS').textContent = PLAN_LINE[pl][1]; };
-    $('#sz').addEventListener('input', (e) => { W.v = +e.target.value; if (!W.locked) W.plan = ''; paint(); }); paint();
+    $('#sz').addEventListener('input', (e) => { W.v = +e.target.value; W.sized = true; if (!W.locked) W.plan = ''; paint(); }); paint();
   }
   if (s === 4) { const wire = () => { $$('#pc [data-plan]').forEach((b) => (b.onclick = () => { W.plan = b.dataset.plan; W.locked = true; $('#pc').innerHTML = planCards(W.plan, suggest(), W.iv); wire(); })); $$('#pc [data-iv]').forEach((b) => (b.onclick = () => { W.iv = b.dataset.iv; $('#pc').innerHTML = planCards(W.plan, suggest(), W.iv); wire(); })); }; wire(); }
-  if (s === 3) { $('#iC').addEventListener('input', (e) => { W.cemetery = e.target.value; $('#gN').textContent = W.cemetery || 'Oak Hill Cemetery'; }); $('#iO').addEventListener('input', (e) => { W.org = e.target.value; $('#gO').textContent = W.org || 'Lima Township'; }); }
+  if (s === 3) { $('#iC').addEventListener('input', (e) => { W.cemetery = e.target.value; $('#gN').textContent = W.cemetery || 'Oak Hill Cemetery'; }); $('#iO').addEventListener('input', (e) => { W.org = e.target.value; $('#gO').textContent = W.org || 'Lima Township'; }); $('#iN').addEventListener('input', (e) => { W.name = e.target.value; }); }
   f.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (s === 3) { W.cemetery = $('#iC').value.trim(); W.org = $('#iO').value.trim(); if (!W.cemetery || !W.org) { (W.cemetery ? $('#iO') : $('#iC')).focus(); toast('Add both names to continue.'); return; } }
+    if (s === 3) { W.cemetery = $('#iC').value.trim(); W.org = $('#iO').value.trim(); W.name = $('#iN').value.trim(); if (!W.cemetery || !W.org) { (W.cemetery ? $('#iO') : $('#iC')).focus(); toast('Add both names to continue, or skip the questions for now.'); return; } }
     if (s < 4) return go(1);
-    const d = formData(f), b = f.querySelector('[type=submit]'); b.disabled = true;
+    const b = f.querySelector('[type=submit]'); b.disabled = true;
     try {
-      await post('/signup', { ...d, plan: W.plan || suggest(), interval: W.iv, sample: !!f.sample.checked, org: W.org, cemetery: W.cemetery, kind: W.kind, size: sizeAt(W.v), records: W.records });
-      grow($('.stage .sprig'), 1, true); $('#capB').textContent = `${W.cemetery} is ready`; $('#capS').textContent = 'Taking you in.';
-      box.innerHTML = `<div class="done-burst enter"><h1>Welcome to Yewkeep</h1><p class="sub">${esc(W.cemetery)} is set up. We'll walk you through your first burial on the sample section.</p></div>`;
-      setTimeout(() => { me = null; location.hash = '#register'; }, reduce ? 300 : 1500);
+      track('signup_step', { step: 5, step_name: 'plan' });
+      await post('/setup', { ...setupAnswers(), plan: W.plan || suggest() });
+      grow($('.stage .sprig'), 1, true); $('#capB').textContent = `${W.cemetery || 'Your cemetery'} is ready`; $('#capS').textContent = 'Taking you in.';
+      box.innerHTML = `<div class="done-burst enter"><h1>Welcome to Yewkeep</h1><p class="sub">${esc(W.cemetery || 'Your cemetery')} is set up. We'll walk you through your first burial on the sample section.</p></div>`;
+      setTimeout(goHome, reduce ? 300 : 1500);
     } catch (x) { $('#e').hidden = false; $('#e').textContent = x.message; b.disabled = false; }
   });
   const first = f.querySelector('[aria-pressed=true], input, .choice'); if (first && s) first.focus({ preventScroll: true });
 }
-function loginView() {
+// Sign in with a code or link sent by email; a password still works for anyone who has one.
+function loginView(pwMode = false) {
   app.innerHTML = `<div class="auth">${stage('Welcome back', 'Your register, requests and crew list are where you left them.', 1, true)}<section class="panelR"><div class="wiz"><form id="f" class="enter" novalidate><h1>Sign in</h1>
-    <label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-    <p class="forgot"><a href="#forgot">Forgot your password?</a> · <a href="#funeral-home">Funeral home? Create a free account</a></p>
-    <p class="err" id="e" hidden></p><div class="nav"><a href="#signup">Set up a new cemetery for $0</a><button class="pri" type="submit">Sign in</button></div></form></div></section></div>`;
-  $('#f').addEventListener('submit', async (e) => { e.preventDefault(); const b = e.submitter; b.disabled = true;
-    try { const r = await post('/login', formData(e.target)); if (r.two_step) return codeStep(r.challenge, () => { location.hash = '#register'; route(); }); me = null; location.hash = '#register'; route(); } catch (x) { $('#e').hidden = false; $('#e').textContent = x.message; } finally { b.disabled = false; } });
+    ${pwMode ? '' : '<p class="sub">Enter your email and we\'ll send you a sign-in code. No password needed.</p>'}
+    <label>Email<input name="email" type="email" autocomplete="email" inputmode="email" required></label>${pwMode ? '<label>Password<input name="password" type="password" autocomplete="current-password" required></label>' : ''}
+    <p class="forgot">${pwMode ? '<a href="#login" id="sw">Email me a code instead</a> · <a href="#forgot">Forgot your password?</a>' : '<a href="#login" id="sw">Use a password instead</a>'} · <a href="#funeral-home">Funeral home? Create a free account</a></p>
+    <p class="err" id="e" hidden></p><div class="nav"><a href="#signup">Set up a new cemetery for $0</a><button class="pri" type="submit">${pwMode ? 'Sign in' : 'Email me a code'}</button></div></form></div></section></div>`;
+  const f = $('#f'); f.email.focus();
+  $('#sw').onclick = (e) => { e.preventDefault(); const em = f.email.value; loginView(!pwMode); $('#f').email.value = em; if (em) ($('#f').password || $('#f').email).focus(); };
+  f.addEventListener('submit', async (e) => { e.preventDefault(); const b = e.submitter, em = f.email.value.trim(), say = (m) => { $('#e').hidden = false; $('#e').textContent = m; };
+    if (!EMAIL_RE.test(em)) return say('Enter a valid email address.');
+    b.disabled = true;
+    try {
+      if (!pwMode) { await post('/login/link', { email: em }); return linkSent(em); }
+      const r = await post('/login', { email: em, password: f.password.value });
+      if (r.link_sent) return linkSent(em, 'This account signs in with emailed codes, so we sent you one.');
+      if (r.two_step) return codeStep(r.challenge, () => { location.hash = '#register'; route(); });
+      me = null; location.hash = '#register'; route();
+    } catch (x) { say(x.message); } finally { if (b.isConnected) b.disabled = false; } });
+}
+function linkSent(email, lead) {
+  $('.wiz').innerHTML = `<form id="f3" class="enter" novalidate><h1>Check your email</h1><p>${lead ? esc(lead) + ' ' : ''}We sent a six-digit code and a sign-in button to <b>${esc(email)}</b>. Enter the code here, or use the button in the email.</p>
+    <label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required placeholder="123456"></label>
+    <p class="forgot">Nothing after a minute or two? Check spam or promotions, or <a href="#login" id="again">send a new code</a>.</p>
+    <p class="err" id="e" hidden></p><div class="nav"><a href="#login" id="other">Use a different email</a><button class="pri" type="submit">Sign in</button></div></form>`;
+  const f = $('#f3'); f.code.focus();
+  $('#again').onclick = (e) => { e.preventDefault(); guard(null, async () => { await post('/login/link', { email }); toast('A new code is on its way.'); }); };
+  $('#other').onclick = (e) => { e.preventDefault(); history.replaceState(null, '', '#login'); loginView(); };
+  f.addEventListener('submit', async (e) => { e.preventDefault(); const b = e.submitter; b.disabled = true;
+    try { const r = await post('/login/link/verify', { email, code: f.code.value }); if (r.two_step) return codeStep(r.challenge, () => { location.hash = '#register'; route(); }); me = null; history.replaceState(null, '', '#register'); route(); }
+    catch (x) { $('#e').hidden = false; $('#e').textContent = x.message; b.disabled = false; f.code.select(); } });
+}
+// The button in a sign-in email lands here.
+async function signinView() {
+  app.innerHTML = `<div class="auth">${stage('Welcome back', 'Signing you in.', 1, true)}<section class="panelR"><div class="wiz"><h1>Signing you in</h1><p class="muted">One moment.</p></div></section></div>`;
+  try { const r = await post('/login/link/verify', { token: hashParam('t') }); if (r.two_step) return codeStep(r.challenge, () => { history.replaceState(null, '', '#register'); route(); }); me = null; history.replaceState(null, '', '#register'); route(); }
+  catch (x) { history.replaceState(null, '', '#login'); loginView(); $('#e').hidden = false; $('#e').textContent = `${x.message} Enter your email and we'll send a new code.`; }
 }
 // The second step of sign-in: a code from the authenticator app, or a recovery code.
 function codeStep(challenge, done) {
@@ -237,7 +293,11 @@ const empty = (t) => `<div class="empty">${sprig(1, true)}${t}</div>`;
 const loadQr = () => (window.qrcode ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/vendor/qrcode.js'; sc.onload = ok; sc.onerror = no; document.head.append(sc); }));
 async function accountView(step) {
   const d = await api('/account/two-step'), req = me.user.two_step_required;
-  const intro = '<p>After your password, Yewkeep asks for a six-digit code from an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or 1Password. Someone who learns your password still can\'t get in.</p>';
+  const intro = '<p>After you sign in, Yewkeep asks for a six-digit code from an authenticator app on your phone, such as Google Authenticator, Microsoft Authenticator or 1Password. Someone who gets into your email or learns your password still can\'t get in.</p>';
+  const noPw = me.user.pw_set === 0;
+  const pw = `<div class="card form"><div class="head"><h2>Password</h2>${chipText(noPw ? 'None' : 'Set', !noPw)}</div><p>${noPw ? 'You sign in with a code we email you, so you don\'t need a password. Set one if you\'d rather type a password on your own computer.' : 'You can also sign in with a code we email you.'}</p>
+    <form class="form" id="pwF">${noPw ? '<label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>' : '<div class="row2"><label>Current password<input name="current" type="password" autocomplete="current-password" required></label><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label></div>'}
+    <div class="acts"><button type="submit">${noPw ? 'Set a password' : 'Change password'}</button></div></form></div>`;
   const off = `<div class="card form" id="ts"><div class="head"><h2>Two-step sign-in</h2>${chipText('Off')}</div>${intro}<div class="acts"><button class="pri" type="button" id="tsOn">Turn on two-step sign-in</button></div></div>`;
   const on = `<div class="card form" id="ts"><div class="head"><h2>Two-step sign-in</h2>${chipText('On', true)}</div><p>You'll be asked for a code from your authenticator app each time you sign in on a new device. You have ${d.recovery_left} recovery code${d.recovery_left === 1 ? '' : 's'} left.</p>
     <div class="acts"><button type="button" id="tsNew">Make new recovery codes</button>${d.required ? '' : '<button type="button" class="quiet" id="tsOff">Turn it off</button>'}</div><div id="tsX"></div></div>`;
@@ -246,7 +306,9 @@ async function accountView(step) {
     <div class="acts"><button type="button" id="tsReq" ${!d.on && !d.required ? 'disabled title="Turn it on for yourself first"' : ''}>${d.required ? 'Make it optional' : 'Require two-step sign-in'}</button></div>${!d.on && !d.required ? '<p class="muted">Turn it on for yourself first, so you can\'t be locked out.</p>' : ''}</div>` : '';
   shell('account', `<div class="head"><div><h1>Your sign-in</h1><p>${esc(me.user.email)}</p></div></div>
     ${req ? `<div class="card" style="border-color:var(--flag)"><b>${esc(me.org.name)} requires two-step sign-in.</b> Turn it on below to keep using Yewkeep. It takes about a minute.</div>` : ''}
-    <div class="stack" style="display:grid;gap:18px;max-width:720px">${d.on ? on : off}${adm}</div>`);
+    <div class="stack" style="display:grid;gap:18px;max-width:720px">${d.on ? on : off}${adm}${pw}</div>`);
+  $('#pwF').addEventListener('submit', (e) => { e.preventDefault(); const fd = formData(e.target); if ((fd.password || '').length < 8) return toast('Use at least 8 characters.');
+    guard(e.submitter, async () => { await post('/account/password', fd); me = await api('/me'); toast(noPw ? 'Password set. You can still sign in with an emailed code.' : 'Password changed. Other devices were signed out.'); accountView(); }); });
   const ts = $('#ts');
   const showCodes = (codes, after) => {
     const txt = `Yewkeep recovery codes for ${me.user.email}\nEach code works once. Use one if you can't get a code from your app.\n\n${codes.join('\n')}\n`;
@@ -274,8 +336,8 @@ async function accountView(step) {
     }); });
   });
   if ($('#tsNew')) $('#tsNew').onclick = () => askCode('Enter the code your app shows now', async (f) => { const x = await post('/account/two-step/recovery', { code: f.code.value }); showCodes(x.recovery, () => { toast('New recovery codes saved. The old ones no longer work.'); accountView(); }); });
-  if ($('#tsOff')) $('#tsOff').onclick = () => { $('#tsX').innerHTML = `<form class="form" id="tsF"><label>Enter your password to turn it off<input name="password" type="password" autocomplete="current-password" required></label><div class="acts"><button type="submit">Turn off two-step sign-in</button></div></form>`;
-    $('#tsF').password.focus(); $('#tsF').addEventListener('submit', (e) => { e.preventDefault(); guard(e.submitter, async () => { await post('/account/two-step/disable', { password: $('#tsF').password.value }); me = await api('/me'); toast('Two-step sign-in is off.'); accountView(); }); }); };
+  if ($('#tsOff')) $('#tsOff').onclick = () => { $('#tsX').innerHTML = `<form class="form" id="tsF">${noPw ? '<label>Enter the code your app shows now to turn it off<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>' : '<label>Enter your password to turn it off<input name="password" type="password" autocomplete="current-password" required></label>'}<div class="acts"><button type="submit">Turn off two-step sign-in</button></div></form>`;
+    const tf = $('#tsF'); (tf.code || tf.password).focus(); tf.addEventListener('submit', (e) => { e.preventDefault(); guard(e.submitter, async () => { await post('/account/two-step/disable', noPw ? { code: tf.code.value } : { password: tf.password.value }); me = await api('/me'); toast('Two-step sign-in is off.'); accountView(); }); }); };
   if ($('#tsReq')) $('#tsReq').onclick = () => guard($('#tsReq'), async () => { await post('/account/two-step/require', { on: !d.required }); toast(d.required ? 'Two-step sign-in is now optional.' : 'Two-step sign-in is now required for everyone.'); accountView(); });
 }
 const chipText = (t, good) => `<span style="display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;${good ? 'background:#E6EEDB;color:#3F5A1E' : 'background:#F1ECE3;color:#5B6660'}">${t}</span>`;
@@ -1103,6 +1165,7 @@ async function route() {
   $('#spot')?.remove(); $('#coach')?.remove();
   if (h === 'signup') return signupView();
   if (h === 'login') return loginView();
+  if (h === 'signin') return signinView();
   if (h === 'forgot') return forgotView();
   if (h === 'reset') return resetView();
   if (h === 'verify') return verifyView();
@@ -1110,6 +1173,7 @@ async function route() {
   try { if (!me) me = await api('/me'); } catch { return; }
   if (me.cemetery?.id && view.cem !== me.cemetery.id) { view.cem = me.cemetery.id; try { localStorage.setItem(CEM_KEY, view.cem); } catch (e) { /* private mode */ } }
   if (me.org.type === 'funeral_home') return partnerRoute(h);
+  if (me.setup_pending && !me.user.two_step_required) return setupView();
   const crew = me.user.role === 'crew';
   const views = { account: accountView, register: registerView, map: cemMapView, requests: requestsView, work: workView, payments: paymentsView, public: publicView, import: importView, activity: activityView, team: teamView, billing: billingView };
   let v = crew ? (h === 'map' ? 'map' : h === 'account' ? 'account' : 'work') : views[h] ? h : 'register'; if (v === 'billing' && me.user.role !== 'admin') v = 'register';

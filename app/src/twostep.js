@@ -50,7 +50,7 @@ export async function startChallenge(db, userId) {
 export async function finishChallenge(db, challenge, code) {
   const h = await sha256(String(challenge || ''));
   const row = await db.prepare("SELECT t.token_hash, t.user_id, t.expires_at, t.used_at, t.tries, u.totp_secret, u.recovery FROM tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ? AND t.kind = 'mfa'").bind(h).first();
-  if (!row || row.used_at || row.expires_at < new Date().toISOString() || row.tries >= 5) return { error: 'That sign-in has expired. Enter your email and password again.', status: 410 };
+  if (!row || row.used_at || row.expires_at < new Date().toISOString() || row.tries >= 5) return { error: 'That sign-in has expired. Sign in again.', status: 410 };
   const raw = String(code || '').trim().toLowerCase();
   let ok = await checkCode(row.totp_secret, raw), recovery = null;
   if (!ok && /^[a-z2-7]{4}-?[a-z2-7]{4}$/.test(raw)) {
@@ -59,7 +59,7 @@ export async function finishChallenge(db, challenge, code) {
   }
   if (!ok) {
     await db.prepare('UPDATE tokens SET tries = tries + 1 WHERE token_hash = ?').bind(h).run();
-    return { error: row.tries >= 4 ? 'That code didn\'t match, and that was the last try. Enter your email and password again.' : 'That code didn\'t match. Check the time on your phone and try the newest code.', status: 401 };
+    return { error: row.tries >= 4 ? 'That code didn\'t match, and that was the last try. Sign in again.' : 'That code didn\'t match. Check the time on your phone and try the newest code.', status: 401 };
   }
   const stmts = [db.prepare("UPDATE tokens SET used_at = datetime('now') WHERE token_hash = ?").bind(h)];
   if (recovery) stmts.push(db.prepare('UPDATE users SET recovery = ? WHERE id = ?').bind(JSON.stringify(recovery), row.user_id));
@@ -101,7 +101,8 @@ export async function twoStepApi(p, m, body, { db, u, org, J, err, log, checkPas
   if (p === '/account/two-step/disable' && m === 'POST') {
     if (!me.totp_secret) return J({ ok: true });
     if (org?.require_two_step) return err('Your account requires two-step sign-in, so it can\'t be turned off. An admin can change that.', 403);
-    if (!(await checkPassword(body.password))) return err('That password isn\'t right.', 401);
+    // Someone who signs in with emailed links has no password to confirm with, so the app's current code does it.
+    if (u.pw_set === 0 ? !(await checkCode(me.totp_secret, body.code)) : !(await checkPassword(body.password))) return err(u.pw_set === 0 ? 'That code didn\'t match. Enter the six-digit code your app shows now.' : 'That password isn\'t right.', 401);
     await db.prepare('UPDATE users SET totp_secret = NULL, totp_pending = NULL, recovery = NULL WHERE id = ?').bind(u.id).run();
     await log('user', u.id, 'two-step off', `${u.name} turned off two-step sign-in`);
     return J({ ok: true });
