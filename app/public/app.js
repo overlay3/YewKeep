@@ -457,7 +457,7 @@ function openChecklist() {
   $('#cx').onclick = close;
   $$('[data-go]', m).forEach((b) => (b.onclick = async () => { close(); if (ob.dismissed) ob = await post('/onboarding', { dismissed: false }); location.hash = '#' + STEPS[b.dataset.go][2]; coach(); }));
   const t = $('#tipsOn', m); if (t) t.onclick = async () => { ob = await post('/onboarding', { dismissed: false }); close(); coach(); };
-  const c = $('#clr', m); if (c) c.onclick = () => guard(c, async () => { const r = await post('/sample/clear'); toast(`Removed ${r.removed} sample spaces.`); close(); route(); });
+  const c = $('#clr', m); if (c) c.onclick = () => guard(c, async () => { const r = await post('/sample/clear'); toast(`Removed ${r.removed} sample spaces.${r.kept ? ` Kept ${r.kept} you edited, without the sample names.` : ''}`); close(); route(); });
 }
 function celebrate() {
   const m = document.createElement('div'); m.className = 'modal';
@@ -538,7 +538,7 @@ async function spaceDetail(id) {
   view.open = id; $$('tr[data-id]').forEach((r) => r.classList.toggle('on', r.dataset.id === id));
   const d = await api('/spaces/' + id), s = d.space;
   $('#detail').innerHTML = `<div class="card form"><div class="head"><h2 class="serif" style="font-size:28px;color:var(--ever)">${esc(s.label)}</h2>${chip(s.status)}</div>
-    <dl><dt>Capacity</dt><dd>${d.interments.length} of ${s.capacity} used</dd><dt>Source</dt><dd>${esc(s.source || '')}</dd>${s.notes ? `<dt>Notes</dt><dd>${esc(s.notes)}</dd>` : ''}</dl>
+    <dl><dt>Capacity</dt><dd>${d.interments.length} of ${s.capacity} used</dd><dt>Source</dt><dd>${esc(s.source || '')}${s.source === 'Sample data' && me.user.role !== 'crew' ? '<small class="muted" style="display:block">A sample grave to practice on. If you edit it, it becomes your record and stays when you remove the sample.</small>' : ''}</dd>${s.notes ? `<dt>Notes</dt><dd>${esc(s.notes)}</dd>` : ''}</dl>
     <div><b>Rights holders</b><ul class="list">${d.holders.map((h) => `<li>${esc(h.name)}<small>${h.since ? 'Since ' + esc(h.since) : ''}${h.ended ? ', ended ' + esc(h.ended) : ''}${h.source ? ' · ' + esc(h.source) : ''}${h.certificate ? ` · Certificate ${esc(h.certificate)}${h.certificate_on ? ', issued ' + esc(h.certificate_on) : ''}` : ''}</small></li>`).join('') || '<li class="muted">None on record</li>'}</ul>${certActions(d)}</div>
     <div><b>Interments</b><ul class="list">${d.interments.map((i) => `<li>${esc(i.name)}<small>${[i.born && i.died ? `${esc(i.born)} to ${esc(i.died)}` : '', i.interred_on ? 'buried ' + esc(i.interred_on) : '', i.source ? esc(i.source) : ''].filter(Boolean).join(' · ')}</small>${me.user.role !== 'crew' && i.id ? `<button type="button" class="sm quiet hide-btn" data-hide="${i.id}" data-on="${i.hidden ? 1 : 0}">${i.hidden ? 'Hidden from grave search · Show' : 'Hide from grave search'}</button>` : ''}</li>`).join('') || '<li class="muted">None</li>'}</ul></div>
     <div><b>Work orders</b><ul class="list">${d.work_orders.map((w) => `<li>WO-${w.number} ${esc(w.kind)} ${chip(w.status)}<small>${when(w.scheduled_for)}</small></li>`).join('') || '<li class="muted">None</li>'}</ul></div>
