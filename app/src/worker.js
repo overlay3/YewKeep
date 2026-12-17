@@ -31,12 +31,16 @@ async function newSession(db, userId) {
 async function currentUser(req, db) {
   const m = (req.headers.get('cookie') || '').match(/(?:^|;\s*)sid=([a-f0-9]{64})/);
   if (!m) return null;
-  return db.prepare(`SELECT u.id, u.org_id, u.name, u.email, u.role, u.pw_set, s.token AS sid, (u.totp_secret IS NOT NULL) AS two_step, o.name AS org_name, o.plan, o.trial_ends, o.type AS org_type
+  return db.prepare(`SELECT u.id, u.org_id, u.name, u.email, u.role, u.pw_set, u.last_seen_at, s.token AS sid, (u.totp_secret IS NOT NULL) AS two_step, o.name AS org_name, o.plan, o.trial_ends, o.type AS org_type
     FROM sessions s JOIN users u ON u.id = s.user_id JOIN orgs o ON o.id = u.org_id
     WHERE s.token = ? AND s.expires_at > ?`).bind(m[1], new Date().toISOString()).first();
 }
 const log = (db, u, entity, id, action, detail = '') =>
   db.prepare('INSERT INTO events (org_id, actor, entity, entity_id, action, detail) VALUES (?, ?, ?, ?, ?, ?)').bind(u.org_id, u.name, entity, id, action, detail).run();
+// A sample grave someone edits becomes their own record: it keeps their changes when the sample is removed.
+// The guard on source makes this a no-op for graves that aren't (or are no longer) sample data.
+const adoptSample = (db, u, id) =>
+  db.prepare("UPDATE spaces SET source = ?, from_sample = 1 WHERE id = ? AND source = 'Sample data'").bind(`Edited by ${u.name}, started as sample data`, id);
 
 // A new user who sets their own password from an emailed link. Returns the link token.
 async function makeInvitedUser(db, orgId, email, name, role) {
@@ -416,6 +420,9 @@ async function api(req, env, url) {
 
   const u = await currentUser(req, db);
   if (!u) return err('Sign in to continue.', 401);
+  // Remember when each person last used the app, at most every five minutes.
+  const seenCutoff = new Date(Date.now() - 3e5).toISOString().replace('T', ' ').slice(0, 19);
+  if (!u.last_seen_at || u.last_seen_at < seenCutoff) await db.prepare("UPDATE users SET last_seen_at = datetime('now') WHERE id = ?").bind(u.id).run().catch(() => {});
   const makeUser = (orgId, email, name, role) => makeInvitedUser(db, orgId, email, name, role);
   if (p.startsWith('/account/two-step')) {
     return twoStepApi(p, m, body, { db, u, J, err, org: await db.prepare('SELECT id, require_two_step FROM orgs WHERE id = ?').bind(u.org_id).first(), log: (e, id, a, d) => log(db, u, e, id, a, d),
@@ -505,7 +512,7 @@ async function api(req, env, url) {
       one("SELECT 1 FROM requests WHERE org_id = ? AND status != 'new' LIMIT 1"),
       one("SELECT 1 FROM work_orders WHERE org_id = ? AND status IN ('opened', 'closed', 'posted') LIMIT 1"),
       one("SELECT 1 FROM work_orders WHERE org_id = ? AND status = 'posted' LIMIT 1"),
-      one("SELECT 1 FROM spaces WHERE org_id = ? AND source != 'Sample data' LIMIT 1"),
+      one("SELECT 1 FROM spaces WHERE org_id = ? AND source != 'Sample data' AND from_sample = 0 LIMIT 1"),
       db.prepare('SELECT COUNT(*) AS n FROM users WHERE org_id = ?').bind(u.org_id).first().then((r) => r.n > 1),
       db.prepare("SELECT COUNT(*) AS n FROM spaces WHERE org_id = ? AND source = 'Sample data'").bind(u.org_id).first().then((r) => r.n),
     ]);
@@ -514,11 +521,23 @@ async function api(req, env, url) {
   }
   if (p === '/sample/clear' && m === 'POST' && u.role === 'admin') {
     const ids = (await db.prepare("SELECT id FROM spaces WHERE org_id = ? AND source = 'Sample data'").bind(u.org_id).all()).results.map((r) => r.id);
-    const st = [db.prepare("DELETE FROM requests WHERE org_id = ? AND (from_name LIKE '%(sample)' OR space_id IN (SELECT id FROM spaces WHERE source = 'Sample data' AND org_id = ?))").bind(u.org_id, u.org_id)];
-    for (const id of ids) st.push(db.prepare('DELETE FROM work_orders WHERE space_id = ?').bind(id), db.prepare('DELETE FROM holders WHERE space_id = ?').bind(id), db.prepare('DELETE FROM interments WHERE space_id = ?').bind(id), db.prepare('DELETE FROM spaces WHERE id = ?').bind(id));
+    const kept = (await db.prepare('SELECT COUNT(*) AS n FROM spaces WHERE org_id = ? AND from_sample = 1').bind(u.org_id).first()).n;
+    const SAMPLE_REQ = "SELECT id FROM requests WHERE org_id = ? AND (from_name LIKE '%(sample)' OR space_id IN (SELECT id FROM spaces WHERE source = 'Sample data' AND org_id = ?))";
+    const ADOPTED = 'SELECT id FROM spaces WHERE org_id = ? AND from_sample = 1';
+    const st = [
+      // Graves someone edited stay as their records; only the sample names on them go,
+      // including a burial posted from the sample request's work order.
+      db.prepare(`DELETE FROM interments WHERE org_id = ? AND space_id IN (${ADOPTED}) AND (source = 'Sample data'
+        OR source IN (SELECT 'WO-' || w.number FROM work_orders w WHERE w.org_id = ? AND w.request_id IN (${SAMPLE_REQ})))`).bind(u.org_id, u.org_id, u.org_id, u.org_id, u.org_id),
+      db.prepare(`DELETE FROM holders WHERE org_id = ? AND space_id IN (${ADOPTED}) AND source = 'Sample data'`).bind(u.org_id, u.org_id),
+      // Work orders before requests: a work order points at the request it came from.
+      db.prepare(`DELETE FROM work_orders WHERE org_id = ? AND (request_id IN (${SAMPLE_REQ}) OR space_id IN (SELECT id FROM spaces WHERE source = 'Sample data' AND org_id = ?))`).bind(u.org_id, u.org_id, u.org_id, u.org_id),
+      db.prepare(`DELETE FROM requests WHERE id IN (${SAMPLE_REQ})`).bind(u.org_id, u.org_id),
+    ];
+    for (const id of ids) st.push(db.prepare('DELETE FROM holders WHERE space_id = ?').bind(id), db.prepare('DELETE FROM interments WHERE space_id = ?').bind(id), db.prepare('DELETE FROM spaces WHERE id = ?').bind(id));
     for (let i = 0; i < st.length; i += 90) await db.batch(st.slice(i, i + 90));
-    await log(db, u, 'org', org.id, 'sample cleared', `Removed ${ids.length} sample spaces and their sample requests and work orders`);
-    return J({ removed: ids.length });
+    await log(db, u, 'org', org.id, 'sample cleared', `Removed ${ids.length} sample spaces and their sample requests and work orders${kept ? `; kept ${kept} edited ${kept === 1 ? 'grave' : 'graves'} as your records, without the sample names` : ''}`);
+    return J({ removed: ids.length, kept });
   }
   if (p === '/uploads' && !isCrew) {
     if (m === 'POST') {
@@ -573,6 +592,7 @@ async function api(req, env, url) {
         what.push(`rights transferred to ${clean(body.holder)}`);
         if (sp.status === 'available') await db.prepare("UPDATE spaces SET status = 'rights', updated_at = datetime('now') WHERE id = ?").bind(sp.id).run();
       }
+      if (what.length && sp.source === 'Sample data') { await adoptSample(db, u, sp.id).run(); what.push('now kept as your record'); }
       if (what.length) await log(db, u, 'space', sp.id, 'updated', `${sp.label}: ${what.join(', ')}`);
     }
     const [h, i, w, e, sl] = await Promise.all([
@@ -648,6 +668,7 @@ async function api(req, env, url) {
         if (d.deceased && t.existing && (await db.prepare('SELECT 1 FROM interments WHERE space_id = ? AND name = ?').bind(t.id, d.deceased).first())) continue;
         if (d.deceased) { t.levels = (t.levels || 1) + 1; st.push(db.prepare('INSERT INTO interments (id, org_id, space_id, name, born, died, interred_on, level, source) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(uid(), u.org_id, t.id, d.deceased, d.born, d.died, d.interred_on, Math.min(t.levels, 4), `${src}, row ${r.row}`)); if (t.levels <= 4) st.push(db.prepare("UPDATE spaces SET capacity = MAX(capacity, ?), status = 'interred' WHERE id = ?").bind(Math.min(t.levels, 4), t.id)); filled++; }
         if (d.holder && !t.holder) { t.holder = true; st.push(db.prepare('INSERT INTO holders (id, org_id, space_id, name, source) VALUES (?, ?, ?, ?, ?)').bind(uid(), u.org_id, t.id, d.holder, `${src}, row ${r.row}`)); }
+        if (t.existing && (d.deceased || d.holder)) st.push(adoptSample(db, u, t.id));
         continue;
       }
       const d = r.data, status = STATUSES.includes(d.status) ? d.status : d.deceased ? 'interred' : d.holder ? 'rights' : 'unknown';
@@ -665,6 +686,7 @@ async function api(req, env, url) {
           if (['unknown', 'rights'].includes(sp.status)) st.push(db.prepare("UPDATE spaces SET status = 'interred', updated_at = datetime('now') WHERE id = ?").bind(sp.id));
           filled++;
         }
+        if (d.holder || d.deceased) st.push(adoptSample(db, u, sp.id));
       }
     }
     st.push(db.prepare("UPDATE imports SET status = 'committed' WHERE id = ?").bind(imp.id));
