@@ -65,13 +65,15 @@ async function guard(btn, fn) { if (btn) btn.disabled = true; try { await fn(); 
 
 /* ---------- the sprig: progress that grows from the trunk up ---------- */
 const VB = '189 130 886 993', H = 993, BOTTOM = 1123;
+// The symbols carry the same frame, so each copy has to be placed on it, or its left and top edges are cut off.
+const AT = 'x="189" y="130" width="886" height="993"';
 const fracAt = (y) => (BOTTOM - y) / H;
 const SETUP_Y = [990, 880, 745, 600, 440, 280, 125], WIZ_Y = [990, 880, 745, 560, 400, 125];
 let sid = 0;
 function sprig(frac, full = false, cls = '', light = false) {
   const id = 'g' + ++sid, c = light ? '#FFFFFF' : '#0B3A2C';
   return `<svg class="sprig ${full ? 'full' : ''} ${cls}" viewBox="${VB}" aria-hidden="true"><defs><clipPath id="${id}"><rect class="grow-r" x="150" y="100" width="980" height="1040" style="transform:translateY(${((1 - frac) * H).toFixed(0)}px)"/></clipPath></defs>
-    <use href="/brand/sprites.svg#leaf" fill="${c}" opacity="${light ? 0.16 : 0.1}"/><g clip-path="url(#${id})"><use href="/brand/sprites.svg#leaf" fill="${c}"/></g><g class="b"><use href="/brand/sprites.svg#berry" fill="#A43A30"/></g></svg>`;
+    <use ${AT} href="/brand/sprites.svg#leaf" fill="${c}" opacity="${light ? 0.16 : 0.1}"/><g clip-path="url(#${id})"><use ${AT} href="/brand/sprites.svg#leaf" fill="${c}"/></g><g class="b"><use ${AT} href="/brand/sprites.svg#berry" fill="#A43A30"/></g></svg>`;
 }
 function grow(el, frac, full) { if (!el) return; const r = el.querySelector('.grow-r'); requestAnimationFrame(() => { r.style.transform = `translateY(${((1 - frac) * H).toFixed(0)}px)`; el.classList.toggle('full', !!full); }); }
 
