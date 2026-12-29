@@ -1,0 +1,60 @@
+---
+// The office walkthrough: the four steps of recording a transfer, beside the same four screens in Yewkeep.
+// Labels, wording and order match the app's grave panel (spaceDetail and issueCertificate in app/public/app.js).
+// If those change, change this too. Behavior and the office_demo_* events are in public/assets/walk.js.
+import { linker } from '../lib/links.js';
+const L = linker(Astro.url.pathname);
+const docx = L('/assets/resources/cemetery-deed-transfer-form.docx');
+const steps = [
+  ['Check the current holder', 'Find the grave and compare the name on the form with your own record, not just the certificate in hand. Your record decides who holds the right.'],
+  ['Enter the new holder', 'Once your rules allow the transfer and the fee is paid, put the new holder\'s name on the grave and save.'],
+  ['See the old right end', 'The new right starts and the old one ends on the same day. Nothing is erased, so you can always show who held the grave and when.'],
+  ['Issue the new certificate', 'Give it the next number, print it and sign it. File the paper form with the grave\'s record.'],
+];
+const today = new Date().toISOString().slice(0, 10);
+---
+<div class="office-g" id="walk" data-step="1">
+  <div>
+    <ol class="o-steps">
+      {steps.map(([h, p], i) => <li class={i === 0 ? 'now' : undefined} data-s={i + 1}><h3>{h}</h3><p>{p}</p>{i > 0 && <button type="button" data-go={i + 1}>Show this step</button>}</li>)}
+    </ol>
+    <p style="margin-top:22px;color:var(--mute)">On paper or a spreadsheet? Do the same four steps there. The <a href={docx} download data-dl="docx" data-aud="office">Word file</a> takes your cemetery's name, transfer fee and rules at the top.</p>
+  </div>
+  <div class="walk" role="group" aria-label="Walkthrough: recording a transfer in Yewkeep, with example records">
+    <div class="walk-h"><b>Juniper Hill Cemetery</b><span>Example records</span></div>
+    <div class="walk-b" aria-live="polite" tabindex="-1">
+      <div data-p="1">
+        <div class="lbl" style="margin-bottom:6px">Register</div>
+        <div class="w-search">B-03-07</div>
+        <div style="margin-top:14px">
+          <button type="button" class="w-row" data-go="2"><b>B-03-07</b><span>Margaret Ellison</span><span class="chip c-rts">Rights held</span></button>
+        </div>
+        <p style="margin-top:18px;color:var(--mute)">Your record and the form both name Margaret Ellison, so the transfer can go ahead.</p>
+        <button type="button" class="btn pri try" data-go="2" style="margin-top:16px">Open the grave</button>
+      </div>
+      <div data-p="2" hidden>
+        <div class="walk-t"><strong>B-03-07</strong><span class="chip c-rts">Rights held</span></div>
+        <div style="margin-top:18px"><h4>Rights holders</h4><ul><li>Margaret Ellison<small>Since 1988-05-01. Certificate 0027</small></li></ul></div>
+        <div style="margin-top:18px;display:flex;flex-direction:column;gap:14px"><h4 style="margin:0">Update this space</h4>
+          <label class="w-f">Transfer rights to<input class="inp" id="walkName" value="David Ellison" maxlength="40" autocomplete="off"></label>
+          <button type="button" class="btn pri try" data-go="3">Save changes</button></div>
+      </div>
+      <div data-p="3" hidden>
+        <div class="walk-t"><strong>B-03-07</strong><span class="chip c-rts">Rights held</span></div>
+        <div style="margin-top:18px"><h4>Rights holders</h4><ul>
+          <li class="old">Margaret Ellison<small>Since 1988-05-01, ended <span data-today>{today}</span>. Certificate 0027</small></li>
+          <li class="new"><span data-name>David Ellison</span><small>Since <span data-today>{today}</span></small></li></ul></div>
+        <button type="button" class="btn pri try" data-go="4" style="margin-top:14px">Issue a certificate</button>
+        <div style="margin-top:20px"><h4>History</h4><ul><li>B-03-07: rights transferred to <span data-name>David Ellison</span><small>Pat Kerr, <span data-today>{today}</span></small></li></ul></div>
+      </div>
+      <div data-p="4" hidden>
+        <div class="w-cert"><strong>Juniper Hill Cemetery</strong>Certificate of burial rights, no. 0043
+          <em data-name>David Ellison</em>holds the right of interment in grave B-03-07, recorded <span data-long>{today}</span>.</div>
+        <p style="margin:18px 0 16px">Certificate 0043 is on the record. It prints on one letter-size page with lines for your signature.</p>
+        <a class="btn pri" href={L('/signup/')}>Try it with a sample cemetery, $0</a>
+      </div>
+    </div>
+    <div class="walk-f"><span>Step <span data-n>1</span> of 4</span><button type="button" data-go="1" data-again hidden>Start over</button></div>
+  </div>
+</div>
+<script is:inline defer src={L('/assets/walk.js')}></script>

@@ -32,7 +32,7 @@ const schema = [
   <div class="wrap g2" style="align-items:center">
     <div>
       <a class="crumb" href={L('/')}>Cemetery management software</a>
-      <h1 class="serif" style="margin-top:14px">Cemetery records that survive the next clerk</h1>
+      <h1 class="serif">Cemetery records that survive the next clerk</h1>
       <p class="sub">One register for every grave, rights holder and burial. Each record says where it came from, every change says who made it, and the whole thing exports to a spreadsheet whenever you want it.</p>
       <div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href="#import">Bring your records</a></div>
     </div>
@@ -85,8 +85,8 @@ const schema = [
 <section class="band" style="background:#fff">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Cemetery records questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Put your register online today</h2><p>Free for one cemetery up to 1,000 spaces, with every feature and unlimited staff.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Put your register online today</h2><p>Free for one cemetery up to 1,000 spaces, with every feature and unlimited staff.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
 </Base>

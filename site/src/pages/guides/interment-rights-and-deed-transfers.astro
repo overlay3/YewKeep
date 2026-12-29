@@ -37,7 +37,7 @@ const schema = [
 <section class="ph">
   <div class="wrap">
     <a class="crumb" href={L('/guides/')}>Guides for cemetery offices</a>
-    <h1 class="serif" style="margin-top:14px">Cemetery deeds, interment rights and transfers</h1>
+    <h1 class="serif">Cemetery deeds, interment rights and transfers</h1>
     <p class="sub">What a cemetery deed actually gives someone, how to handle a transfer or an inheritance at the counter, and when an unused right can come back to the cemetery. Written for clerks and sextons, with Michigan law and cemetery rules.</p>
   </div>
 </section>
@@ -45,6 +45,11 @@ const schema = [
   <div class="wrap prose" style="max-width:860px">
     <div class="answer"><b>The short answer:</b> a cemetery deed, often called a certificate of burial rights, doesn't sell the land. It records <b>a right to be buried, or to bury someone, in one space</b>, under the cemetery's rules. Transfers go through the cemetery office, which updates its own records. Many Michigan public cemeteries don't allow private resale: they limit transfers to family, or buy the right back at the original price.</div>
     <p class="meta">State law and cemetery rules checked December 8, 2026. This is a practical guide, not legal advice. Your cemetery's own ordinance and rules come first, and a dispute over who holds a right is a question for a lawyer.</p>
+    <aside class="pair" style="margin-top:28px;background:#fff;outline:1px solid var(--line-strong)">
+      <img src={L('/assets/resources/cemetery-deed-transfer-form.webp')} alt="" width="935" height="1210" loading="lazy">
+      <div><b>Free cemetery plot deed transfer form</b><span>One page, as a fillable PDF or an editable Word file.</span></div>
+      <div class="ctas"><a class="btn go" href={L('/resources/cemetery-deed-transfer-form/')}>Get the form</a></div>
+    </aside>
   </div>
 </section>
 <section class="band" style="padding-top:16px">
@@ -82,7 +87,7 @@ const schema = [
       <li><b>Through the corporation.</b> Under the <a href={SRC.pa87}>1855 cemetery corporations act</a>, a member who sells a burial right has to get the buyer a grant from the corporation and give up their own claim to it.</li>
       <li><b>Like personal property.</b> Under the <a href={SRC.s112}>1869 rural cemetery corporations act</a>, rights can be transferred like other personal property, subject to the board's conditions and to the rights of a surviving spouse and next of kin in any grave that already has a burial.</li>
     </ul>
-    <p>Whatever the rule, handle every transfer the same way at the counter. Our free <a href={L('/resources/cemetery-deed-transfer-form/')}>deed transfer form</a> covers each step:</p>
+    <p>Whatever the rule, handle every transfer the same way at the counter. Our free <a href={L('/resources/cemetery-deed-transfer-form/')}>cemetery plot deed transfer form</a> covers each step, and its page <a href={L('/resources/cemetery-deed-transfer-form/') + '#office'}>walks through recording a transfer</a> screen by screen:</p>
     <ol>
       <li>Take a written request signed by the current rights holder.</li>
       <li>Check the request against your record of who holds the right, not just the certificate in their hand.</li>
@@ -148,7 +153,7 @@ const schema = [
 <section class="band" style="background:#fff">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Cemetery deed questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
 <section class="band" style="padding-top:40px">
@@ -166,5 +171,5 @@ const schema = [
     </ul>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(30px,3.4vw,44px)">Keep every right on record</h2><p>Yewkeep is free for one cemetery up to 1,000 spaces, with every feature and unlimited staff.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Keep every right on record</h2><p>Yewkeep is free for one cemetery up to 1,000 spaces, with every feature and unlimited staff.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
 </Base>

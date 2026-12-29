@@ -25,8 +25,8 @@ const faq = [
 const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }];
 ---
 <Base title="Cemetery Software Pricing: $39 a Month, Free Under 1,000 Spaces | Yewkeep" description="One price per cemetery with every feature, unlimited staff and a free spreadsheet import. Compare published prices from CemeteryBase, CEMETERRA and Cemify." schema={schema}>
-<section class="ph over" style="text-align:center">
-  <div class="wrap" style="display:flex;flex-direction:column;align-items:center">
+<section class="ph over">
+  <div class="wrap">
     <h1 class="serif">Cemetery software pricing</h1>
     <p class="sub">Every feature on every plan. Pick a plan by how many cemeteries you run; staff, crew and funeral director accounts are always free.</p>
     <div class="bill" role="group" aria-label="Billing" style="margin-top:26px"><button aria-pressed="true" data-b="y">Yearly <em class="save">Save 20%</em></button><button aria-pressed="false" data-b="m">Monthly</button></div>
@@ -35,10 +35,10 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
 <section class="lift" style="padding-bottom:72px">
   <div class="wrap">
     <div class="plans" style="margin-top:0;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))">
-      <div class="plan"><b style="font-size:19px">Volunteer</b><div class="p">$0 <small>forever</small></div><span style="color:var(--mute)">One cemetery up to 1,000 spaces, for churches and associations.</span><ul><li>Every feature below</li><li>Unlimited volunteer accounts</li><li>Email support</li></ul><a class="btn line" href={L('/signup/')}>Start for $0</a></div>
-      <div class="plan hl"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:19px">Cemetery</b><span class="kicker">Most cemeteries</span></div><div class="p"><s class="was" data-y="$49" data-m="" aria-label="was $49">$49</s><span class="pp" data-y="$39" data-m="$49">$39</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $468. You save $120, more than 2 months free." data-m="Billed monthly. Pay yearly and save $120.">Billed yearly: $468. You save $120, more than 2 months free.</span><span style="color:var(--mute)">One cemetery of any size.</span><ul><li>Every feature below</li><li>Free spreadsheet import</li><li>Online payments for graves and burials</li></ul><a class="btn pri" href={L('/signup/?plan=cemetery')}>Start free for 30 days</a></div>
-      <div class="plan"><b style="font-size:19px">Township</b><div class="p"><s class="was" data-y="$99" data-m="" aria-label="was $99">$99</s><span class="pp" data-y="$79" data-m="$99">$79</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $948. You save $240, more than 2 months free." data-m="Billed monthly. Pay yearly and save $240.">Billed yearly: $948. You save $240, more than 2 months free.</span><span style="color:var(--mute)">Up to five cemeteries, billed by invoice.</span><ul><li>Board-ready quote and W-9</li><li>Purchase order billing</li><li>Three-year price lock</li><li>Onboarding call for clerk and crew</li></ul><a class="btn line" href={L('/signup/?plan=township')}>Get a board-ready quote</a></div>
-      <div class="plan" style="background:var(--deep);color:#fff;border-color:var(--deep)"><b style="font-size:19px">City and multi-site</b><div class="p" style="font-size:34px;color:#fff">Quoted per site</div><span style="color:var(--soft)">Six or more cemeteries, or a formal RFP.</span><ul style="color:#DCE4DD"><li>Everything in Township</li><li>RFP and security answers</li><li>Custom import for every cemetery</li></ul><a class="btn lite" href={L('/contact/')}>Talk to us</a></div>
+      <div class="plan"><b class="pn">Volunteer</b><div class="p">$0 <small>forever</small></div><span style="color:var(--mute)">One cemetery up to 1,000 spaces, for churches and associations.</span><ul><li>Every feature below</li><li>Unlimited volunteer accounts</li><li>Email support</li></ul><a class="btn line" href={L('/signup/')}>Start for $0</a></div>
+      <div class="plan hl"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 10px"><b class="pn">Cemetery</b><span class="kicker">Most cemeteries</span></div><div class="p"><s class="was" data-y="$49" data-m="" aria-label="was $49">$49</s><span class="pp" data-y="$39" data-m="$49">$39</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $468. You save $120, more than 2 months free." data-m="Billed monthly. Pay yearly and save $120.">Billed yearly: $468. You save $120, more than 2 months free.</span><span style="color:var(--mute)">One cemetery of any size.</span><ul><li>Every feature below</li><li>Free spreadsheet import</li><li>Online payments for graves and burials</li></ul><a class="btn pri" href={L('/signup/?plan=cemetery')}>Start free for 30 days</a></div>
+      <div class="plan"><b class="pn">Township</b><div class="p"><s class="was" data-y="$99" data-m="" aria-label="was $99">$99</s><span class="pp" data-y="$79" data-m="$99">$79</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $948. You save $240, more than 2 months free." data-m="Billed monthly. Pay yearly and save $240.">Billed yearly: $948. You save $240, more than 2 months free.</span><span style="color:var(--mute)">Up to five cemeteries, billed by invoice.</span><ul><li>Board-ready quote and W‑9</li><li>Purchase order billing</li><li>Three-year price lock</li><li>Onboarding call for clerk and crew</li></ul><a class="btn line" href={L('/signup/?plan=township')}>Get a board-ready quote</a></div>
+      <div class="plan"><b class="pn">City and multi-site</b><div class="p" style="font-size:38px;line-height:58px">Quoted per site</div><span style="color:var(--mute)">Six or more cemeteries, or a formal RFP.</span><ul><li>Everything in Township</li><li>RFP and security answers</li><li>Custom import for every cemetery</li></ul><a class="btn line" href={L('/contact/')}>Talk to us</a></div>
     </div>
     <p style="margin-top:16px;color:var(--mute);font-size:14.5px">Yearly plans can be paid by card, invoice or purchase order. Monthly plans are billed by card. Prices in US dollars.</p>
   </div>
@@ -48,8 +48,8 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
   <div class="wrap">
     <h2 class="serif">Included in every plan</h2>
     <div class="vs">{included.map(([b, s]) => <div><b>{b}</b><span>{s}</span></div>)}</div>
-    <div style="margin-top:40px;border-radius:14px;background:#FBE9DF;padding:30px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px">
-      <div style="max-width:760px"><h3 class="serif" style="font-size:28px">Founding cemeteries</h3><p style="color:#4A2A18;margin-top:8px">We're taking on our first 25 cemeteries now. Founding cemeteries keep today's price for five years, and we run a month alongside your current records with you before you switch anything over.</p></div>
+    <div style="margin-top:40px;border-radius:var(--r-sheet);background:var(--sky);padding:30px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px">
+      <div style="max-width:760px"><h3 class="serif" style="font-size:28px">Founding cemeteries</h3><p style="margin-top:8px">We're taking on our first 25 cemeteries now. Founding cemeteries keep today's price for five years, and we run a month alongside your current records with you before you switch anything over.</p></div>
       <a class="btn pri" href={L('/signup/?plan=founding')}>Apply for a founding spot</a>
     </div>
   </div>
@@ -99,8 +99,8 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
 <section class="band">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Pricing questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Start free, today</h2><p>Set up your cemetery for $0. Upgrade only when you pass 1,000 spaces.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/#demo')}>Try the live demo</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Start free, today</h2><p>Set up your cemetery for $0. Upgrade only when you pass 1,000 spaces.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/#demo')}>Try the live demo</a></div></div></section>
 </Base>

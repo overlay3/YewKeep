@@ -9,6 +9,7 @@ Cemetery management software. The marketing site is https://yewkeep.com and the 
 | `app/` | The app: one Cloudflare Worker (`yewkeep-app`) that serves the API, the one-page front end in `public/`, public grave search (`/graves`) and the cemetery directory (`/cemeteries`). The D1 database is `cemetery-office`, with its changes in `migrations/`. |
 | `site/` | The marketing site, built with Astro. `npm run build` makes the prototype used for review, with relative links. `npm run build:prod` makes the production build. |
 | `site-prod/` | The production site worker (`yewkeep`). It serves the built site and passes `/graves` and `/cemeteries` to the app. Its `dist/` is copied in at deploy time and isn't committed. |
+| `brand/` | The brand: `BRAND.md` has the rules, `tokens.css` the colors, type and shapes, and `build.py` copies them into the site and the app and makes the images, icons and print fonts. |
 | `tools/` | One-off scripts: Michigan directory data, Stripe sandbox setup, test helpers. |
 | `scripts/deploy.sh` | Deploys the app, the site, or both. |
 

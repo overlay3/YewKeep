@@ -10,7 +10,7 @@ const {
 // FORM_SPEC picks another form's field list, e.g. deed_transfer.json.
 const spec = JSON.parse(fs.readFileSync(process.env.FORM_SPEC || path.join(__dirname, 'fields.json'), 'utf8'));
 const out = process.argv[2] || 'grave-opening-request-form.docx';
-const YEW = '0B3A2C', MUTE = '56635A', LINE = '9AA29B', GROUND = 'F4F1EA', FLAG = 'A43A30', INK = '14241D';
+const YEW = '0B3A2C', MUTE = '44564F', LINE = '8FA3A8', GROUND = 'E2EBED', INK = '10231C';
 const FONT = 'Arial', SERIF = 'Georgia';
 const CW = 10800, GAP = 200; // content width at 0.5in margins, gap between fields (DXA)
 const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
@@ -47,7 +47,7 @@ function checks(label, opts) {
 }
 
 function heading(n, title, note, width = CW) {
-  const kids = [run(`${n}  `, { bold: true, color: FLAG, size: 21 }), run(title, { bold: true, color: YEW, size: 21 })];
+  const kids = [run(`${n}  `, { bold: true, color: YEW, size: 21 }), run(title, { bold: true, color: YEW, size: 21 })];
   if (note) kids.push(new TextRun({ children: [new Tab()] }), run(note, { size: 14, color: MUTE }));
   return new Paragraph({ keepNext: true, tabStops: tabs(width), spacing: { before: 110, after: 10 }, border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: YEW, space: 2 } }, children: kids });
 }
@@ -63,7 +63,6 @@ function sectionBody(s, n) {
 }
 
 const body = [
-  new Paragraph({ spacing: { after: 0 }, children: [run('', { size: 4 })], border: { top: { style: BorderStyle.SINGLE, size: 24, color: FLAG, space: 0 } }, indent: { right: CW - 1000 } }),
   new Paragraph({ spacing: { before: 60, after: 0 }, children: [new TextRun({ text: spec.title, font: SERIF, bold: true, size: 44, color: YEW })] }),
   new Paragraph({ spacing: { after: 40 }, children: [run(spec.subtitle, { size: 17, color: MUTE })] }),
   fieldRow([['Cemetery', 2.2], ['Office phone', 1], ['Office email', 1.5]]),
@@ -75,7 +74,7 @@ const body = [
 
 spec.sections.forEach((s, i) => {
   if (!s.office) { body.push(...sectionBody(s, i + 1)); return; }
-  const dash = { style: BorderStyle.DASHED, size: 6, color: YEW };
+  const dash = { style: BorderStyle.SINGLE, size: 12, color: YEW };
   body.push(new Paragraph({ spacing: { before: 0, after: 0, line: 160, lineRule: 'exact' }, children: [run('', { size: 2 })] }));
   body.push(new Table({ width: { size: CW, type: WidthType.DXA }, columnWidths: [CW], layout: TableLayoutType.FIXED, borders: noTable,
     rows: [new TableRow({ cantSplit: true, children: [new TableCell({ width: { size: CW, type: WidthType.DXA }, borders: { top: dash, bottom: dash, left: dash, right: dash },

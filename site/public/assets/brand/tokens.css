@@ -1,0 +1,28 @@
+/* Yewkeep brand tokens. The one source for color, type and shape on yewkeep.com, app.yewkeep.com and the forms.
+   Edit this file, then run `python3 brand/build.py` to copy it into the site and the app. The rules are in brand/BRAND.md. */
+@font-face{font-family:Besley;src:url(fonts/besley.woff2) format('woff2');font-weight:400 900;font-display:swap}
+@font-face{font-family:'Atkinson Hyperlegible Next';src:url(fonts/atkinson-next.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Besley fallback';src:local(Georgia);size-adjust:104%;ascent-override:96%;descent-override:24%}
+@font-face{font-family:'Atkinson fallback';src:local(Arial);size-adjust:99%}
+:root{color-scheme:light;
+  /* Yew: the tree. Text, buttons, the dark ground. */
+  --yew:#0B3A2C;--yew-deep:#07291F;--yew-night:#051E17;--on-yew:#BCD0CB;
+  /* Sky: early morning, before the first burial of the day. The ground every page opens on. */
+  --sky:#CBDCE1;--sky-deep:#A9C2CA;--frost:#F0F5F6;--frost-2:#E2EBED;
+  --line:#D3DFE1;--line-strong:#AFC1C5;
+  --ink:#10231C;--mute:#44564F;
+  /* Berry: the next step. One on a screen. */
+  --berry:#A43A30;--berry-dark:#842B22;--berry-wash:#F8E4E0;--berry-pale:#F2AEA1;
+  /* The four states of a grave, the same on every map, list and drawing. Each is a different lightness, so they still
+     read apart without color: stone dark, moss middle, granite light, unknown hatched. */
+  --moss:#7F9B4E;--moss-wash:#E8F0D9;--moss-ink:#3C5019;--moss-pale:#C9DA97;
+  --stone:#3F5F7A;--stone-wash:#DFE9F0;--stone-ink:#2B475D;
+  --granite:#AFBBB8;--granite-wash:#E6EBE9;--granite-ink:#3D4844;
+  --hatch:repeating-linear-gradient(45deg,#fff 0 3px,#B9C8CB 3px 5px);
+  /* A survey lamp for work under way. */
+  --lamp-wash:#FFF0C7;--lamp-ink:#6B4D00;
+  --serif:Besley,'Besley fallback',Georgia,serif;--sans:'Atkinson Hyperlegible Next','Atkinson fallback',system-ui,sans-serif;
+  /* Lots are square-cornered. Controls are eased just enough to feel pressable. */
+  --r-lot:2px;--r-tag:3px;--r-ctl:5px;--r-sheet:6px;
+  --lift:0 22px 48px -16px rgba(7,41,31,.38);
+  --ease:cubic-bezier(.2,.7,.2,1)}

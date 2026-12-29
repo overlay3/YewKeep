@@ -66,10 +66,10 @@ const schema = [
         <div style="display:flex;flex-direction:column;gap:8px"><b>Include</b><div class="chips" role="group" aria-label="Deliverables"><button class="pill" data-x="drone" aria-pressed="true" type="button">Drone map</button><button class="pill" data-x="link" aria-pressed="true" type="button">Plat digitizing</button><button class="pill" data-x="photos" aria-pressed="false" type="button">Marker photos</button></div></div>
       </div>
       <div class="out" id="estOut" aria-live="polite">
-        <span style="color:var(--soft)">Planning range</span>
+        <span style="color:var(--on-yew)">Planning range</span>
         <span class="serif" id="estRange" style="font-size:clamp(38px,4.2vw,56px);line-height:1;color:#fff"></span>
         <div class="vend" id="estLines" style="gap:10px"></div>
-        <small id="estNote" style="color:var(--soft)"></small>
+        <small id="estNote" style="color:var(--on-yew)"></small>
         <a class="btn lite" href={L('/signup/?plan=sample')} style="align-self:start">Start free, then send us a section</a>
       </div>
     </div>
@@ -84,8 +84,8 @@ const schema = [
 <section class="band" style="background:#fff">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Mapping and conversion questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Send us one section to start</h2><p>Share a public map link or a photo of a ledger page. You'll get the sample, the exceptions and a fixed quote, with no obligation.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/?plan=sample')}>Get a free 100-record sample</a><a class="btn ghost" href={L('/pricing/')}>See software pricing</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Send us one section to start</h2><p>Share a public map link or a photo of a ledger page. You'll get the sample, the exceptions and a fixed quote, with no obligation.</p><div class="ctas"><a class="btn lite" href={L('/signup/?plan=sample')}>Get a free 100-record sample</a><a class="btn ghost" href={L('/pricing/')}>See software pricing</a></div></div></section>
 </Base>

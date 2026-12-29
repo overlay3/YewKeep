@@ -33,7 +33,7 @@ const schema = [
 <Base title="Public Grave Search for Cemeteries: Put Burial Records Online Free | Yewkeep" description="Publish your cemetery's burial records with a search box, a page for every burial and the exact grave on your map. Free on every Yewkeep plan, with privacy controls." schema={schema}>
 <section class="ph">
   <div class="wrap g2" style="align-items:end">
-    <div><a class="crumb" href={L('/')}>Cemetery management software</a><h1 class="serif" style="margin-top:14px">Let families find a grave without calling the office</h1></div>
+    <div><a class="crumb" href={L('/')}>Cemetery management software</a><h1 class="serif">Let families find a grave without calling the office</h1></div>
     <div><p class="sub" style="margin-top:0">Publish your burial records with a search box, a page for every person and the exact grave on your map. Free on every plan.</p><div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={example}>See an example cemetery</a></div></div>
   </div>
 </section>
@@ -59,8 +59,8 @@ const schema = [
 <section class="band">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Grave search questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Put your cemetery online this week</h2><p>Start free, bring in your records, and publish when you're ready. Families can be finding graves the same day.</p><div class="ctas act" style="justify-content:center"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={`${live}/graves`}>Find a grave</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Put your cemetery online this week</h2><p>Start free, bring in your records, and publish when you're ready. Families can be finding graves the same day.</p><div class="ctas act" style="justify-content:center"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={`${live}/graves`}>Find a grave</a></div></div></section>
 </Base>

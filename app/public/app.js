@@ -69,7 +69,7 @@ const fracAt = (y) => (BOTTOM - y) / H;
 const SETUP_Y = [990, 880, 745, 600, 440, 280, 125], WIZ_Y = [990, 880, 745, 560, 400, 125];
 let sid = 0;
 function sprig(frac, full = false, cls = '', light = false) {
-  const id = 'g' + ++sid, c = light ? '#F3E6D2' : '#0B3A2C';
+  const id = 'g' + ++sid, c = light ? '#FFFFFF' : '#0B3A2C';
   return `<svg class="sprig ${full ? 'full' : ''} ${cls}" viewBox="${VB}" aria-hidden="true"><defs><clipPath id="${id}"><rect class="grow-r" x="150" y="100" width="980" height="1040" style="transform:translateY(${((1 - frac) * H).toFixed(0)}px)"/></clipPath></defs>
     <use href="/brand/sprites.svg#leaf" fill="${c}" opacity="${light ? 0.16 : 0.1}"/><g clip-path="url(#${id})"><use href="/brand/sprites.svg#leaf" fill="${c}"/></g><g class="b"><use href="/brand/sprites.svg#berry" fill="#A43A30"/></g></svg>`;
 }
@@ -108,7 +108,7 @@ const W = { step: 0, dir: 1, kind: '', v: 52, sized: false, records: '', org: ''
 const suggest = () => (W.locked ? W.plan : sizeAt(W.v) < 1000 ? 'volunteer' : ['township', 'city'].includes(W.kind) ? 'township' : 'cemetery');
 
 function stage(capB, capS, frac, full) {
-  return `<aside class="stage"><img class="wm" src="/brand/wordmark.svg" alt="Yewkeep"><img class="atlas" src="/brand/atlas-1280.webp" alt="">
+  return `<aside class="stage"><img class="wm" src="/brand/wordmark.svg" alt="Yewkeep"><img class="atlas" src="/brand/yew-1280.webp" alt="">
     <div class="grow">${sprig(frac, full, 'sway')}<div class="cap"><b id="capB">${capB}</b><span id="capS">${capS}</span></div></div></aside>`;
 }
 function signupView() {
@@ -269,12 +269,13 @@ async function verifyView() {
 }
 
 /* ---------- shell ---------- */
-const NAV = [['register', 'Register'], ['map', 'Map'], ['requests', 'Burial requests'], ['work', 'Work orders'], ['payments', 'Payments'], ['public', 'Grave search'], ['import', 'Import'], ['activity', 'Activity'], ['team', 'Team'], ['billing', 'Plan and billing']];
+// Three groups, in the order a day runs: the record, the work on the grounds, then the office.
+const NAV = [['register', 'Register', 'Records'], ['map', 'Map', 'Records'], ['public', 'Grave search', 'Records'], ['import', 'Import', 'Records'], ['requests', 'Burial requests', 'Work'], ['work', 'Work orders', 'Work'], ['payments', 'Payments', 'Work'], ['team', 'Team', 'Office'], ['activity', 'Activity', 'Office'], ['billing', 'Plan and billing', 'Office']];
 function shell(active, body) {
   current = active;
   const crew = me.user.role === 'crew', admin = me.user.role === 'admin', a = me.org.access;
   const nav = (crew ? NAV.filter(([k]) => k === 'work' || k === 'map') : NAV.filter(([k]) => k !== 'billing' || admin))
-    .map(([k, t]) => `<a class="nv" href="#${k}" ${active === k ? 'aria-current="page"' : ''}>${t}${k === 'requests' && view.newReq ? `<span class="ct">${view.newReq}</span>` : ''}</a>`).join('');
+    .map(([k, t, g], i, all) => `${!crew && g !== all[i - 1]?.[2] ? `<span class="ng">${g}</span>` : ''}<a class="nv" href="#${k}" ${active === k ? 'aria-current="page"' : ''}>${t}${k === 'requests' && view.newReq ? `<span class="ct">${view.newReq}</span>` : ''}</a>`).join('');
   const done = ob ? ob.steps.filter((s) => s.done).length : 0, showSetup = ob && !crew && done < 6;
   const trial = a.state === 'trial' ? `<a class="trial" href="#billing">${a.trial_days} day${a.trial_days === 1 ? '' : 's'} left in your free trial</a>` : a.state === 'locked' ? '<a class="trial" href="#billing">Trial ended. Choose a plan</a>' : a.state === 'past_due' ? '<a class="trial" href="#billing">Payment failed. Update billing</a>' : '';
   app.innerHTML = `<div class="shell"><nav class="side" aria-label="App"><img class="wm" src="/brand/wordmark-light.svg" alt="Yewkeep"><div class="org">${cemPicker(admin)}<span>${esc(me.org.name)}</span></div>${nav}
@@ -305,7 +306,7 @@ async function accountView(step) {
     <p>${d.required ? `Everyone in ${esc(me.org.name)} has to use two-step sign-in. Anyone without it is asked to set it up the next time they open Yewkeep.` : `Make two-step sign-in required for everyone in ${esc(me.org.name)}, including crew logins. Anyone without it will be asked to set it up the next time they open Yewkeep.`}</p>
     <div class="acts"><button type="button" id="tsReq" ${!d.on && !d.required ? 'disabled title="Turn it on for yourself first"' : ''}>${d.required ? 'Make it optional' : 'Require two-step sign-in'}</button></div>${!d.on && !d.required ? '<p class="muted">Turn it on for yourself first, so you can\'t be locked out.</p>' : ''}</div>` : '';
   shell('account', `<div class="head"><div><h1>Your sign-in</h1><p>${esc(me.user.email)}</p></div></div>
-    ${req ? `<div class="card" style="border-color:var(--flag)"><b>${esc(me.org.name)} requires two-step sign-in.</b> Turn it on below to keep using Yewkeep. It takes about a minute.</div>` : ''}
+    ${req ? `<div class="card" style="border-color:var(--berry)"><b>${esc(me.org.name)} requires two-step sign-in.</b> Turn it on below to keep using Yewkeep. It takes about a minute.</div>` : ''}
     <div class="stack" style="display:grid;gap:18px;max-width:720px">${d.on ? on : off}${adm}${pw}</div>`);
   $('#pwF').addEventListener('submit', (e) => { e.preventDefault(); const fd = formData(e.target); if ((fd.password || '').length < 8) return toast('Use at least 8 characters.');
     guard(e.submitter, async () => { await post('/account/password', fd); me = await api('/me'); toast(noPw ? 'Password set. You can still sign in with an emailed code.' : 'Password changed. Other devices were signed out.'); accountView(); }); });
@@ -340,7 +341,7 @@ async function accountView(step) {
     const tf = $('#tsF'); (tf.code || tf.password).focus(); tf.addEventListener('submit', (e) => { e.preventDefault(); guard(e.submitter, async () => { await post('/account/two-step/disable', noPw ? { code: tf.code.value } : { password: tf.password.value }); me = await api('/me'); toast('Two-step sign-in is off.'); accountView(); }); }); };
   if ($('#tsReq')) $('#tsReq').onclick = () => guard($('#tsReq'), async () => { await post('/account/two-step/require', { on: !d.required }); toast(d.required ? 'Two-step sign-in is now optional.' : 'Two-step sign-in is now required for everyone.'); accountView(); });
 }
-const chipText = (t, good) => `<span style="display:inline-block;padding:3px 11px;border-radius:99px;font-size:13px;font-weight:600;${good ? 'background:#E6EEDB;color:#3F5A1E' : 'background:#F1ECE3;color:#5B6660'}">${t}</span>`;
+const chipText = (t, good) => `<span style="display:inline-block;padding:3px 11px;border-radius:3px;font-size:13px;font-weight:600;${good ? 'background:var(--moss-wash);color:var(--moss-ink)' : 'background:var(--granite-wash);color:var(--granite-ink)'}">${t}</span>`;
 
 /* ---------- certificates of burial rights ---------- */
 const CERT_TERMS = 'This certificate grants the right of interment only. It does not convey title to the land. The right is subject to the rules and regulations of the cemetery, as they are now or as they may be amended. A transfer is valid only when the cemetery office records it.';
@@ -435,7 +436,7 @@ function welcome() {
   if ($('.modal')) return;
   const first = esc((me.user.name || '').split(' ')[0]);
   const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="wt"><img class="atlas" src="/brand/atlas-1280.webp" alt="">${sprig(fracAt(SETUP_Y[0]), false, 'sway')}
+  m.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="wt"><img class="atlas" src="/brand/yew-1280.webp" alt="">${sprig(fracAt(SETUP_Y[0]), false, 'sway')}
     <h2 id="wt">Welcome, ${first}. Let's grow ${esc(me.cemetery?.name || 'your cemetery')}.</h2>
     <p>Six short steps and you're ready for a real burial. ${ob.sample ? 'We added a sample cemetery with three sections, so nothing you try touches your own records.' : ''} Each step grows the sprig.</p>
     <div class="acts"><button class="pri" type="button" id="wGo">Show me around</button><button type="button" class="quiet" id="wSkip">I'll look around myself</button></div></div>`;
@@ -461,7 +462,7 @@ function openChecklist() {
 }
 function celebrate() {
   const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="cl"><img class="atlas" src="/brand/atlas-1280.webp" alt="">${sprig(fracAt(SETUP_Y[5]), false, 'sway')}<h2 id="cl">${esc(me.cemetery?.name || 'Your cemetery')} is set up</h2>
+  m.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="cl"><img class="atlas" src="/brand/yew-1280.webp" alt="">${sprig(fracAt(SETUP_Y[5]), false, 'sway')}<h2 id="cl">${esc(me.cemetery?.name || 'Your cemetery')} is set up</h2>
     <p>You've run a burial from request to register, brought in your records and added your team.${ob.sample ? ' When you\'re ready, remove the sample section from the setup list.' : ''}</p><div class="acts"><button class="pri" type="button" id="ok">Done</button></div></div>`;
   document.body.append(m); setTimeout(() => grow($('.sprig', m), 1, true), 300); $('#ok').onclick = () => m.remove();
 }
@@ -537,7 +538,7 @@ async function registerView(q = view.q || '', status = view.status || '') {
 async function spaceDetail(id) {
   view.open = id; $$('tr[data-id]').forEach((r) => r.classList.toggle('on', r.dataset.id === id));
   const d = await api('/spaces/' + id), s = d.space;
-  $('#detail').innerHTML = `<div class="card form"><div class="head"><h2 class="serif" style="font-size:28px;color:var(--ever)">${esc(s.label)}</h2>${chip(s.status)}</div>
+  $('#detail').innerHTML = `<div class="card form"><div class="head"><h2 class="serif" style="font-size:28px;color:var(--yew)">${esc(s.label)}</h2>${chip(s.status)}</div>
     <dl><dt>Capacity</dt><dd>${d.interments.length} of ${s.capacity} used</dd><dt>Source</dt><dd>${esc(s.source || '')}${s.source === 'Sample data' && me.user.role !== 'crew' ? '<small class="muted" style="display:block">A sample grave to practice on. If you edit it, it becomes your record and stays when you remove the sample.</small>' : ''}</dd>${s.notes ? `<dt>Notes</dt><dd>${esc(s.notes)}</dd>` : ''}</dl>
     <div><b>Rights holders</b><ul class="list">${d.holders.map((h) => `<li>${esc(h.name)}<small>${h.since ? 'Since ' + esc(h.since) : ''}${h.ended ? ', ended ' + esc(h.ended) : ''}${h.source ? ' · ' + esc(h.source) : ''}${h.certificate ? ` · Certificate ${esc(h.certificate)}${h.certificate_on ? ', issued ' + esc(h.certificate_on) : ''}` : ''}</small></li>`).join('') || '<li class="muted">None on record</li>'}</ul>${certActions(d)}</div>
     <div><b>Interments</b><ul class="list">${d.interments.map((i) => `<li>${esc(i.name)}<small>${[i.born && i.died ? `${esc(i.born)} to ${esc(i.died)}` : '', i.interred_on ? 'buried ' + esc(i.interred_on) : '', i.source ? esc(i.source) : ''].filter(Boolean).join(' · ')}</small>${me.user.role !== 'crew' && i.id ? `<button type="button" class="sm quiet hide-btn" data-hide="${i.id}" data-on="${i.hidden ? 1 : 0}">${i.hidden ? 'Hidden from grave search · Show' : 'Hide from grave search'}</button>` : ''}</li>`).join('') || '<li class="muted">None</li>'}</ul></div>
@@ -556,7 +557,7 @@ async function spaceDetail(id) {
   $('#bill').onclick = () => { view.saleSpace = s.label; view.saleKind = s.status === 'available' ? 'plot' : 'opening'; location.hash = '#payments'; };
 }
 function addSpaceForm() {
-  $('#detail').innerHTML = `<form class="card form" id="ns"><h2 class="serif" style="font-size:24px;color:var(--ever)">Add a space</h2><div class="row2"><label>Section<input name="section" required></label><label>Lot or row<input name="lot"></label><label>Space<input name="space" required></label></div>
+  $('#detail').innerHTML = `<form class="card form" id="ns"><h2 class="serif" style="font-size:24px;color:var(--yew)">Add a space</h2><div class="row2"><label>Section<input name="section" required></label><label>Lot or row<input name="lot"></label><label>Space<input name="space" required></label></div>
     <div class="row2"><label>Status<select name="status"><option value="available">Available</option><option value="rights">Rights held</option><option value="interred">Interred</option><option value="unknown" selected>Unknown</option></select></label><label>Capacity<select name="capacity"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
     <label>Notes<textarea name="notes"></textarea></label><button class="pri" type="submit">Add space</button></form>`;
   $('#ns').addEventListener('submit', (e) => { e.preventDefault(); guard(e.submitter, async () => { const r = await post('/spaces', formData($('#ns'))); view.open = r.id; toast('Space added.'); registerView(); }); });
@@ -615,8 +616,8 @@ async function cemMapView() {
       ${!crew && s.code === sel ? `<g class="rz" transform="translate(${s.w},${s.h})"><circle r="9"/><path d="M-3 3l6-6M1 4l3-3" /></g>` : ''}</g>`;
   const draw = () => {
     const w = W(), h = H(), c = $('#canvas'), keep = c.querySelector('#drawhint');
-    c.innerHTML = `<svg id="msvg" viewBox="0 0 ${w} ${h}" width="${w * zoom}" height="${h * zoom}" class="m-${mode}"><defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#EFE6D6"/><line x1="0" y1="0" x2="0" y2="5" stroke="#CDBFA6" stroke-width="2"/></pattern>
-      <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#D2DABB"/></pattern></defs><rect width="${w}" height="${h}" class="ground"/><rect width="${w}" height="${h}" fill="url(#dots)" class="ground"/>${secs.map(secSvg).join('')}<g id="ghost"></g></svg>`;
+    c.innerHTML = `<svg id="msvg" viewBox="0 0 ${w} ${h}" width="${w * zoom}" height="${h * zoom}" class="m-${mode}"><defs><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#FFFFFF"/><line x1="0" y1="0" x2="0" y2="5" stroke="#B9C8CB" stroke-width="2"/></pattern>
+      <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#C3D3B4"/></pattern></defs><rect width="${w}" height="${h}" class="ground"/><rect width="${w}" height="${h}" fill="url(#dots)" class="ground"/>${secs.map(secSvg).join('')}<g id="ghost"></g></svg>`;
     c.prepend(keep); find($('#mq').value);
   };
   const find = (t) => {
@@ -706,7 +707,7 @@ async function requestsView() {
   $$('tr[data-id]').forEach((r) => (r.onclick = () => requestDetail(r.dataset.id)));
   $('#fh').onclick = () => partnersPanel();
   $('#nr').onclick = () => {
-    $('#detail').innerHTML = `<form class="card form" id="rf"><h2 class="serif" style="font-size:24px;color:var(--ever)">Log a burial request</h2>
+    $('#detail').innerHTML = `<form class="card form" id="rf"><h2 class="serif" style="font-size:24px;color:var(--yew)">Log a burial request</h2>
       <label>Funeral home or family<input name="from_name" required></label><label>Deceased<input name="deceased"></label>
       <div class="row2"><label>Space<input name="space" placeholder="B-05-10" required></label><label>Date and time<input name="requested_for" type="datetime-local" required></label></div>
       <label>Burial permit number<input name="permit"></label><label>Notes for the crew<textarea name="notes"></textarea></label><button class="pri" type="submit">Save request</button></form>`;
@@ -717,7 +718,7 @@ async function requestsView() {
 async function requestDetail(id) {
   view.req = id; $$('tr[data-id]').forEach((r) => r.classList.toggle('on', r.dataset.id === id));
   const d = await api('/requests/' + id), r = d.request, ready = d.checks.every((c) => c.ok);
-  $('#detail').innerHTML = `<div class="card form"><div class="head"><h2 class="serif" style="font-size:24px;color:var(--ever)">${esc(r.from_name)}</h2>${chip(r.status)}</div>
+  $('#detail').innerHTML = `<div class="card form"><div class="head"><h2 class="serif" style="font-size:24px;color:var(--yew)">${esc(r.from_name)}</h2>${chip(r.status)}</div>
     ${r.partner_org_id ? `<p class="via">Sent online by ${esc(r.from_name)}${r.contact_phone ? ` · <a href="tel:${esc(r.contact_phone)}">${esc(r.contact_phone)}</a>` : ''}. They'll be emailed when you approve or decline.</p>` : ''}
     <dl><dt>Deceased</dt><dd>${esc(r.deceased || 'Not given')}${r.died_on ? `, died ${esc(r.died_on)}` : ''}</dd><dt>Space</dt><dd>${esc(r.label || 'Not in register')}${!r.label && r.space_text ? `<small>The funeral home wrote: “${esc(r.space_text)}”</small>` : ''}</dd><dt>When</dt><dd>${when(r.requested_for)}</dd>${r.service ? `<dt>Service</dt><dd>${esc(r.service)}</dd>` : ''}${r.rights_holder ? `<dt>Rights holder, per family</dt><dd>${esc(r.rights_holder)}</dd>` : ''}${r.container ? `<dt>Vault or container</dt><dd>${esc(r.container)}</dd>` : ''}${r.notes ? `<dt>Notes</dt><dd>${esc(r.notes)}</dd>` : ''}${r.decline_reason ? `<dt>Declined</dt><dd>${esc(r.decline_reason)}</dd>` : ''}</dl>
     <b>Checks</b><ul class="checks">${d.checks.map((c) => `<li class="${c.ok ? 'ok' : 'no'}">${esc(c.text)}</li>`).join('')}</ul>
@@ -740,10 +741,10 @@ async function workView() {
   const open = d.work_orders.filter((w) => ['scheduled', 'opened', 'flagged'].includes(w.status)), done = d.work_orders.filter((w) => ['closed', 'posted'].includes(w.status));
   const card = (w) => `<div class="card" data-id="${w.id}"><div class="top"><b>WO-${w.number} ${esc(w.kind)}</b>${chip(w.status)}</div>
     <span><b>${esc(w.label || 'No space')}</b> · ${when(w.scheduled_for)}${w.label ? ` · <a href="#map?find=${encodeURIComponent(w.label)}">Show on map</a>` : ''}</span>${w.instructions ? `<span class="muted">${esc(w.instructions)}</span>` : ''}${w.crew_note ? `<span class="muted">Crew note: ${esc(w.crew_note)}</span>` : ''}
-    <div class="acts">${w.status === 'scheduled' ? '<button class="dark" data-a="open" type="button">Mark opened</button>' : ''}${['scheduled', 'opened', 'flagged'].includes(w.status) ? '<button class="pri" data-a="close" type="button">Close job</button><button data-a="flag" type="button">Flag a problem</button>' : ''}${!crew && w.status === 'closed' && w.deceased ? `<button class="pri" data-a="post" type="button">Post burial of ${esc(w.deceased)}</button>` : ''}</div></div>`;
+    <div class="acts">${w.status === 'scheduled' ? '<button class="dark" data-a="open" type="button">Mark opened</button>' : ''}${['scheduled', 'opened', 'flagged'].includes(w.status) ? `<button ${w.status === 'scheduled' ? '' : 'class="dark" '}data-a="close" type="button">Close job</button><button data-a="flag" type="button">Flag a problem</button>` : ''}${!crew && w.status === 'closed' && w.deceased ? `<button class="dark" data-a="post" type="button">Post burial of ${esc(w.deceased)}</button>` : ''}</div></div>`;
   shell('work', `<div class="head"><div><h1>Work orders</h1><p>${open.length} open. Print the list for the truck when you're out of signal.</p></div><div class="acts"><button type="button" onclick="print()">Print route sheet</button>${crew ? '' : '<button class="pri" type="button" id="nw">New work order</button>'}</div></div>
-    <div id="nwf"></div><h2 class="serif" style="font-size:24px;color:var(--ever)">To do</h2><div class="wo">${open.map(card).join('') || `<div class="card">${empty('Nothing open. Approved burials and new jobs show up here.')}</div>`}</div>
-    <h2 class="serif" style="font-size:24px;color:var(--ever)">Done</h2><div class="wo">${done.slice(0, 30).map(card).join('') || '<div class="card empty">Nothing closed yet.</div>'}</div>`);
+    <div id="nwf"></div><h2 class="serif" style="font-size:24px;color:var(--yew)">To do</h2><div class="wo">${open.map(card).join('') || `<div class="card">${empty('Nothing open. Approved burials and new jobs show up here.')}</div>`}</div>
+    <h2 class="serif" style="font-size:24px;color:var(--yew)">Done</h2><div class="wo">${done.slice(0, 30).map(card).join('') || '<div class="card empty">Nothing closed yet.</div>'}</div>`);
   $$('.wo [data-a]').forEach((b) => (b.onclick = () => {
     const id = b.closest('[data-id]').dataset.id, a = b.dataset.a;
     if (a === 'flag') { b.closest('.acts').outerHTML = `<form class="form" data-f="${id}"><label>What's wrong?<input name="note" required placeholder="Marker sits 2 ft west of the plat"></label><button type="submit">Send flag to the office</button></form>`;
@@ -830,10 +831,10 @@ async function readFile(f) {
 let imp = null;
 function importView() {
   shell('import', `<div class="head"><div><h1>Import your records</h1><p>Two ways in. Either way, nothing you already entered is overwritten.</p></div><a class="btn" href="/template.csv">Download a template</a></div>
-    <div class="two"><div class="card form"><h2 class="serif" style="font-size:26px;color:var(--ever)">Instant import</h2><p class="muted">Excel, Google Sheets, CSV or rows pasted straight from a spreadsheet. We find your columns, tidy names, dates and space numbers, and show you every change first.</p>
+    <div class="two"><div class="card form"><h2 class="serif" style="font-size:26px;color:var(--yew)">Instant import</h2><p class="muted">Excel, Google Sheets, CSV or rows pasted straight from a spreadsheet. We find your columns, tidy names, dates and space numbers, and show you every change first.</p>
       <label class="drop" id="drop">${icon('upload')}<b>Drop your file here</b><span class="muted">or click to choose. Excel (.xlsx) and CSV both work.</span><input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.ods" aria-label="Choose a spreadsheet"></label>
       <details><summary class="muted">Or paste rows</summary><div class="form" style="margin-top:10px"><textarea id="paste" placeholder="Copy the rows in Excel or Google Sheets, headers included, and paste here"></textarea><button type="button" id="pasteGo">Read pasted rows</button></div></details></div>
-    <div class="card form"><h2 class="serif" style="font-size:26px;color:var(--ever)">Custom import</h2><p class="muted">Messy file, several spreadsheets, or ledger pages? Send it to us. We clean it up and load it within two business days, free. Paper records are typed at $0.50 a record, and the first 100 are free.</p>
+    <div class="card form"><h2 class="serif" style="font-size:26px;color:var(--yew)">Custom import</h2><p class="muted">Messy file, several spreadsheets, or ledger pages? Send it to us. We clean it up and load it within two business days, free. Paper records are typed at $0.50 a record, and the first 100 are free.</p>
       <form id="cu" class="form"><label>File<input type="file" name="file" required></label><label>Anything we should know?<textarea name="note" placeholder="Section C is in a second tab. Owners are in the margin notes."></textarea></label><button class="dark" type="submit">Send it to us</button></form><div id="cuList"></div></div></div>
     <div id="res"></div>`);
   const drop = $('#drop'), handle = async (name, grid) => {
@@ -854,7 +855,7 @@ function importView() {
 async function listUploads() { const d = await api('/uploads').catch(() => ({ uploads: [] })); const el = $('#cuList'); if (el && d.uploads.length) el.innerHTML = `<ul class="list">${d.uploads.map((u) => `<li>${esc(u.filename)}<small>Sent ${esc(u.created_at)} UTC · ${u.status === 'received' ? 'We have it' : esc(u.status)}</small></li>`).join('')}</ul>`; }
 function mapView() {
   const sure = imp.map.filter((m) => m.f !== 'skip').length;
-  $('#res').innerHTML = `<div class="card form"><div class="head"><div><h2 class="serif" style="font-size:26px;color:var(--ever)">${esc(imp.name)}</h2><p class="muted">${imp.data.length.toLocaleString('en-US')} rows. We matched ${sure} of ${imp.cols.length} columns automatically${imp.headerRow > 1 ? `, using row ${imp.headerRow} as the headings` : ''}.</p></div></div>
+  $('#res').innerHTML = `<div class="card form"><div class="head"><div><h2 class="serif" style="font-size:26px;color:var(--yew)">${esc(imp.name)}</h2><p class="muted">${imp.data.length.toLocaleString('en-US')} rows. We matched ${sure} of ${imp.cols.length} columns automatically${imp.headerRow > 1 ? `, using row ${imp.headerRow} as the headings` : ''}.</p></div></div>
     <details class="map" ${imp.map.some((m) => m.f !== 'skip' && !m.sure) ? 'open' : ''}><summary>Check the column matches</summary><div class="cols" style="margin-top:12px">${imp.cols.map((c, i) => `<div class="col ${imp.map[i].f === 'skip' ? 'skip' : ''}"><div class="h"><span>${esc(c.h)}</span>${imp.map[i].f === 'skip' ? '' : `<em class="${imp.map[i].sure ? '' : 'g'}">${imp.map[i].sure ? 'Matched' : 'Best guess'}</em>`}</div>
       <ul>${c.samples.map((s) => `<li>${esc(s)}</li>`).join('') || '<li>Empty</li>'}</ul><select data-c="${i}" aria-label="Use ${esc(c.h)} as">${FIELDS.map(([f, t]) => `<option value="${f}" ${imp.map[i].f === f ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}</div></details><div id="pv"></div></div>`;
   $$('[data-c]').forEach((s) => (s.onchange = () => { const i = +s.dataset.c; if (s.value !== 'skip') imp.map.forEach((m, j) => { if (j !== i && m.f === s.value) imp.map[j] = { f: 'skip' }; }); imp.map[i] = { f: s.value, sure: true }; mapView(); preview(); }));
@@ -872,7 +873,7 @@ async function preview() {
       <div class="acts"><button class="pri" type="button" id="commit" ${d.summary.new + d.summary.matched + d.summary.merged && !d.over_limit ? '' : 'disabled'}>Import ${(d.summary.new + d.summary.matched + d.summary.merged).toLocaleString('en-US')} rows</button><span class="muted">You can undo the whole import afterwards.</span></div>
       <div class="tbl"><table><thead><tr><th>Row</th><th>Space</th><th>Result</th><th>Holder</th><th>Deceased</th><th>Dates</th></tr></thead><tbody>${d.rows.map((r) => `<tr><td>${r.row}</td><td><b>${esc(r.label || '?')}</b></td><td>${r.outcome === 'unclear' ? `<span class="st st-flagged">Check</span> <span class="muted">${esc(r.why)}</span>` : tag[r.outcome]}</td><td>${esc(r.data.holder)}</td><td>${esc(r.data.deceased)}</td><td class="muted">${esc([r.data.born, r.data.died].filter(Boolean).join(' to '))}${r.data.interred_on ? ' · buried ' + esc(r.data.interred_on) : ''}</td></tr>`).join('')}</tbody></table></div>`;
     $('#commit').onclick = (ev) => guard(ev.target, async () => { const x = await post(`/import/${d.id}/commit`);
-      $('#res').innerHTML = `<div class="card form">${sprig(1, true)}<h2 class="serif" style="font-size:28px;color:var(--ever)">Import saved</h2><p>${x.added} spaces added and ${x.filled} gaps filled on spaces you already had. ${x.unclear ? `${x.unclear} rows were left for you to check.` : ''} Nothing you had entered was overwritten.</p><div class="acts"><a class="btn pri" href="#register">Open the register</a><button type="button" id="undo">Undo this import</button></div></div>`;
+      $('#res').innerHTML = `<div class="card form">${sprig(1, true)}<h2 class="serif" style="font-size:28px;color:var(--yew)">Import saved</h2><p>${x.added} spaces added and ${x.filled} gaps filled on spaces you already had. ${x.unclear ? `${x.unclear} rows were left for you to check.` : ''} Nothing you had entered was overwritten.</p><div class="acts"><a class="btn pri" href="#register">Open the register</a><button type="button" id="undo">Undo this import</button></div></div>`;
       $('.sprig', $('#res')).style.width = '56px';
       $('#undo').onclick = (u) => guard(u.target, async () => { const y = await post(`/import/${d.id}/undo`); toast(`Removed ${y.removed} spaces from this import.`); importView(); }); refreshOB(); });
   } catch (x) { pv.innerHTML = `<p class="banner">${esc(x.message)}</p>`; }
@@ -891,7 +892,7 @@ async function billingView() {
     let acts = '';
     if (k === 'volunteer') acts = cur ? '<span class="muted">Your plan</span>' : '';
     else if (paidPlan === k) acts = '<span class="muted">Your plan</span>';
-    else if (a.state === 'free' && !b.had_trial) acts = `<button class="pri" type="button" data-trial="${k}">Start 30 days free</button>`;
+    else if (a.state === 'free' && !b.had_trial) acts = `<button ${k === 'cemetery' ? 'class="pri" ' : ''}type="button" data-trial="${k}">Start 30 days free</button>`;
     else acts = `<button class="pri" type="button" data-card="${k}" ${b.ready ? '' : 'disabled'}>Pay by card</button><button type="button" data-inv="${k}" ${b.ready ? '' : 'disabled'}>Pay by invoice</button>`;
     return `<div class="plan ${cur ? 'cur' : ''}"><h3>${p.name}${cur ? '<span>Current</span>' : ''}</h3><div class="p">${price}<small> ${k === 'volunteer' ? 'for good' : 'a month'}</small></div><span class="muted">${k === 'volunteer' ? 'No card, ever' : iv === 'year' ? `Billed yearly: one payment of ${money(p.year)}` : 'Billed monthly, cancel any time'}</span><ul>${list.map((x) => `<li>${x}</li>`).join('')}</ul><div class="acts">${acts}</div></div>`; };
   shell('billing', `<div class="head"><div><h1>Plan and billing</h1><p>Software is billed per cemetery. Staff, crew and funeral home accounts are always free.</p></div>${b.has_customer && b.ready ? '<button type="button" id="portal">Manage billing</button>' : ''}</div>
@@ -901,12 +902,12 @@ async function billingView() {
     <div class="seg" role="group" aria-label="Billing period"><button type="button" data-iv="year" aria-pressed="${iv === 'year'}">Yearly, save 20%</button><button type="button" data-iv="month" aria-pressed="${iv === 'month'}">Monthly</button></div>
     <div class="plans">${card('volunteer', ['One cemetery up to 1,000 spaces', 'Every feature', 'Unlimited volunteer accounts'])}${card('cemetery', ['One cemetery of any size', 'Every feature', 'Free spreadsheet import', 'Phone support'])}${card('township', ['Up to five cemeteries', 'Pay by invoice or purchase order', 'Three-year price lock', 'Onboarding call for clerk and crew'])}</div>
     <div id="invf"></div>
-    ${b.invoices.filter((i) => i.total > 0 || i.status !== 'draft').length ? `<h2 class="serif" style="font-size:24px;color:var(--ever)">Invoices</h2><div class="tbl"><table><thead><tr><th>Invoice</th><th>Amount</th><th>Status</th><th>Due</th><th></th></tr></thead><tbody>${b.invoices.filter((i) => i.total > 0 || i.status !== 'draft').map((i) => `<tr><td>${esc(i.number || 'Draft')}</td><td>${money(i.total)}</td><td>${esc(i.status)}</td><td>${i.due ? new Date(i.due * 1000).toLocaleDateString('en-US') : ''}</td><td>${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener">View or pay</a>` : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}`);
+    ${b.invoices.filter((i) => i.total > 0 || i.status !== 'draft').length ? `<h2 class="serif" style="font-size:24px;color:var(--yew)">Invoices</h2><div class="tbl"><table><thead><tr><th>Invoice</th><th>Amount</th><th>Status</th><th>Due</th><th></th></tr></thead><tbody>${b.invoices.filter((i) => i.total > 0 || i.status !== 'draft').map((i) => `<tr><td>${esc(i.number || 'Draft')}</td><td>${money(i.total)}</td><td>${esc(i.status)}</td><td>${i.due ? new Date(i.due * 1000).toLocaleDateString('en-US') : ''}</td><td>${i.url ? `<a href="${esc(i.url)}" target="_blank" rel="noopener">View or pay</a>` : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}`);
   $$('[data-iv]').forEach((x) => (x.onclick = () => { view.iv = x.dataset.iv; billingView(); }));
   $$('[data-trial]').forEach((x) => (x.onclick = () => guard(x, async () => { await post('/billing/trial', { plan: x.dataset.trial }); me = await api('/me'); toast('Your 30-day trial has started.'); billingView(); })));
   $$('[data-card]').forEach((x) => (x.onclick = () => guard(x, async () => { const r = await post('/billing/checkout', { plan: x.dataset.card, interval: iv }); location.href = r.url; })));
   $$('[data-inv]').forEach((x) => (x.onclick = () => {
-    const k = x.dataset.inv; $('#invf').innerHTML = `<form class="card form" id="if"><h2 class="serif" style="font-size:24px;color:var(--ever)">Pay the ${b.plans[k].name} plan by invoice</h2><p class="muted">We email an invoice for ${money(iv === 'year' ? b.plans[k].year : b.plans[k].month)}${iv === 'year' ? ' a year' : ' a month'}, plus any sales tax, due in 30 days. Pay by check, bank transfer or card.${a.state === 'trial' ? ' The first invoice goes out when your trial ends.' : ''}</p>
+    const k = x.dataset.inv; $('#invf').innerHTML = `<form class="card form" id="if"><h2 class="serif" style="font-size:24px;color:var(--yew)">Pay the ${b.plans[k].name} plan by invoice</h2><p class="muted">We email an invoice for ${money(iv === 'year' ? b.plans[k].year : b.plans[k].month)}${iv === 'year' ? ' a year' : ' a month'}, plus any sales tax, due in 30 days. Pay by check, bank transfer or card.${a.state === 'trial' ? ' The first invoice goes out when your trial ends.' : ''}</p>
       <div class="row2"><label>Send invoices to<input name="billing_email" type="email" value="${esc(b.billing_email)}" required></label><label>Purchase order number<input name="po" placeholder="Optional"></label></div>
       <label>Name on the invoice<input name="legal_name" value="${esc(me.org.name)}" required></label><label>Billing address<input name="line1" placeholder="Street address" required autocomplete="address-line1"></label>
       <div class="row2"><label>City<input name="city" required autocomplete="address-level2"></label><label>State<input name="state" required maxlength="2" placeholder="MI" autocomplete="address-level1"></label><label>ZIP<input name="postal_code" required autocomplete="postal-code"></label></div>
@@ -922,7 +923,7 @@ async function billingView() {
 async function partnersPanel() {
   const d = await api('/partners'), admin = me.user.role === 'admin';
   const opt = (v, t, s) => `<label class="chk"><input type="radio" name="accept" value="${v}" ${d.accept === v ? 'checked' : ''} ${admin ? '' : 'disabled'}> <span><b>${t}</b><small>${s}</small></span></label>`;
-  $('#detail').innerHTML = `<div class="card form"><h2 class="serif" style="font-size:24px;color:var(--ever)">Funeral homes</h2>
+  $('#detail').innerHTML = `<div class="card form"><h2 class="serif" style="font-size:24px;color:var(--yew)">Funeral homes</h2>
     <p class="muted">Funeral homes with a free Yewkeep account can send burial requests straight to this list. They get a confirmation email with a calendar invite when you approve.</p>
     <fieldset class="radios"><legend>Who can send you requests online</legend>${opt('anyone', 'Any funeral home on Yewkeep', 'Recommended. You still approve every request.')}${opt('partners', 'Only funeral homes on your list', 'Others are told to call the office.')}${opt('off', 'Nobody', 'Turn off online requests.')}</fieldset>
     <ul class="list">${d.partners.map((x) => `<li class="fee"><span><b>${esc(x.name)}</b><small>${esc([x.city, x.phone, x.email].filter(Boolean).join(' · '))}${x.requests ? ` · ${x.requests} request${x.requests === 1 ? '' : 's'}` : ''}</small></span>${x.status === 'removed' ? '<span class="st st-declined">Removed</span>' : '<span class="st st-approved">Can send</span>'}<button type="button" class="sm quiet" data-pt="${x.id}" data-act="${x.status === 'removed' ? 'restore' : 'remove'}">${x.status === 'removed' ? 'Restore' : 'Remove'}</button></li>`).join('') || '<li class="muted">No funeral homes yet. Invite the ones you work with.</li>'}</ul>
@@ -971,7 +972,7 @@ async function pRequestsView() {
 async function pDetail(id) {
   view.preq = id; $$('tr[data-id]').forEach((t) => t.classList.toggle('on', t.dataset.id === id));
   const r = (await api('/partner/requests/' + id)).request;
-  $('#detail').innerHTML = `<div class="card form"><div class="head"><h2 class="serif" style="font-size:24px;color:var(--ever)">${esc(r.deceased)}</h2>${pchip(r.status)}</div>
+  $('#detail').innerHTML = `<div class="card form"><div class="head"><h2 class="serif" style="font-size:24px;color:var(--yew)">${esc(r.deceased)}</h2>${pchip(r.status)}</div>
     <p class="pstat ${r.status}">${pStatus(r)}${r.status === 'approved' ? `. The crew has it on their list. Check your email for the calendar invite.` : r.status === 'declined' ? `: ${esc(r.decline_reason || 'no reason given')}` : '. You\'ll get an email as soon as the office decides.'}</p>
     <dl><dt>Cemetery</dt><dd>${esc(r.cem_name)}${r.address ? `<small>${esc(r.address)}</small>` : ''}</dd><dt>When</dt><dd>${when(r.requested_for)}</dd>${r.service ? `<dt>Service</dt><dd>${esc(r.service)}</dd>` : ''}<dt>Grave</dt><dd>${esc(r.label || r.space_text || 'Office will confirm')}</dd>${r.rights_holder ? `<dt>Rights holder</dt><dd>${esc(r.rights_holder)}</dd>` : ''}<dt>Permit</dt><dd>${esc(r.permit || 'Not added yet')}</dd>${r.notes ? `<dt>Notes</dt><dd>${esc(r.notes)}</dd>` : ''}<dt>Sent</dt><dd>${esc(String(r.created_at).slice(0, 16))} UTC</dd></dl>
     ${r.status === 'new' && !r.permit ? `<form id="ppf" class="toolbar"><input name="permit" placeholder="Burial permit number" aria-label="Burial permit number" required><button type="submit">Add permit</button></form><p class="muted">Most cemeteries need the permit before they can book.</p>` : ''}
@@ -1004,7 +1005,7 @@ async function pTeamView() {
   const d = await api('/partner/team');
   pshell('team', `<div class="head"><div><h1>Directors</h1><p>Everyone at your funeral home can send and track requests. Accounts are free.</p></div></div>
     <div class="split"><div class="tbl"><table><thead><tr><th>Name</th><th>Email</th></tr></thead><tbody>${d.users.map((x) => `<tr><td>${esc(x.name)}${x.invite_pending ? ' <span class="st st-sale-open">Invited</span>' : ''}</td><td>${esc(x.email)}</td></tr>`).join('')}</tbody></table></div>
-    <form class="card form" id="tf"><h2 class="serif" style="font-size:24px;color:var(--ever)">Add a director</h2><div class="row2"><label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label></div><button class="pri" type="submit">Send invite</button></form></div>`);
+    <form class="card form" id="tf"><h2 class="serif" style="font-size:24px;color:var(--yew)">Add a director</h2><div class="row2"><label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label></div><button class="pri" type="submit">Send invite</button></form></div>`);
   $('#tf').addEventListener('submit', (e) => { e.preventDefault(); const fd = formData(e.target); guard(e.submitter, async () => { await post('/partner/team', fd); toast(`Invite sent to ${fd.email}.`); pTeamView(); }); });
 }
 async function pAccountView() {
@@ -1057,7 +1058,7 @@ async function paymentsView() {
 }
 function priceList() {
   const fees = view.fees || [];
-  $('#detail').innerHTML = `<div class="card form"><h2 class="serif" style="font-size:24px;color:var(--ever)">Your price list</h2><p class="muted">Charges you bill often. They appear as one-tap buttons on every invoice.</p>
+  $('#detail').innerHTML = `<div class="card form"><h2 class="serif" style="font-size:24px;color:var(--yew)">Your price list</h2><p class="muted">Charges you bill often. They appear as one-tap buttons on every invoice.</p>
     <ul class="list">${fees.map((x) => `<li class="fee"><span>${esc(x.name)}<small>${esc(FEE_KIND[x.kind] || '')}</small></span><b>${money(x.amount)}</b><button type="button" class="sm quiet" data-del="${x.id}" aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('') || '<li class="muted">Nothing yet. Add your grave price and opening fees.</li>'}</ul>
     <form id="pf" class="form"><div class="row2"><label>Charge<input name="name" required placeholder="Resident grave"></label><label>Price<span class="dollar"><input name="amount" required inputmode="decimal" placeholder="850"></span></label></div>
     <label>Kind<select name="kind">${Object.entries(FEE_KIND).map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></label><div class="acts"><button type="submit">Add to price list</button></div></form></div>`;
@@ -1068,7 +1069,7 @@ function saleForm(space = '', kind = '') {
   const fees = view.fees || [], lines = [];
   const pre = fees.find((x) => x.kind === kind); if (pre) lines.push({ name: pre.name, amount: dollars(pre.amount), kind: pre.kind });
   if (!lines.length) lines.push({ name: '', amount: '', kind: 'other' });
-  $('#detail').innerHTML = `<form class="card form" id="sf"><div class="head"><h2 class="serif" style="font-size:24px;color:var(--ever)">New invoice</h2><button type="button" class="sm quiet" id="sx">Cancel</button></div>
+  $('#detail').innerHTML = `<form class="card form" id="sf"><div class="head"><h2 class="serif" style="font-size:24px;color:var(--yew)">New invoice</h2><button type="button" class="sm quiet" id="sx">Cancel</button></div>
     <label>Grave${(me.cemeteries || []).length > 1 ? ` <span class="muted">in ${esc(me.cemetery?.name || '')}</span>` : ''}<input name="space" value="${esc(space)}" placeholder="Grave ID, like B-01-03 (optional)" autocomplete="off"></label>
     <div class="row2"><label>Billed to<input name="buyer_name" required autocomplete="off"></label><label>Their email<input name="buyer_email" type="email" required autocomplete="off"></label></div>
     <div class="charges"><b>Charges</b>${fees.length ? `<div class="pills">${fees.map((x, i) => `<button type="button" class="pill" data-fee="${i}">+ ${esc(x.name)} ${money(x.amount)}</button>`).join('')}</div>` : '<span class="muted">Tip: save your usual fees to a price list and they show up here.</span>'}<div id="lines"></div><button type="button" class="sm" id="al">Add a charge</button></div>
@@ -1120,11 +1121,11 @@ async function publicView() {
       <label class="chk"><input type="checkbox" name="inquiries" ${c.inquiries ? 'checked' : ''}> Let visitors send the office a message (it's emailed to your admins)</label>
       <div class="acts">${live ? '<button class="pri" type="submit">Save changes</button><button type="button" class="quiet" id="unpub">Take offline</button>' : '<button class="pri" type="submit">Publish records</button><button type="button" id="savedraft">Save without publishing</button>'}</div>
     </form>
-    <div class="panel"><div class="card form"><h2 class="serif" style="font-size:22px;color:var(--ever)">What families see</h2>
+    <div class="panel"><div class="card form"><h2 class="serif" style="font-size:22px;color:var(--yew)">What families see</h2>
       <p>Names, birth and death dates, burial dates, and the grave on your map. Each person gets their own page, so a search for a name can find it.</p>
       <p><b>Never shown:</b> rights holders, contact details, prices, notes, or which graves are for sale.</p>
       <ul class="list"><li><b>${(n.visible || 0).toLocaleString()}</b> burials will be public</li><li><b>${(n.hidden || 0).toLocaleString()}</b> hidden by you<small>To hide one, open its grave in the Register and choose Hide from grave search.</small></li>${n.sample ? `<li><b>${n.sample}</b> sample records, never published</li>` : ''}</ul></div>
-      ${live ? `<div class="card form"><h2 class="serif" style="font-size:22px;color:var(--ever)">Add search to your website</h2><p>Paste this into your township or church website and visitors can search right there.</p><textarea readonly rows="5" id="emb" style="font:12.5px ui-monospace,monospace">${esc(embed)}</textarea><div class="acts"><button type="button" id="cpe">Copy code</button></div></div>` : ''}
+      ${live ? `<div class="card form"><h2 class="serif" style="font-size:22px;color:var(--yew)">Add search to your website</h2><p>Paste this into your township or church website and visitors can search right there.</p><textarea readonly rows="5" id="emb" style="font:12.5px ui-monospace,monospace">${esc(embed)}</textarea><div class="acts"><button type="button" id="cpe">Copy code</button></div></div>` : ''}
     </div></div>`);
   const save = (publish, btn) => { const f = $('#pubf'), fd = formData(f); guard(btn, async () => {
     const r = await post('/public', { id: c.id, ...fd, show_map: !!f.show_map.checked, inquiries: !!f.inquiries.checked, public: publish });
@@ -1154,7 +1155,7 @@ async function teamView() {
   const d = await api('/users');
   shell('team', `<div class="head"><div><h1>Team</h1><p>Accounts are free and unlimited. Crew accounts see work orders and the map.</p></div></div>
     <div class="split"><div class="tbl"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>${d.users.map((x) => `<tr><td>${esc(x.name)}${x.invite_pending ? ' <span class="st st-sale-open">Invited</span>' : ''}</td><td>${esc(x.email)}</td><td>${esc(x.role)}${x.invite_pending && me.user.role === 'admin' ? ` <button type="button" class="sm quiet" data-resend="${esc(x.email)}">Resend invite</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
-    ${me.user.role === 'admin' ? `<form class="card form" id="tf"><h2 class="serif" style="font-size:24px;color:var(--ever)">Add someone</h2><div class="row2"><label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label></div><label>Role<select name="role"><option value="crew">Crew: work orders and the map</option><option value="clerk">Clerk: the register, requests and work orders</option><option value="admin">Admin: everything, including team and billing</option></select></label><p class="muted">We'll email them a link to set their own password.</p><button class="pri" type="submit">Send invite</button><p class="muted">Share the temporary password with them directly.</p></form>` : ''}</div>`);
+    ${me.user.role === 'admin' ? `<form class="card form" id="tf"><h2 class="serif" style="font-size:24px;color:var(--yew)">Add someone</h2><div class="row2"><label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label></div><label>Role<select name="role"><option value="crew">Crew: work orders and the map</option><option value="clerk">Clerk: the register, requests and work orders</option><option value="admin">Admin: everything, including team and billing</option></select></label><p class="muted">We'll email them a link to set their own password.</p><button class="pri" type="submit">Send invite</button><p class="muted">Share the temporary password with them directly.</p></form>` : ''}</div>`);
   const tf = $('#tf'); if (tf) tf.addEventListener('submit', (e) => { e.preventDefault(); const fd = formData(tf); guard(e.submitter, async () => { const r = await post('/users', fd); toast(r.invite_failed ? `${fd.name} was added, but the invite email didn't send. Use Resend invite in a minute.` : `Invite sent to ${fd.email}.`); teamView(); }); });
   $$('[data-resend]').forEach((b) => (b.onclick = () => guard(b, async () => { await post('/users/resend', { email: b.dataset.resend }); toast(`Invite sent again to ${b.dataset.resend}.`); })));
 }

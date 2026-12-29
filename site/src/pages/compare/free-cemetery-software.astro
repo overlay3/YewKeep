@@ -38,7 +38,7 @@ const schema = [
 <section class="ph">
   <div class="wrap">
     <a class="crumb" href={L('/compare/')}>Cemetery software compared</a>
-    <h1 class="serif" style="margin-top:14px">Free cemetery software, compared</h1>
+    <h1 class="serif">Free cemetery software, compared</h1>
     <p class="sub">Several cemetery programs have a free plan. Here's how many graves and logins each one covers, and what it leaves for the paid plans, with a source for every limit.</p>
   </div>
 </section>
@@ -91,8 +91,8 @@ const schema = [
 <section class="band" style="background:#fff">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Free cemetery software questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Start free, with every feature</h2><p>One cemetery up to 1,000 spaces, unlimited logins, and your spreadsheet imported free.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Start free, with every feature</h2><p>One cemetery up to 1,000 spaces, unlimited logins, and your spreadsheet imported free.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
 </Base>

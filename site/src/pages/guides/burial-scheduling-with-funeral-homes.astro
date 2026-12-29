@@ -34,7 +34,7 @@ const schema = [
 <section class="ph">
   <div class="wrap">
     <a class="crumb" href={L('/guides/')}>Guides for cemetery offices</a>
-    <h1 class="serif" style="margin-top:14px">Scheduling burials with funeral homes</h1>
+    <h1 class="serif">Scheduling burials with funeral homes</h1>
     <p class="sub">A guide for cemetery offices, and the funeral directors who call them: what to ask for, what to check before the crew digs, and how to confirm.</p>
   </div>
 </section>
@@ -136,7 +136,7 @@ const schema = [
 <section class="band">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Burial scheduling questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
 <section class="band" style="background:#fff;padding-top:40px">
@@ -153,5 +153,5 @@ const schema = [
     </ul>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(30px,3.4vw,44px)">Let the register check the request</h2><p>Yewkeep is free for one cemetery up to 1,000 spaces, and free for every funeral home.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/solutions/funeral-homes/')}>For funeral homes</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Let the register check the request</h2><p>Yewkeep is free for one cemetery up to 1,000 spaces, and free for every funeral home.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/solutions/funeral-homes/')}>For funeral homes</a></div></div></section>
 </Base>
