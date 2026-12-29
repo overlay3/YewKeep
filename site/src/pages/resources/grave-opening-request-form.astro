@@ -34,7 +34,7 @@ const schema = [
 <section class="ph">
   <div class="wrap">
     <a class="crumb" href={L('/features/burial-scheduling/')}>Burial scheduling</a>
-    <h1 class="serif" style="margin-top:14px">Grave opening request form</h1>
+    <h1 class="serif">Grave opening request form</h1>
     <p class="sub">A free one-page form a funeral home fills in to book a burial, with a section for the cemetery office to check it before the crew digs. Download it as a fillable PDF, or as a Word file you can change to fit your cemetery's rules.</p>
     <div class="ctas act"><a class="btn pri" href={pdf} download data-dl="pdf">Download the PDF</a><a class="btn ghost" href={docx} download data-dl="docx">Download the Word file</a></div>
   </div>
@@ -95,8 +95,8 @@ const schema = [
 <section class="band">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Grave opening form questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(30px,3.4vw,44px)">Stop booking burials from sticky notes</h2><p>Yewkeep checks every request against your register before it reaches the crew. Free for one cemetery up to 1,000 spaces.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/features/burial-scheduling/')}>See burial scheduling</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Stop booking burials from sticky notes</h2><p>Yewkeep checks every request against your register before it reaches the crew. Free for one cemetery up to 1,000 spaces.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/features/burial-scheduling/')}>See burial scheduling</a></div></div></section>
 </Base>

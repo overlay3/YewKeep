@@ -25,3 +25,6 @@ Read README.md for the layout. The project's status, decisions and to-do list ar
 - Downloadable forms are built from `tools/forms/fields.json`: `grave_opening_form.py` makes the fillable PDF and `grave_opening_form_docx.js` the Word file, both into `site/public/assets/resources/`.
 - Site pages are Astro files in `site/src/pages/`. A page shows up in the footer and nav only once its path is added to `BUILT` in `site/src/data/pages.js`.
 - Write copy in plain words for clerks, sextons and funeral directors. Use sentence case, and no exclamation marks.
+- Design follows `brand/BRAND.md`. Take colors, type and corner sizes from the variables in `brand/tokens.css`, never a new hex value in a page. After changing a token, run `python3 brand/build.py`. Berry marks the one next step in a view.
+- The office walkthrough on the transfer form page (`site/src/components/TransferWalk.astro`) copies the app's grave panel. When that panel changes, change the walkthrough too.
+- Analytics on that page keeps two audiences apart: `office_demo_start`, `office_demo_step` and `office_demo_complete` for the walkthrough, `family_form_download` and `office_form_download` for the files. `template_download` still counts every download.

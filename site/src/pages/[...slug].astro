@@ -18,7 +18,7 @@ const sib = kids.length ? kids : PAGES.filter((k) => k[0] === p[0] && k[1] !== p
 <section class="ph">
   <div class="wrap">
     <a class="crumb" href={L('/sitemap/')}>{cluster ? cluster[1] : 'Site plan'}</a>
-    <h1 class="serif" style="margin-top:14px">{p[2]}</h1>
+    <h1 class="serif">{p[2]}</h1>
     <p class="sub">This page is planned for {PHASE[p[4]].toLowerCase() === 'launch' ? 'launch' : PHASE[p[4]]}. {cluster && cluster[2]}</p>
   </div>
 </section>
@@ -31,7 +31,7 @@ const sib = kids.length ? kids : PAGES.filter((k) => k[0] === p[0] && k[1] !== p
     </div>
     <div>
       <h2 class="serif" style="font-size:26px">{kids.length ? 'Pages in this section' : 'Related pages'}</h2>
-      <ul style="margin-top:14px;padding-left:20px;display:flex;flex-direction:column;gap:8px">{sib.map((k) => <li><a href={L(k[1])}>{k[2]}</a>{BUILT.has(k[1]) && <b style="color:var(--flag);font-size:13px"> Built</b>}</li>)}</ul>
+      <ul style="margin-top:14px;padding-left:20px;display:flex;flex-direction:column;gap:8px">{sib.map((k) => <li><a href={L(k[1])}>{k[2]}</a>{BUILT.has(k[1]) && <b style="color:var(--berry);font-size:13px"> Built</b>}</li>)}</ul>
     </div>
   </div>
 </section>

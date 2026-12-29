@@ -18,25 +18,23 @@ const schema = [
  { '@context':'https://schema.org','@type':'FAQPage',mainEntity:faq.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}})) },
 ];
 ---
-<Base tone="light" title="Cemetery Management Software for Clerks and Crews | Yewkeep" description="Search the register, schedule burials, send the crew a ticket and keep every grave's history in one place. $39 a month per cemetery, billed yearly. Free under 1,000 spaces." schema={schema} search="Homepage for Yewkeep cemetery management software, with a live sample cemetery map to search, schedule a burial, sell a space and inspect map evidence, plus a cost calculator, pricing and FAQ.">
-<section class="hero light">
-  <img class="atlas" src={L('/assets/brand/atlas.webp')} srcset={`${L('/assets/brand/atlas-960.webp')} 960w, ${L('/assets/brand/atlas-1280.webp')} 1280w, ${L('/assets/brand/atlas.webp')} 1903w`} sizes="100vw" alt="An old yew tree over rows of headstones, with plot lines drawn on the grass" fetchpriority="high">
+<Base title="Cemetery Management Software for Clerks and Crews | Yewkeep" description="Search the register, schedule burials, send the crew a ticket and keep every grave's history in one place. $39 a month per cemetery, billed yearly. Free under 1,000 spaces." schema={schema} search="Homepage for Yewkeep cemetery management software, with a live sample cemetery map to search, schedule a burial, sell a space and inspect map evidence, plus a cost calculator, pricing and FAQ.">
+<section class="hero">
+  <img class="art" src={L('/assets/brand/yew-1900.webp')} srcset={`${L('/assets/brand/yew-800.webp')} 800w, ${L('/assets/brand/yew-1280.webp')} 1280w, ${L('/assets/brand/yew-1900.webp')} 1903w`} sizes="100vw" width="1903" height="826" alt="An old yew tree over rows of headstones, with plot lines drawn on the grass" fetchpriority="high">
   <div class="wrap hero-in">
     <div class="hero-c">
-      <h1 class="eyebrow">Cemetery management software for clerks and grounds crews</h1>
       <p class="display serif">Every grave, accounted for.</p>
-      <p>Search the register, book burials without double-booking a grave, and send the crew a work order they can open on a phone. Free under 1,000 spaces.</p>
+      <h1>Cemetery management software for clerks and grounds crews</h1>
+      <p>Search the register, book burials without double-booking a grave, and send the crew a work order they can open on a phone.</p>
       <div class="ctas"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href="#demo">See a burial booked</a></div>
     </div>
   </div>
-  </div>
-
-<Console mode="req" />
 </section>
+<section class="demo-stand"><Console mode="req" /></section>
 
-<section class="band" style="padding-top:24px">
+<section class="band" style="background:#fff;padding-top:48px">
   <div class="wrap">
-    <div class="facts">
+    <div class="facts" style="margin-top:0">
       <div><b>$39</b><span>a month for one cemetery of any size, billed yearly</span></div>
       <div><b>$0</b><span>for cemeteries under 1,000 spaces</span></div>
       <div><b>Unlimited</b><span>staff, crew and funeral director accounts</span></div>
@@ -60,7 +58,7 @@ const schema = [
     <div>
       <h2 class="serif" style="color:#fff">Built for the crew as much as the office</h2>
       <p class="lead">Crews work where the signal drops and the gloves stay on. Their side of Yewkeep is today's jobs and two buttons. Tap close on the phone to try it.</p>
-      <ul><li>A daily queue by cemetery, plus a printable route sheet for the truck</li><li>Openings, foundations, repairs and mowing as separate orders on the same space</li><li>Close a job in one tap, or flag a problem with a photo for the clerk</li><li>Owner names, phone numbers and payments stay in the office copy</li></ul>
+      <ul><li>A daily queue by cemetery, plus a printable route sheet for the truck</li><li>Openings, foundations, repairs and mowing as separate orders on the same space</li><li>Close a job in one tap, or flag a problem for the clerk</li><li>Owner names, phone numbers and payments stay in the office copy</li></ul>
     </div>
     <div class="photo-stage">
       <img src={L('/assets/img/crew.jpg')} alt="A groundskeeper walks a cemetery lane at dawn toward a grave site marked with orange flags" loading="lazy">
@@ -128,32 +126,32 @@ const schema = [
       <div class="bill" role="group" aria-label="Billing"><button aria-pressed="true" data-b="y">Yearly <em class="save">Save 20%</em></button><button aria-pressed="false" data-b="m">Monthly</button></div>
     </div>
     <div class="plans">
-      <div class="plan"><b style="font-size:19px">Volunteer</b><div class="p">$0 <small>forever</small></div><span style="color:var(--mute)">One cemetery up to 1,000 spaces, for churches and associations.</span><ul><li>Register, rights and deeds</li><li>Work orders and crew app</li><li>Public grave search</li><li>Email support</li></ul><a class="btn line" href={L('/signup/')}>Start for $0</a></div>
-      <div class="plan hl"><b style="font-size:19px">Cemetery</b><div class="p"><s class="was" data-y="$49" data-m="" aria-label="was $49">$49</s><span class="pp" data-y="$39" data-m="$49">$39</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $468. You save $120, more than 2 months free." data-m="Billed monthly. Pay yearly and save $120.">Billed yearly: $468. You save $120, more than 2 months free.</span><span style="color:var(--mute)">One cemetery of any size, every feature, unlimited accounts.</span><ul><li>Funeral director and monument portal</li><li>Scheduling with conflict checks</li><li>Plot sales, fees and finance export</li><li>Free spreadsheet import</li></ul><a class="btn pri" href={L('/signup/?plan=cemetery')}>Start free for 30 days</a></div>
-      <div class="plan"><b style="font-size:19px">Township</b><div class="p"><s class="was" data-y="$99" data-m="" aria-label="was $99">$99</s><span class="pp" data-y="$79" data-m="$99">$79</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $948. You save $240, more than 2 months free." data-m="Billed monthly. Pay yearly and save $240.">Billed yearly: $948. You save $240, more than 2 months free.</span><span style="color:var(--mute)">Up to five cemeteries, billed by invoice.</span><ul><li>Board-ready quote and W-9</li><li>Purchase order billing</li><li>Three-year price lock</li><li>Onboarding call for clerk and crew</li></ul><a class="btn line" href={L('/signup/?plan=township')}>Get a board-ready quote</a></div>
+      <div class="plan"><b class="pn">Volunteer</b><div class="p">$0 <small>forever</small></div><span style="color:var(--mute)">One cemetery up to 1,000 spaces, for churches and associations.</span><ul><li>Register, rights and certificates</li><li>Work orders and crew app</li><li>Public grave search</li><li>Email support</li></ul><a class="btn line" href={L('/signup/')}>Start for $0</a></div>
+      <div class="plan hl"><b class="pn">Cemetery</b><div class="p"><s class="was" data-y="$49" data-m="" aria-label="was $49">$49</s><span class="pp" data-y="$39" data-m="$49">$39</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $468. You save $120, more than 2 months free." data-m="Billed monthly. Pay yearly and save $120.">Billed yearly: $468. You save $120, more than 2 months free.</span><span style="color:var(--mute)">One cemetery of any size, every feature, unlimited accounts.</span><ul><li>Free funeral home portal</li><li>Scheduling with conflict checks</li><li>Plot sales, fees and finance export</li><li>Free spreadsheet import</li></ul><a class="btn pri" href={L('/signup/?plan=cemetery')}>Start free for 30 days</a></div>
+      <div class="plan"><b class="pn">Township</b><div class="p"><s class="was" data-y="$99" data-m="" aria-label="was $99">$99</s><span class="pp" data-y="$79" data-m="$99">$79</span> <small class="per" data-y="a month, billed yearly" data-m="a month">a month, billed yearly</small></div><span class="once" data-y="Billed yearly: $948. You save $240, more than 2 months free." data-m="Billed monthly. Pay yearly and save $240.">Billed yearly: $948. You save $240, more than 2 months free.</span><span style="color:var(--mute)">Up to five cemeteries, billed by invoice.</span><ul><li>Board-ready quote and W‑9</li><li>Purchase order billing</li><li>Three-year price lock</li><li>Onboarding call for clerk and crew</li></ul><a class="btn line" href={L('/signup/?plan=township')}>Get a board-ready quote</a></div>
     </div>
     <h2 class="serif" style="margin-top:96px">Who runs on Yewkeep</h2>
     <div class="who">
-      <a href={L('/solutions/township-cemeteries/')}><b>Townships and cities</b><span>Clerk, DPW and sexton on one record, with council-ready quotes.</span></a>
+      <a href={L('/solutions/township-cemeteries/')}><b>Townships</b><span>Up to five cemeteries on one plan, billed by invoice or purchase order.</span></a>
+      <a href={L('/solutions/municipal-cemeteries/')}><b>Cities and villages</b><span>Clerk, DPW and sexton on one record, with council-ready quotes.</span></a>
       <a href={L('/solutions/church-cemeteries/')}><b>Church cemeteries</b><span>Free under 1,000 spaces, and easy to hand to the next volunteer.</span></a>
       <a href={L('/solutions/cemetery-associations/')}><b>Cemetery associations</b><span>Lot sales, rights records and burial requests the whole board can see.</span></a>
-      <a href={L('/solutions/natural-burial-grounds/')}><b>Natural burial grounds</b><span>A register and map of every grave, for grounds with no headstones to go by.</span></a>
-      <a href={L('/solutions/columbaria-and-mausoleums/')}><b>Columbaria and mausoleums</b><span>Niches and crypts kept in the same register as graves.</span></a>
       <a href={L('/solutions/funeral-homes/')}><b>Funeral homes</b><span>Free accounts to send burial requests and get the confirmation by email.</span></a>
+      <a href={L('/graves')}><b>Families</b><span>Search the burial records that cemeteries choose to publish.</span></a>
     </div>
   </div>
 </section>
 
 <section class="band" style="background:#fff">
   <div class="wrap">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px"><h2 class="serif">Guides for the people who keep cemeteries</h2><a href={L('/guides/')} style="font-weight:600">All guides and cost reports</a></div>
+    <h2 class="serif">Free forms and guides for the people who keep cemeteries</h2>
     <div class="guides">
-      <a href={L('/costs/burial-plot-cost/')}><em>Cost guide</em><b>How much a burial plot costs in 2027, state by state</b><span>Prices from published cemetery fee schedules</span></a>
-      <a href={L('/careers/grave-digger-salary/')}><em>Careers</em><b>What grave diggers earn, and what the job is really like</b><span>Pay, hours and the path to sexton</span></a>
-      <a href={L('/compare/')}><em>Comparison</em><b>Cemetery software compared: CemeteryBase, Chronicle, PlotBox and more</b><span>Published prices, side by side</span></a>
-      <a href={L('/guides/how-to-digitize-cemetery-records/')}><em>How-to</em><b>How to digitize cemetery records without losing the ledger</b><span>A step-by-step plan for one section at a time</span></a>
-      <a href={L('/costs/cemetery-mapping-cost/')}><em>Cost guide</em><b>What cemetery mapping costs, and what drives the price</b><span>Drone, plat and GIS options compared</span></a>
-      <a href={L('/guides/michigan-township-cemetery-rules/')}><em>Michigan</em><b>Township cemetery rules in Michigan, explained for clerks</b><span>Fees, records and what the board approves</span></a>
+      <a href={L('/resources/cemetery-deed-transfer-form/')}><b>Cemetery plot deed transfer form</b><span>One page to move a grave's rights to a new holder, with the steps for recording it</span><em>PDF and Word</em></a>
+      <a href={L('/resources/grave-opening-request-form/')}><b>Grave opening request form</b><span>What a funeral home should tell you before the crew digs</span><em>PDF and Word</em></a>
+      <a href={L('/guides/interment-rights-and-deed-transfers/')}><b>Cemetery deeds and interment rights, explained</b><span>Who holds a grave, who can inherit it and what Michigan law says</span><em>Guide</em></a>
+      <a href={L('/cemeteries/michigan')}><b>Michigan cemeteries, county by county</b><span>More than 3,600 cemeteries, with locations and who keeps the records</span><em>Directory</em></a>
+      <a href={L('/costs/burial-plot-cost/')}><b>What a burial plot costs</b><span>Prices from published cemetery fee schedules</span><em>Cost guide</em></a>
+      <a href={L('/compare/best-cemetery-software/')}><b>Nine cemetery systems, compared</b><span>Published prices, logins and maps side by side</span><em>Comparison</em></a>
     </div>
   </div>
 </section>
@@ -161,7 +159,7 @@ const schema = [
 <section class="band">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Questions clerks and sextons ask first</h2>
-    <div style="border-bottom:1px solid #D5D9D1">
+    <div style="border-bottom:1px solid var(--line-strong)">
       {faq.map(([q,a],i)=> <details open={i===0}><summary>{q}</summary><p>{a}</p></details>)}
     </div>
   </div>
@@ -169,9 +167,9 @@ const schema = [
 
 <section class="band cta">
   <div class="wrap">
-    <h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Bring us your last burial request</h2>
+    <h2 class="serif">Bring us your last burial request</h2>
     <p>On a 30-minute call we'll run it through Yewkeep with a sample of your own records, and leave you with a quote you can take to your board.</p>
-    <div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href="#demo">Try the live demo</a></div>
+    <div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href="#demo">Try the live demo</a></div>
   </div>
 </section>
 </Base>

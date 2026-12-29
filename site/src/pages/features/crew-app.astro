@@ -31,7 +31,7 @@ const schema = [
   <div class="wrap g2" style="align-items:center">
     <div>
       <a class="crumb" href={L('/features/cemetery-work-orders/')}>Cemetery work orders</a>
-      <h1 class="serif" style="margin-top:14px">The cemetery crew app</h1>
+      <h1 class="serif">The cemetery crew app</h1>
       <p class="sub">The day's work orders on the sexton's phone. Find the grave on the map, mark it opened, then close the job or flag a problem. The office sees each step as it happens.</p>
       <div class="ctas act"><a class="btn pri" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div>
     </div>
@@ -66,8 +66,8 @@ const schema = [
 <section class="band">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Crew app questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Put the work orders in the crew's pocket</h2><p>Free crew logins on every plan, including the free one.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Put the work orders in the crew's pocket</h2><p>Free crew logins on every plan, including the free one.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div></div></section>
 </Base>

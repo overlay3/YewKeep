@@ -31,7 +31,7 @@ const schema = [
 <section class="ph">
   <div class="wrap">
     <a class="crumb" href={L('/')}>Cemetery management software</a>
-    <h1 class="serif" style="margin-top:14px">Cemetery software for cities and villages</h1>
+    <h1 class="serif">Cemetery software for cities and villages</h1>
     <p class="sub">For the clerk's office, the cemetery division and the DPW crews that keep a city's cemeteries. Every cemetery in one account, every change on the record, and an answer for the RFP.</p>
     <div class="ctas act"><a class="btn pri" href={L('/contact/')}>Talk to us</a><a class="btn ghost" href={L('/demo/')}>Try the demo</a></div>
   </div>
@@ -70,8 +70,8 @@ const schema = [
 <section class="band" style="background:#fff">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Municipal cemetery questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Bring every city cemetery onto one record</h2><p>Quoted per site for six or more cemeteries. Smaller cities can start free.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/contact/')}>Talk to us</a><a class="btn ghost" href={L('/signup/')}>Start for $0</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Bring every city cemetery onto one record</h2><p>Quoted per site for six or more cemeteries. Smaller cities can start free.</p><div class="ctas"><a class="btn lite" href={L('/contact/')}>Talk to us</a><a class="btn ghost" href={L('/signup/')}>Start for $0</a></div></div></section>
 </Base>

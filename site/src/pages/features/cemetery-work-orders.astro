@@ -24,7 +24,7 @@ const schema = [
 <Base title="Cemetery Work Order Software With a Live Demo | Yewkeep" description="Run a grave opening from the funeral director's request to the crew's sign-off, in your browser. Work orders are included on every Yewkeep plan." schema={schema}>
 <section class="ph over">
   <div class="wrap g2" style="align-items:end">
-    <div><a class="crumb" href={L('/')}>Cemetery management software</a><h1 class="serif" style="margin-top:14px">Cemetery work order software</h1></div>
+    <div><a class="crumb" href={L('/')}>Cemetery management software</a><h1 class="serif">Cemetery work order software</h1></div>
     <div><p class="sub" style="margin-top:0">Approve a burial request, watch the crew drive to the grave, close the job and post the record. These are sample records; nothing you click is saved.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/pricing/')}>See pricing</a></div></div>
   </div>
 </section>
@@ -46,8 +46,8 @@ const schema = [
 <section class="band" style="background:#fff">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Work order questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Put your next burial on Yewkeep</h2><p>Send us a CSV of one section and your clerk and crew will have a working queue the same week.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/pricing/')}>See pricing</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Put your next burial on Yewkeep</h2><p>Send us a CSV of one section and your clerk and crew will have a working queue the same week.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/pricing/')}>See pricing</a></div></div></section>
 </Base>

@@ -34,7 +34,7 @@ const schema = [
   <div class="wrap g2" style="align-items:center">
     <div>
       <a class="crumb" href={L('/')}>Cemetery management software</a>
-      <h1 class="serif" style="margin-top:14px">Book the burial without the phone tag</h1>
+      <h1 class="serif">Book the burial without the phone tag</h1>
       <p class="sub">Send a burial request to any cemetery on Yewkeep in about two minutes. The office checks the grave, the permit and the crew's calendar, and you get the confirmation by email. Free for every director.</p>
       <div class="ctas act"><a class="btn pri" href={join}>Create a free account</a><a class="btn ghost" href="#how">How it works</a></div>
     </div>
@@ -65,8 +65,8 @@ const schema = [
 <section class="band" style="background:#fff">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Funeral home questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Send your next burial request online</h2><p>It's free, for every director at your funeral home.</p><div class="ctas"><a class="btn pri" href={join}>Create a free account</a><a class="btn ghost" href={L('/')}>Yewkeep for cemeteries</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Send your next burial request online</h2><p>It's free, for every director at your funeral home.</p><div class="ctas"><a class="btn pri" href={join}>Create a free account</a><a class="btn ghost" href={L('/')}>Yewkeep for cemeteries</a></div></div></section>
 </Base>

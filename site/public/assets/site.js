@@ -11,8 +11,8 @@ const svg=$('#map'),panel=$('#panel'),legend=$('#legend'),feedtxt=$('#feedtxt'),
 /* ---------- sample cemetery ---------- */
 const SECS=[{id:'A',x:70,y:56},{id:'B',x:550,y:56},{id:'C',x:70,y:344},{id:'D',x:550,y:344}];
 const COLS=16,ROWS=9,GW=18,GH=12,GX=6,GY=10;
-const FILL={int:'#9AA29B',rts:'#4F6B84',av:'#9DB06A',unk:'url(#hatch)',wip:'#C24A16'};
-const EVF={ver:'#1D3328',pro:'#A9BC74',unr:'#FFFFFF'};
+const FILL={int:'#AFBBB8',rts:'#3F5F7A',av:'#7F9B4E',unk:'url(#hatch)',wip:'#A43A30'};
+const EVF={ver:'#0B3A2C',pro:'#7F9B4E',unr:'#FFFFFF'};
 const ST={int:'Interred',rts:'Rights held',av:'Available',unk:'Occupancy unknown',wip:'Work in progress'};
 const EV={ver:['Verified','Drone orthomosaic, Oct 14 2026, 2.1 cm per pixel','About 5 cm','Approved by the records custodian, Nov 18'],pro:['Provisional','1923 plat, sheet 3, georeferenced to the aerial','About 0.6 m','Waiting for a ground check'],unr:['Unresolved','Ledger 2, p. 42, row 7; no marker visible','Not located','On the exception list for the custodian']};
 const FN=['Ruth','Walter','Harold','Edna','Frank','Marion','Lloyd','Irene','Clarence','Doris','Arthur','Hazel','Leonard','Mildred','Earl','Vera','Raymond','Lois','Chester','Opal','George','Alice','Henry','Bernice','Floyd','June','Howard','Mae','Ernest','Viola'];
@@ -34,20 +34,20 @@ graves.forEach(g=>g.o={st:g.st,holder:g.holder,people:g.people.slice()});
 
 /* ---------- draw ---------- */
 const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
-svg.innerHTML='<defs><pattern id="mow" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)"><rect width="18" height="36" fill="#E2E8D8"/><rect x="18" width="18" height="36" fill="#DBE3D0"/></pattern><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#F1F2EC"/><rect width="2" height="5" fill="#AAB1A7"/></pattern><radialGradient id="tree" cx=".4" cy=".35"><stop offset="0" stop-color="#6E8A5C"/><stop offset="1" stop-color="#34502F"/></radialGradient><radialGradient id="fall" cx=".4" cy=".35"><stop offset="0" stop-color="#D8B66A"/><stop offset="1" stop-color="#9A7B3A"/></radialGradient></defs>';
+svg.innerHTML='<defs><pattern id="mow" width="36" height="36" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)"><rect width="18" height="36" fill="#D5E2C9"/><rect x="18" width="18" height="36" fill="#CCDBBE"/></pattern><pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#F1F2EC"/><rect width="2" height="5" fill="#AAB1A7"/></pattern><radialGradient id="tree" cx=".4" cy=".35"><stop offset="0" stop-color="#6E8A5C"/><stop offset="1" stop-color="#34502F"/></radialGradient><radialGradient id="fall" cx=".4" cy=".35"><stop offset="0" stop-color="#D8B66A"/><stop offset="1" stop-color="#9A7B3A"/></radialGradient></defs>';
 el('rect',{width:1040,height:640,fill:'url(#mow)'});
-const lane={fill:'none',stroke:'#D9D1BF','stroke-width':16,'stroke-linecap':'round','stroke-linejoin':'round'};
+const lane={fill:'none',stroke:'#E9EFEC','stroke-width':16,'stroke-linecap':'round','stroke-linejoin':'round'};
 el('rect',Object.assign({x:40,y:30,width:960,height:580,rx:46},lane));el('path',Object.assign({d:'M520 30V610M40 320H1000'},lane));
-SECS.forEach(s=>{el('rect',{x:s.x,y:s.y,width:420,height:240,rx:12,fill:'#EDF1E6'});el('text',{x:s.x+21,y:s.y+28,class:'slbl'}).textContent='Section '+s.id});
+SECS.forEach(s=>{el('rect',{x:s.x,y:s.y,width:420,height:240,rx:12,fill:'#FBFDFB'});el('text',{x:s.x+21,y:s.y+28,class:'slbl'}).textContent='Section '+s.id});
 [[12,140,0],[8,300,1],[16,480,0],[1030,120,1],[1032,290,0],[1026,470,0],[290,6,1],[770,4,0],[200,636,0],[860,638,1],[1034,620,1]].forEach(([x,y,f],i)=>{el('ellipse',{cx:x+7,cy:y+8,rx:30,ry:26,fill:'#1E2E1B',opacity:.16});el('circle',{cx:x,cy:y,r:23-(i%3)*3,fill:f?'url(#fall)':'url(#tree)',opacity:.92})});
 el('rect',{x:4,y:548,width:30,height:22,rx:3,fill:'#7B6F5E'});el('text',{x:44,y:540,class:'tiny'}).textContent='Shed';
 el('rect',{x:498,y:614,width:44,height:6,rx:2,fill:'#8C8576'});el('text',{x:548,y:632,class:'tiny'}).textContent='Main gate';
 const G=el('g',{});
 graves.forEach(g=>{g.el=el('rect',{x:g.x,y:g.y,width:GW,height:GH,rx:2.5,'data-id':g.id,class:'gr',style:'animation-delay:'+('ABCD'.indexOf(g.sec)*.12+g.r*.04+g.c*.008).toFixed(3)+'s'},G)});
-const route=el('polyline',{fill:'none',stroke:'#C24A16','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round',opacity:0,'stroke-dasharray':'1 9'});
-const walk=el('path',{fill:'none',stroke:'#C24A16','stroke-width':2,'stroke-dasharray':'4 4',opacity:0});
+const route=el('polyline',{fill:'none',stroke:'#A43A30','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round',opacity:0,'stroke-dasharray':'1 9'});
+const walk=el('path',{fill:'none',stroke:'#A43A30','stroke-width':2,'stroke-dasharray':'4 4',opacity:0});
 const pulse=el('circle',{r:16,class:'pulse'}),ring=el('circle',{r:16,class:'ring',opacity:0});
-const truck=el('g',{opacity:0});el('rect',{x:-11,y:-8,width:22,height:16,rx:4,fill:'#C24A16',stroke:'#fff','stroke-width':2.5},truck);el('rect',{x:3,y:-5,width:5,height:10,rx:1,fill:'#fff',opacity:.85},truck);
+const truck=el('g',{opacity:0});el('rect',{x:-11,y:-8,width:22,height:16,rx:4,fill:'#A43A30',stroke:'#fff','stroke-width':2.5},truck);el('rect',{x:3,y:-5,width:5,height:10,rx:1,fill:'#fff',opacity:.85},truck);
 setTimeout(()=>graves.forEach(g=>{g.el.classList.remove('gr');g.el.style.transition='fill .35s,fill-opacity .35s'}),reduce?0:2600);
 
 /* ---------- state ---------- */
@@ -59,7 +59,7 @@ const home=()=>tweenVB([0,0,1040,640]);
 function mark(g){if(!g){ring.setAttribute('opacity',0);pulse.classList.remove('on');return}const cx=g.x+GW/2,cy=g.y+GH/2;[ring,pulse].forEach(e=>{e.setAttribute('cx',cx);e.setAttribute('cy',cy)});ring.setAttribute('opacity',1);pulse.classList.remove('on');void pulse.getBBox();pulse.classList.add('on')}
 function log(msg,who){feedtxt.style.opacity=0;setTimeout(()=>{feedtxt.textContent=who?who+' '+msg:msg;feedtxt.style.opacity=1},reduce?0:180);if(who)trail.push({who,msg})}
 function paint(){graves.forEach(g=>{const e=g.el,unr=mode==='ev'&&g.ev==='unr';e.setAttribute('fill',mode==='ev'?EVF[g.ev]:g.wip?FILL.wip:FILL[g.st]);e.setAttribute('stroke',unr?'#9A3A10':'none');e.setAttribute('stroke-width',unr?1.5:0);e.setAttribute('stroke-dasharray',unr?'3 2':'none');e.setAttribute('fill-opacity',mode==='sell'&&g.st!=='av'?.3:1);e.classList.toggle('glow',mode==='sell'&&g.st==='av')})}
-function setLegend(){const L=mode==='ev'?[['#1D3328','Verified'],['#A9BC74','Provisional'],['#fff','Unresolved','1.5px dashed #9A3A10']]:[[FILL.int,'Interred'],[FILL.rts,'Rights held'],[FILL.av,'Available'],['repeating-linear-gradient(45deg,#AAB1A7 0 2px,#F1F2EC 2px 5px)','Unknown'],[FILL.wip,'Work in progress']];legend.innerHTML=L.map(([c,t,b])=>`<span><i style="background:${c};${b?'border:'+b:''}"></i>${t}</span>`).join('')}
+function setLegend(){const L=mode==='ev'?[['#0B3A2C','Verified'],['#7F9B4E','Provisional'],['#fff','Unresolved','1.5px dashed #9A3A10']]:[[FILL.int,'Interred'],[FILL.rts,'Rights held'],[FILL.av,'Available'],['repeating-linear-gradient(45deg,#AAB1A7 0 2px,#F1F2EC 2px 5px)','Unknown'],[FILL.wip,'Work in progress']];legend.innerHTML=L.map(([c,t,b])=>`<span><i style="background:${c};${b?'border:'+b:''}"></i>${t}</span>`).join('')}
 
 /* ---------- panels ---------- */
 function recHTML(g){const e=EV[g.ev],cap=g.st==='unk'?'Unknown, on hold':g.people.length+' of '+g.levels+' used';return `<div class="rec"><div class="rec-h"><b>${esc(g.people[0]?g.people.map(p=>p.n).join(' and '):'Space '+g.id)}</b><span class="chip c-${g.wip?'wip':g.st}">${ST[g.wip?'wip':g.st]}</span></div><dl><dt>Space</dt><dd>${g.id}, Section ${g.sec}</dd><dt>Rights holder</dt><dd>${esc(g.holder||'None on record')}</dd><dt>Capacity</dt><dd>${cap}</dd>${g.people.length?`<dt>Interments</dt><dd>${g.people.map(p=>esc(p.n)+', '+p.b+' to '+p.d).join('<br>')}</dd>`:''}<dt>Located by</dt><dd>${e[0]}: ${e[1]}</dd></dl></div>`}
@@ -77,7 +77,7 @@ function pSell(g){const av=graves.filter(x=>x.st==='av');const by=['A','B','C','
   else if(g&&g.sold)top+=`<div class="rec"><div class="rec-h"><b>Deed ${g.deed} issued</b><span class="chip c-rts">Rights held</span></div><span>${g.id} now belongs to ${esc(g.holder)}. The deed, receipt and register entry were created together.</span></div>`;
   else top+=`<p class="hint">${g?'That space isn\'t for sale. ':''}Click a glowing green space on the map to sell it.</p>`;panel.innerHTML=top}
 function pEv(g){const n=k=>graves.filter(x=>x.ev===k).length,mx=graves.length;
-  panel.innerHTML=`<h3>Map evidence</h3><p>Every location records how it was found. Nothing is guessed.</p><div class="bars"><div class="bar"><span>Verified</span><i style="width:${n('ver')/mx*100}%;background:#1D3328"></i><b>${n('ver')}</b></div><div class="bar"><span>Provisional</span><i style="width:${n('pro')/mx*100}%"></i><b>${n('pro')}</b></div><div class="bar"><span>Unresolved</span><i style="width:${n('unr')/mx*100}%;background:#C24A16"></i><b>${n('unr')}</b></div></div>`+(g?`<div class="rec"><div class="rec-h"><b>Space ${g.id}</b><span class="chip ${g.ev==='ver'?'c-rts':g.ev==='pro'?'c-av':'c-wip'}">${EV[g.ev][0]}</span></div><dl><dt>Source</dt><dd>${EV[g.ev][1]}</dd><dt>Accuracy</dt><dd>${EV[g.ev][2]}</dd><dt>Review</dt><dd>${EV[g.ev][3]}</dd></dl></div>`:'<p class="hint">Click any space to see its source, accuracy and who approved it.</p>')}
+  panel.innerHTML=`<h3>Map evidence</h3><p>Every location records how it was found. Nothing is guessed.</p><div class="bars"><div class="bar"><span>Verified</span><i style="width:${n('ver')/mx*100}%;background:#0B3A2C"></i><b>${n('ver')}</b></div><div class="bar"><span>Provisional</span><i style="width:${n('pro')/mx*100}%"></i><b>${n('pro')}</b></div><div class="bar"><span>Unresolved</span><i style="width:${n('unr')/mx*100}%;background:#A43A30"></i><b>${n('unr')}</b></div></div>`+(g?`<div class="rec"><div class="rec-h"><b>Space ${g.id}</b><span class="chip ${g.ev==='ver'?'c-rts':g.ev==='pro'?'c-av':'c-wip'}">${EV[g.ev][0]}</span></div><dl><dt>Source</dt><dd>${EV[g.ev][1]}</dd><dt>Accuracy</dt><dd>${EV[g.ev][2]}</dd><dt>Review</dt><dd>${EV[g.ev][3]}</dd></dl></div>`:'<p class="hint">Click any space to see its source, accuracy and who approved it.</p>')}
 function render(g){({find:pFind,req:pReq,sell:()=>pSell(g),ev:()=>pEv(g)})[mode]()}
 
 /* ---------- crew drive ---------- */
@@ -109,7 +109,7 @@ setMode(document.querySelector('.console').dataset.mode||'find');
 
 }
 if($('#tix')){
-const TK=[['Open B-07-11 by 10:00','Hartwell service at 11:00. Concrete vault, level 2.'],['Set foundation C-02-14','Pour Tuesday. 36 x 14 in. from Lakeside Monument.'],['Level marker A-05-03','Family request. Before and after photo.']];let tki=0;
+const TK=[['Open B-07-11 by 10:00','Hartwell service at 11:00. Concrete vault, level 2.'],['Set foundation C-02-14','Pour Tuesday. 36 x 14 in. from Lakeside Monument.'],['Level marker A-05-03','Family request. Leaning toward the lane.']];let tki=0;
 function tix(){const box=$('#tix');box.innerHTML=tki<TK.length?TK.slice(tki).map((t,i)=>`<div class="tk"><b>${t[0]}</b><small>${t[1]}</small>${i?'':'<button type="button">Close job</button>'}</div>`).join(''):'<div class="tk" style="text-align:center"><b>All of today\'s jobs are closed</b><small>The office already has the updates.</small><button type="button" data-r>Start the day again</button></div>'}
 $('#tix').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-r')){tki=0;tix();return}const s=$('#stamp');s.classList.remove('on');void s.offsetWidth;s.classList.add('on');b.closest('.tk').classList.add('gone');setTimeout(()=>{tki++;tix()},reduce?0:420)});tix();
 
@@ -178,8 +178,14 @@ if($('#bcOut')){const sel=$('#bcCem'),res=$('#bcRes'),typ=$('#bcType');function 
  $('#bcOut').innerHTML=`<div class="row"><span>${full?'Grave space':'Grave space, cremation burial'}</span><b>${money(sp)}</b></div><div class="row"><span>Opening and closing, weekday</span><b>${money(op)}</b></div><div class="row tot"><span>Cemetery charges</span><b>${sp&&op?'$'+(sp+op).toLocaleString('en-US'):'Ask the cemetery'}</b></div>`}[sel,res,typ].forEach(x=>x.addEventListener('input',bc));bc()}
 }
 
-// Analytics: every useful action goes to the Tag Manager data layer. Tag Manager only loads on the live site,
-// so elsewhere these pushes are harmless. Event names follow GA4's recommended names where one exists.
+// Header menus close when you click away or press Escape.
+(() => {
+  const open = () => document.querySelectorAll('.nav-d[open], .menu[open]');
+  document.addEventListener('click', (e) => open().forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open().forEach((d) => { d.open = false; d.querySelector('summary').focus(); }); });
+})();
+
+// Analytics. Event names follow GA4's recommended names where one exists.
 (() => {
   // GA4 (gtag) only loads on the live site. Parameters use GA4's built-in names (link_text, link_url, link_id,
   // method, percent_scrolled) so they show up in reports without any setup in GA4.
@@ -197,7 +203,12 @@ if($('#bcOut')){const sel=$('#bcCem'),res=$('#bcRes'),typ=$('#bcType');function 
     else if (href.startsWith('tel:')) track('phone_click', L);
     else if (/\/compare\//.test(href) && where(a) !== 'footer') track('compare_click', L);
     else if (/\/pricing\/?$|pricing\.html$/.test(href) && where(a) !== 'header') track('pricing_click', L);
-    if (a.dataset.dl) track('template_download', { ...L, file_extension: a.dataset.dl.split('-')[0], file_name: (a.getAttribute('href') || '').split('/').pop() });
+    if (a.dataset.dl) {
+      const D = { ...L, file_extension: a.dataset.dl.split('-')[0], file_name: (a.getAttribute('href') || '').split('/').pop() };
+      track('template_download', D);
+      // Who downloaded it, as its own event name so GA4 reports it with no setup. Never mixed with office_demo_start (walk.js).
+      if (a.dataset.aud) track(a.dataset.aud === 'office' ? 'office_form_download' : 'family_form_download', D);
+    }
     if (a.matches('.bill button')) track('billing_toggle', { interval: a.dataset.b === 'm' ? 'month' : 'year' });
     if (a.matches('.tabs [data-mode]')) track('demo_tab', { tab: a.dataset.mode, tab_text: text });
     if (a.closest('.console') && a.matches('[data-a], .btn, button.pri')) first('demo_action:' + (a.dataset.a || text), () => track('demo_action', { action: a.dataset.a || text }));
@@ -206,7 +217,7 @@ if($('#bcOut')){const sel=$('#bcCem'),res=$('#bcRes'),typ=$('#bcType');function 
   let lastInput = 0; ['pointerdown', 'keydown'].forEach((t) => addEventListener(t, () => { lastInput = Date.now(); }, true));
   document.addEventListener('toggle', (e) => {
     const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.open || Date.now() - lastInput > 1500) return;
-    if (d.matches('.menu')) track('menu_open'); else track('faq_open', { question: d.querySelector('summary')?.textContent.trim().slice(0, 100) });
+    if (d.matches('.menu, .nav-d')) track('menu_open', { link_text: d.querySelector('summary').textContent.trim() }); else track('faq_open', { question: d.querySelector('summary')?.textContent.trim().slice(0, 100) });
   }, true);
   let calcT; const calc = document.getElementById('cc');
   if (calc) calc.addEventListener('input', () => { clearTimeout(calcT); calcT = setTimeout(() => first('calc', () => track('calculator_use', { calculator: 'first year cost', spaces: document.getElementById('ccS')?.textContent, logins: document.getElementById('ccN')?.textContent, cemeteries: document.getElementById('ccC')?.textContent })), 1500); });

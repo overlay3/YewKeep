@@ -60,7 +60,7 @@ const schema = [
 <section class="ph">
   <div class="wrap">
     <a class="crumb" href={L('/compare/')}>Cemetery software compared</a>
-    <h1 class="serif" style="margin-top:14px">The best cemetery software in 2027, with real prices</h1>
+    <h1 class="serif">The best cemetery software in 2027, with real prices</h1>
     <p class="sub">We make Yewkeep, so read our pick with that in mind. Every price below links to where we found it, and we say who each product suits.</p>
   </div>
 </section>
@@ -101,8 +101,8 @@ const schema = [
 <section class="band" style="background:#fff">
   <div class="wrap g2" style="align-items:start">
     <h2 class="serif">Cemetery software questions</h2>
-    <div style="border-bottom:1px solid #D5D9D1">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{i === 2 ? <Fragment>Yes. Yewkeep, CEMETERRA and Everspot all have free plans, each with different limits. Our <a href={L('/compare/free-cemetery-software/')}>free cemetery software comparison</a> lays them out side by side.</Fragment> : a}</p></details>)}</div>
+    <div style="border-bottom:1px solid var(--line-strong)">{faq.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{i === 2 ? <Fragment>Yes. Yewkeep, CEMETERRA and Everspot all have free plans, each with different limits. Our <a href={L('/compare/free-cemetery-software/')}>free cemetery software comparison</a> lays them out side by side.</Fragment> : a}</p></details>)}</div>
   </div>
 </section>
-<section class="band cta"><div class="wrap"><h2 class="serif" style="color:#fff;font-size:clamp(32px,3.8vw,50px)">Try the one with the published price</h2><p>Free for one cemetery up to 1,000 spaces, with every feature and unlimited logins.</p><div class="ctas" style="justify-content:center;margin-top:28px"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/compare/')}>All comparisons</a></div></div></section>
+<section class="band cta"><div class="wrap"><h2 class="serif">Try the one with the published price</h2><p>Free for one cemetery up to 1,000 spaces, with every feature and unlimited logins.</p><div class="ctas"><a class="btn lite" href={L('/signup/')}>Start for $0</a><a class="btn ghost" href={L('/compare/')}>All comparisons</a></div></div></section>
 </Base>
